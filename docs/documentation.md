@@ -1,9 +1,3 @@
-# Complete Project Document — Google Docs Ready
-
-Below is the full document. You can copy-paste everything between the horizontal lines directly into Google Docs. Headers, sub-headers, and formatting are structured for Google Docs styling.
-
----
-
 # Evaluating the Reliability of Large Language Models Under Input Perturbation
 
 ## Custom Perturbation Engine — Technical Documentation & Development Log
