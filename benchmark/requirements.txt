@@ -1,0 +1,22 @@
+# =============================================================================
+# Benchmark Pipeline Dependencies
+# =============================================================================
+# Install with: pip install -r benchmark/requirements.txt
+#
+# NOTE: You should already have the perturbation engine deps installed:
+#   pip install sentence-transformers spacy transformers nltk datasets lemminflect
+#   python -m spacy download en_core_web_sm
+
+# --- Step 1: Dataset Building ---
+datasets>=2.14.0          # HuggingFace datasets (for MMLU download)
+
+# --- Step 2: LLM Inference ---
+transformers>=4.40.0      # HuggingFace transformers (for local model loading)
+accelerate>=0.27.0        # Model parallelism & device placement
+torch>=2.1.0              # PyTorch backend
+bitsandbytes>=0.42.0      # 4-bit/8-bit quantization (optional, saves VRAM)
+
+# --- Step 3: Metrics & Visualization ---
+pandas>=2.0.0             # DataFrames for metrics aggregation
+# matplotlib>=3.7.0       # (optional) For generating plots
+# seaborn>=0.12.0         # (optional) For statistical visualizations

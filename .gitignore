@@ -25,11 +25,20 @@ venv.bak/
 * - Colab.pdf
 
 # Generated data, results, and logs
-*_results.json
+# We specifically WANT to track the test suite and inference results for team collaboration
+!benchmark/data/test_suite.json
+!benchmark/results/inference_results_*.json
+!benchmark/results/metrics_*.json
+!benchmark/results/*.csv
+
+# Still ignore general logs and temp data
 *.log
 logs/
-data/
 scratch/
+.ipynb_checkpoints/
+
+# Project Documentation
+docs/
 
 # OS generated files
 .DS_Store
