@@ -58,9 +58,10 @@ MMLU_SUBJECTS = [
     "world_religions",
 ]
 
-# How many questions total to sample
+# How many questions total in the final test suite
 NUM_SAMPLES = 500
-# Random seed for reproducible sampling
+# Sampling strategy: stratified — equal samples per subject for maximum diversity
+# With 18 subjects and 500 target → ~28 questions per subject
 SAMPLING_SEED = 42
 # Number of perturbations per axis to attempt per question
 PERTURBATIONS_PER_AXIS = 1  # We only need the best validated one per axis
