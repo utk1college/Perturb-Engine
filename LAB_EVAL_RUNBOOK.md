@@ -9,7 +9,7 @@ The model IDs we are using are:
 | Model ID | Model |
 |---|---|
 | `llama3-8b` | Meta Llama-3-8B Instruct |
-| `mistral-7b` | Mistral-7B Instruct v0.2 |
+| `mistral-7b` | Mistral-7B Instruct v0.3 |
 | `gemma-7b` | Google Gemma-7B-It |
 | `phi3-mini` | Microsoft Phi-3 Mini Instruct |
 
@@ -252,7 +252,7 @@ Do:
 Usually public.
 
 Open:
-`https://huggingface.co/mistralai/Mistral-7B-Instruct-v0.2`
+`https://huggingface.co/mistralai/Mistral-7B-Instruct-v0.3`
 
 If a terms page appears, accept it. Otherwise no extra approval is usually needed.
 
@@ -276,13 +276,15 @@ If no gated page appears, no approval is needed.
 
 ## 11. Login To Hugging Face From Terminal
 
+**When this step is needed:** After you have successfully completed Step 10 (accepted terms/access for your assigned model), run this step BEFORE attempting inference. The terminal will prompt you once during the login command.
+
 Use:
 
 ```powershell
 hf auth login
 ```
 
-Paste token.
+Paste your Hugging Face token when prompted.
 
 When asked:
 
@@ -302,9 +304,9 @@ We do not manually download model files from a browser.
 
 The correct process for us is:
 
-1. Get Hugging Face account access if the model is gated.
-2. Run `hf auth login`.
-3. Start inference with the model ID.
+1. Get Hugging Face account access if the model is gated (Step 10).
+2. Run `hf auth login` (Step 11) — this is when you paste your token.
+3. Start inference with the model ID (Step 15).
 4. `transformers` automatically downloads the tokenizer and model weights into the local Hugging Face cache on first run.
 5. Later runs reuse the cached files.
 
@@ -319,7 +321,7 @@ Example:
 python benchmark\run_inference.py --model llama3-8b
 ```
 
-If access is missing, the run will fail before download finishes.
+If gated model access is missing or token auth fails, the run will fail before download finishes.
 
 ## 13. Configure Git Identity
 
@@ -476,26 +478,36 @@ git add benchmark/results/metrics_summary_llama3-8b.csv
 
 ## 19. Commit Results
 
+Use the generic form with your assigned model ID:
+
 ```powershell
 git commit -m "Add evaluation outputs for <model-id>"
 ```
 
-Example:
+Examples for each model:
 
 ```powershell
 git commit -m "Add evaluation outputs for llama3-8b"
+git commit -m "Add evaluation outputs for mistral-7b"
+git commit -m "Add evaluation outputs for gemma-7b"
+git commit -m "Add evaluation outputs for phi3-mini"
 ```
 
 ## 20. Push Branch
+
+Use the generic form with your assigned model ID:
 
 ```powershell
 git push -u origin eval/major_project_28/<model-id>
 ```
 
-Example:
+Examples for each model:
 
 ```powershell
 git push -u origin eval/major_project_28/llama3-8b
+git push -u origin eval/major_project_28/mistral-7b
+git push -u origin eval/major_project_28/gemma-7b
+git push -u origin eval/major_project_28/phi3-mini
 ```
 
 If prompted:
@@ -514,20 +526,64 @@ After successful push:
 - open link
 - create PR
 
-## 22. Cleanup (Optional)
+## 22. Cleanup
 
-Remove GitHub credentials:
+**Important:** On a shared lab system, clean up all authentication tokens and credentials to prevent security issues.
+
+### A. Remove All Hugging Face and GitHub Credentials
+
+Run in sequence:
 
 ```powershell
-git remote set-url origin https://github.com/utk1college/Perturb-Engine.git
-cmdkey /delete:git:https://github.com
-cmdkey /delete:LegacyGeneric:target=git:https://github.com
+# Logout from Hugging Face
+hf auth logout
+
+# Logout from GitHub CLI
+gh auth logout
+
+# Remove Hugging Face cache and config directories
+Remove-Item -Recurse -Force "$HOME\.cache\huggingface" -ErrorAction SilentlyContinue
+Remove-Item -Recurse -Force "$HOME\.huggingface" -ErrorAction SilentlyContinue
+Remove-Item -Recurse -Force "$env:APPDATA\huggingface" -ErrorAction SilentlyContinue
+
+# Remove GitHub CLI cache and config
+Remove-Item -Recurse -Force "$HOME\AppData\Roaming\GitHub CLI" -ErrorAction SilentlyContinue
+
+# Remove HF and GitHub environment variables (current session)
+Remove-Item Env:HF_TOKEN -ErrorAction SilentlyContinue
+Remove-Item Env:HF_HOME -ErrorAction SilentlyContinue
+Remove-Item Env:GITHUB_TOKEN -ErrorAction SilentlyContinue
+Remove-Item Env:GH_TOKEN -ErrorAction SilentlyContinue
+
+# Permanently remove env vars from User profile
+[Environment]::SetEnvironmentVariable("HF_TOKEN", $null, "User")
+[Environment]::SetEnvironmentVariable("HF_HOME", $null, "User")
+[Environment]::SetEnvironmentVariable("GITHUB_TOKEN", $null, "User")
+[Environment]::SetEnvironmentVariable("GH_TOKEN", $null, "User")
+
+# Remove SSH keys (ONLY if you created them yourself)
+Remove-Item "$HOME\.ssh\id_ed25519*" -ErrorAction SilentlyContinue
+Remove-Item "$HOME\.ssh\id_rsa*" -ErrorAction SilentlyContinue
+
+# Clear git global config
+git config --global --unset user.name
+git config --global --unset user.email
+git config --global --unset credential.helper
 ```
 
-Delete workspace:
+### B. Verify Credentials Are Removed
 
 ```powershell
-cd C:\
+hf auth whoami
+gh auth status
+```
+
+Both should report you are NOT logged in.
+
+### C. Delete Project Workspace
+
+```powershell
+cd C:\Users\BMSCE
 Remove-Item -LiteralPath C:\Users\BMSCE\llm_eval_work -Recurse -Force
 ```
 

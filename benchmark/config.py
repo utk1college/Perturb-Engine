@@ -94,8 +94,8 @@ MODELS = [
     },
     {
         "id": "mistral-7b",
-        "name": "Mistral-7B Instruct v0.2",
-        "hf_id": "mistralai/Mistral-7B-Instruct-v0.2",
+        "name": "Mistral-7B Instruct v0.3",
+        "hf_id": "mistralai/Mistral-7B-Instruct-v0.3",
         "type": "local",
         "vram_gb": 14,
         "notes": "European competitor. Different training philosophy.",
