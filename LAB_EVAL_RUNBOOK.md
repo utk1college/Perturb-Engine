@@ -1,34 +1,44 @@
-# Lab Evaluation Runbook (Windows + VS Code)
+# Multi-Model Evaluation Runbook (Windows + VS Code)
 
-This runbook is for evaluating one assigned model on the shared lab machine using this repo:
+This document explains the full workflow for evaluating any of the 4 assigned models on the BMSCE lab RTX A5000 system using:
+
 `https://github.com/utk1college/Perturb-Engine`
 
-Use it exactly in order.
+Supported model IDs:
 
-## 1. Before You Start
+| Model ID | Model |
+|---|---|
+| `llama3-8b` | Meta Llama-3-8B Instruct |
+| `mistral-7b` | Mistral-7B Instruct v0.2 |
+| `gemma-7b` | Google Gemma-7B-It |
+| `phi3-mini` | Microsoft Phi-3 Mini Instruct |
 
-- You are assigned exactly one model ID:
-  - `llama3-8b`
-  - `mistral-7b`
-  - `gemma-7b`
-  - `phi3-mini`
-- Do not run `--model all` on shared machine.
-- Keep your branch separate from teammates.
+## 0. Starting The Lab System
 
-## 2. Open VS Code + Terminal
+1. Turn on the lab workstation.
+2. Log into Windows using lab credentials.
+3. Wait for internet connection and NVIDIA driver initialization.
+4. Open VS Code.
+5. Open `Terminal -> New Terminal`.
+6. Ensure terminal is PowerShell.
 
-Open VS Code on lab system, then open **PowerShell** terminal.
+You should see:
 
-If terminal opens at `PS C:\Users\BMSCE>`, continue with:
+```powershell
+PS C:\Users\BMSCE>
+```
+
+## 1. Create Workspace
 
 ```powershell
 mkdir C:\Users\BMSCE\llm_eval_work -ErrorAction SilentlyContinue
 cd C:\Users\BMSCE\llm_eval_work
+
 mkdir major_project_28 -ErrorAction SilentlyContinue
 cd .\major_project_28
 ```
 
-## 3. Clone the Repo
+## 2. Clone Repository
 
 ```powershell
 git clone https://github.com/utk1college/Perturb-Engine.git
@@ -41,11 +51,59 @@ Verify:
 git remote -v
 ```
 
-## 4. Create and Activate Virtual Environment
+Expected:
+
+```text
+origin  https://github.com/utk1college/Perturb-Engine.git
+```
+
+## 3. Install Python 3.11
+
+Important:
+Python 3.13 caused CUDA/PyTorch issues during testing.
+
+Use Python 3.11 only.
+
+Download:
+`https://www.python.org/downloads/release/python-3119/`
+
+During installation, check:
+
+- `Add Python to PATH`
+
+After installation:
+
+1. Close VS Code.
+2. Reopen VS Code.
+3. Open terminal again.
+
+Verify:
 
 ```powershell
-python -m venv .venv
+py -3.11 --version
+```
+
+Expected:
+
+```text
+Python 3.11.x
+```
+
+## 4. Create Virtual Environment
+
+```powershell
+py -3.11 -m venv .venv
+```
+
+Activate:
+
+```powershell
 .\.venv\Scripts\Activate.ps1
+```
+
+Upgrade pip:
+
+```powershell
 python -m pip install --upgrade pip
 ```
 
@@ -56,98 +114,84 @@ Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 .\.venv\Scripts\Activate.ps1
 ```
 
+Expected prompt:
+
+```powershell
+(.venv) PS C:\Users\BMSCE\...
+```
+
 ## 5. Install Requirements
+
+The updated `benchmark/requirements.txt` already contains:
+
+- `transformers`
+- `accelerate`
+- `torch`
+- `torchvision`
+- `torchaudio`
+- `datasets`
+- `sentence-transformers`
+- `spacy`
+- `nltk`
+- `lemminflect`
+- `pandas`
+
+Install everything:
 
 ```powershell
 pip install -r benchmark\requirements.txt
-pip install sentence-transformers spacy transformers nltk datasets lemminflect
+```
+
+Download spaCy model:
+
+```powershell
 python -m spacy download en_core_web_sm
 ```
 
-Quick sanity check:
+## 6. Install CUDA PyTorch
+
+Important:
+`requirements.txt` may leave you with CPU-only torch depending on resolver behavior.
+
+Replace it with CUDA-enabled torch.
+
+Remove old torch:
 
 ```powershell
-python -c "import torch; print('CUDA:', torch.cuda.is_available()); print('GPU:', torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'None')"
+pip uninstall torch -y
 ```
 
-## 5A. One-Model Quick Walkthrough (Recommended First Run)
+Install CUDA-enabled PyTorch:
 
-Use this once to confirm full pipeline with one assigned model (example: `llama3-8b`).
-
-1. Stay in repo root:
 ```powershell
-cd C:\Users\BMSCE\llm_eval_work\major_project_28\Perturb-Engine
+pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu121
 ```
 
-2. Ensure test suite exists:
-```powershell
-Test-Path benchmark\data\test_suite.json
-```
-- If `False`, create it:
-```powershell
-python benchmark\build_benchmark_dataset.py
-```
+## 7. Verify GPU Setup
 
-3. (First time only) Ensure Hugging Face access for Llama 3:
-
-- Log in / create account: `https://huggingface.co`
-- Accept model access terms on:
-  - `https://huggingface.co/meta-llama/Meta-Llama-3-8B-Instruct`
-- Create a token (Read access is enough):
-  - `https://huggingface.co/settings/tokens`
-- Login from terminal:
-```powershell
-huggingface-cli login
-```
-Paste token when prompted.
-
-4. Run inference for one model (example):
-```powershell
-python benchmark\run_inference.py --model llama3-8b
-```
-
-On first run, model weights/tokenizer are downloaded automatically by `transformers` and cached locally.  
-After download completes, inference starts.
-
-5. Calculate metrics for the same model:
-```powershell
-python benchmark\calculate_metrics.py --model llama3-8b
-```
-
-6. Verify outputs:
-```powershell
-Get-ChildItem benchmark\results\*llama3-8b*
-```
-
-What you will get:
-- `benchmark/results/inference_results_llama3-8b.json`
-  - Contains per-question model responses for `original`, `lexical`, `syntactic`, `pragmatic`
-  - Includes extracted answer letter (`A/B/C/D/INVALID`) and correctness per variant
-- `benchmark/results/metrics_report_llama3-8b.json`
-  - Full computed metrics: accuracy, flip rate, consistency, decay, PCS correlation, per-subject stats
-- `benchmark/results/metrics_detailed_llama3-8b.csv`
-  - Row-level table for each question (answers, correctness, PCS, similarity, flip flag)
-- `benchmark/results/metrics_summary_llama3-8b.csv`
-  - Compact summary table for reporting and cross-model comparison
-
-Cloud note:
-- For your current setup, use the lab RTX A5000 machine directly (best path).
-- Cloud is optional only if lab access is unavailable; commands remain the same after cloning and setup.
-
-## 6. Confirm GPU is Free Enough
+Check NVIDIA GPU:
 
 ```powershell
 nvidia-smi
 ```
 
-You have RTX A5000 24GB, so all four target models are feasible one-at-a-time.
+Expected:
 
-## 7. Make Your Working Branch
+- `NVIDIA RTX A5000`
+- CUDA available
 
-Use branch naming so results stay traceable.
+Verify PyTorch CUDA:
 
 ```powershell
-git checkout -b eval/major_project_28/<model-id>
+python -c "import torch; print('CUDA:', torch.cuda.is_available()); print('Torch CUDA:', torch.version.cuda); print('GPU:', torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'None')"
+```
+
+Expected:
+
+```text
+CUDA: True
+Torch CUDA: 12.1
+GPU: NVIDIA RTX A5000
 ```
 
 ## 8. Ensure Benchmark Dataset Exists
@@ -158,20 +202,116 @@ Check:
 Test-Path benchmark\data\test_suite.json
 ```
 
-- If `True`: continue.
-- If `False`, generate once:
+If output is:
+
+```text
+False
+```
+
+Generate dataset:
 
 ```powershell
 python benchmark\build_benchmark_dataset.py
 ```
 
-## 9. Run Inference for Your Assigned Model
+This creates:
 
-Run only your model:
+```text
+benchmark/data/test_suite.json
+```
+
+## 9. Hugging Face Setup
+
+Create or log into your account:
+`https://huggingface.co`
+
+Create token:
+`https://huggingface.co/settings/tokens`
+
+Use:
+
+- Read access only
+
+## 10. Model Access Requirements
+
+### A. `llama3-8b`
+
+Requires gated access approval.
+
+Open:
+`https://huggingface.co/meta-llama/Meta-Llama-3-8B-Instruct`
+
+Do:
+
+- accept license
+- request access
+- wait for approval
+
+### B. `mistral-7b`
+
+Usually public.
+
+Open:
+`https://huggingface.co/mistralai/Mistral-7B-Instruct-v0.2`
+
+If a terms page appears, accept it. Otherwise no extra approval is usually needed.
+
+### C. `gemma-7b`
+
+May require Google terms acceptance.
+
+Open:
+`https://huggingface.co/google/gemma-7b-it`
+
+Accept terms if prompted.
+
+### D. `phi3-mini`
+
+Usually public.
+
+Open:
+`https://huggingface.co/microsoft/Phi-3-mini-4k-instruct`
+
+If no gated page appears, no approval is needed.
+
+## 11. Login To Hugging Face From Terminal
+
+Use:
 
 ```powershell
-python benchmark\run_inference.py --model <model-id>
+hf auth login
 ```
+
+Paste token.
+
+When asked:
+
+```text
+Add token as git credential?
+```
+
+Choose:
+
+```text
+N
+```
+
+## 12. How Model Download Actually Works
+
+You do not manually download model files from a browser.
+
+The correct process is:
+
+1. Get Hugging Face account access if the model is gated.
+2. Run `hf auth login`.
+3. Start inference with the model ID.
+4. `transformers` automatically downloads the tokenizer and model weights into the local Hugging Face cache on first run.
+5. Later runs reuse the cached files.
+
+So the first run does both:
+
+- model download
+- model inference
 
 Example:
 
@@ -179,101 +319,246 @@ Example:
 python benchmark\run_inference.py --model llama3-8b
 ```
 
-Output file:
-- `benchmark/results/inference_results_<model-id>.json`
+If access is missing, the run will fail before download finishes.
 
-Anti-overwrite rule:
-- If your assigned model is `A`, you must run only model `A`.
-- If teammate is assigned model `B`, they run only model `B`.
-- Do not run the same model ID as another teammate on the same cycle.
+## 13. Configure Git Identity
 
-## 10. Compute Metrics for Your Model
+Set GitHub identity:
 
 ```powershell
-python benchmark\calculate_metrics.py --model <model-id>
+git config --global user.name "YOUR_GITHUB_USERNAME"
+git config --global user.email "YOUR_EMAIL@gmail.com"
 ```
 
-Expected outputs:
+Example:
+
+```powershell
+git config --global user.name "majorproject353-blip"
+git config --global user.email "majorproject353@gmail.com"
+```
+
+## 14. Create Model Branch
+
+Important:
+Each teammate should use only one model.
+
+Branch naming:
+
+```powershell
+git checkout -b eval/major_project_28/<model-id>
+```
+
+Examples:
+
+```powershell
+git checkout -b eval/major_project_28/llama3-8b
+git checkout -b eval/major_project_28/mistral-7b
+git checkout -b eval/major_project_28/gemma-7b
+git checkout -b eval/major_project_28/phi3-mini
+```
+
+## 15. Run Inference
+
+Important:
+Run only your assigned model. Do not run `--model all`.
+
+### A. `llama3-8b`
+
+```powershell
+python benchmark\run_inference.py --model llama3-8b
+```
+
+Typical first run behavior:
+
+- Hugging Face checks access
+- tokenizer and model weights download
+- model loads on GPU
+- inference runs across the full test suite
+
+Expected output file:
+
+```text
+benchmark/results/inference_results_llama3-8b.json
+```
+
+Observed runtime on lab A5000:
+
+- about 90 to 120 minutes
+
+### B. `mistral-7b`
+
+```powershell
+python benchmark\run_inference.py --model mistral-7b
+```
+
+Expected output file:
+
+```text
+benchmark/results/inference_results_mistral-7b.json
+```
+
+### C. `gemma-7b`
+
+```powershell
+python benchmark\run_inference.py --model gemma-7b
+```
+
+Expected output file:
+
+```text
+benchmark/results/inference_results_gemma-7b.json
+```
+
+### D. `phi3-mini`
+
+```powershell
+python benchmark\run_inference.py --model phi3-mini
+```
+
+Expected output file:
+
+```text
+benchmark/results/inference_results_phi3-mini.json
+```
+
+## 16. Compute Metrics
+
+Run the matching command for your model:
+
+```powershell
+python benchmark\calculate_metrics.py --model llama3-8b
+python benchmark\calculate_metrics.py --model mistral-7b
+python benchmark\calculate_metrics.py --model gemma-7b
+python benchmark\calculate_metrics.py --model phi3-mini
+```
+
+This produces:
+
 - `benchmark/results/metrics_report_<model-id>.json`
 - `benchmark/results/metrics_detailed_<model-id>.csv`
 - `benchmark/results/metrics_summary_<model-id>.csv`
 
-## 11. Commit Only Your Model Outputs
+## 17. Verify Result Files
+
+Use the command for your model:
 
 ```powershell
-git status
+Get-ChildItem benchmark\results\*llama3-8b*
+Get-ChildItem benchmark\results\*mistral-7b*
+Get-ChildItem benchmark\results\*gemma-7b*
+Get-ChildItem benchmark\results\*phi3-mini*
+```
+
+For one completed model, you should see:
+
+- `inference_results_<model-id>.json`
+- `metrics_report_<model-id>.json`
+- `metrics_detailed_<model-id>.csv`
+- `metrics_summary_<model-id>.csv`
+
+## 18. Add Result Files To Git
+
+```powershell
 git add benchmark/results/inference_results_<model-id>.json
 git add benchmark/results/metrics_report_<model-id>.json
 git add benchmark/results/metrics_detailed_<model-id>.csv
 git add benchmark/results/metrics_summary_<model-id>.csv
+```
+
+Example:
+
+```powershell
+git add benchmark/results/inference_results_llama3-8b.json
+git add benchmark/results/metrics_report_llama3-8b.json
+git add benchmark/results/metrics_detailed_llama3-8b.csv
+git add benchmark/results/metrics_summary_llama3-8b.csv
+```
+
+## 19. Commit Results
+
+```powershell
 git commit -m "Add evaluation outputs for <model-id>"
 ```
 
-Double-check before push:
-- Your `git status` should show only your model’s result files (and optional small doc notes).
-- If you see another model’s result file, do not commit it.
+Example:
 
-## 12. Push with Temporary GitHub Token (PAT)
+```powershell
+git commit -m "Add evaluation outputs for llama3-8b"
+```
 
-### Option A (recommended): interactive HTTPS push
+## 20. Push Branch
 
 ```powershell
 git push -u origin eval/major_project_28/<model-id>
 ```
 
-When prompted:
-- Username: your GitHub username
-- Password: paste temporary PAT
+Example:
 
-Then open PR in browser from your branch.
+```powershell
+git push -u origin eval/major_project_28/llama3-8b
+```
 
-### Option B: set remote URL with token (less safe, avoid unless needed)
+If prompted:
 
-Do not use unless interactive prompt is failing.
+- Username: GitHub username
+- Password: GitHub PAT/token
 
-## 13. Remove Temporary Credentials After Push
+Important:
+You must already have write access to the repository.
 
-Run all of these:
+## 21. Open Pull Request
+
+After successful push:
+
+- GitHub usually prints a PR link
+- open link
+- create PR
+
+## 22. Cleanup (Optional)
+
+Remove GitHub credentials:
 
 ```powershell
 git remote set-url origin https://github.com/utk1college/Perturb-Engine.git
-cmdkey /list
-```
-
-If you see GitHub credential targets, delete them:
-
-```powershell
 cmdkey /delete:git:https://github.com
 cmdkey /delete:LegacyGeneric:target=git:https://github.com
 ```
 
-Also clear Git credential manager entry:
-
-```powershell
-@"
-protocol=https
-host=github.com
-"@ | git credential-manager erase
-```
-
-## 14. Delete Local Workspace from Lab System
-
-Move out of folder, then delete:
+Delete workspace:
 
 ```powershell
 cd C:\
-Remove-Item -LiteralPath C:\llm_eval_work -Recurse -Force
+Remove-Item -LiteralPath C:\Users\BMSCE\llm_eval_work -Recurse -Force
 ```
 
-If deletion fails because terminal is inside venv, close VS Code and retry.
+This can be run directly even if the prompt still shows:
 
-## 15. What Is Ready in Current Repo vs What To Watch
+```powershell
+(.venv) PS C:\>
+```
 
-Current repo is ready for the 4-model evaluation flow:
-- model registry exists in `benchmark/config.py`
-- inference script supports per-model run via `--model`
-- metrics script supports per-model reports
+## Important Notes
 
-Watch-outs:
-- `benchmark/build_benchmark_dataset.py` has silent `except Exception: pass` blocks; if perturbation coverage looks lower than expected, inspect logs carefully.
-- On shared machine, always run one model per teammate branch to avoid collisions.
+- Do not run:
+
+```powershell
+python benchmark\run_inference.py --model all
+```
+
+- One teammate equals one model.
+- RTX A5000 24GB is sufficient for `llama3-8b`, `mistral-7b`, `gemma-7b`, and `phi3-mini`.
+- Repeated Transformers warnings during inference are normal.
+
+If rerunning venv setup, use:
+
+```powershell
+Remove-Item -Recurse -Force .venv
+```
+
+Do not use:
+
+```powershell
+rmdir /s /q .venv
+```
+
+because that is CMD syntax, not PowerShell.
