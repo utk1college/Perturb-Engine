@@ -1,22 +1,59 @@
 # =============================================================================
 # Benchmark Pipeline Dependencies
 # =============================================================================
-# Install with: pip install -r benchmark/requirements.txt
+# Install with:
 #
-# NOTE: You should already have the perturbation engine deps installed:
-#   pip install sentence-transformers spacy transformers nltk datasets lemminflect
+#   pip install -r benchmark/requirements.txt
+#
+# IMPORTANT:
+# - Use Python 3.11 (NOT 3.13)
+# - After this install, REINSTALL CUDA-enabled PyTorch separately
+#
+# CUDA PyTorch install:
+#
+#   pip uninstall torch -y
+#   pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu121
+#
+# Verify GPU:
+#
+#   python -c "import torch; print('CUDA:', torch.cuda.is_available()); print('Torch CUDA:', torch.version.cuda); print('GPU:', torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'None')"
+#
+# Expected:
+#
+#   CUDA: True
+#   Torch CUDA: 12.1
+#   GPU: NVIDIA RTX A5000
+#
+# spaCy model download:
+#
 #   python -m spacy download en_core_web_sm
+#
+# HuggingFace login:
+#
+#   hf auth login
+#
+# =============================================================================
 
 # --- Step 1: Dataset Building ---
-datasets>=2.14.0          # HuggingFace datasets (for MMLU download)
+datasets>=2.14.0
 
 # --- Step 2: LLM Inference ---
-transformers>=4.40.0      # HuggingFace transformers (for local model loading)
-accelerate>=0.27.0        # Model parallelism & device placement
-torch>=2.1.0              # PyTorch backend
-bitsandbytes>=0.42.0      # 4-bit/8-bit quantization (optional, saves VRAM)
+transformers>=4.40.0
+accelerate>=0.27.0
+torch>=2.1.0
+torchvision>=0.16.0
+torchaudio>=2.1.0
+bitsandbytes>=0.42.0
+
+# --- NLP / Perturbation Engine ---
+sentence-transformers>=2.2.2
+spacy>=3.7.0
+nltk>=3.8.1
+lemminflect>=0.2.3
 
 # --- Step 3: Metrics & Visualization ---
-pandas>=2.0.0             # DataFrames for metrics aggregation
-# matplotlib>=3.7.0       # (optional) For generating plots
-# seaborn>=0.12.0         # (optional) For statistical visualizations
+pandas>=2.0.0
+
+# --- Optional Visualization ---
+# matplotlib>=3.7.0
+# seaborn>=0.12.0
