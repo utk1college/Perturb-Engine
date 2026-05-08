@@ -104,7 +104,9 @@ def load_model(model_config: dict):
     if torch.cuda.is_available():
         device = "cuda"
         gpu_name = torch.cuda.get_device_name(0)
-        vram_total = torch.cuda.get_device_properties(0).total_mem / (1024**3)
+        props = torch.cuda.get_device_properties(0)
+        # PyTorch exposes this as total_memory on most versions.
+        vram_total = props.total_memory / (1024**3)
         print(f"   GPU: {gpu_name} ({vram_total:.1f} GB)")
     else:
         device = "cpu"

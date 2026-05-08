@@ -112,3 +112,28 @@ Every perturbation passes through a rigorous two-step validation gate before bei
 ```
 
 > **Note:** Initial R&D and proofs-of-concept were performed in Jupyter Notebooks. The final scalable implementations are the `.py` files.
+
+---
+
+## Shared Lab Evaluation (No Overwrite Protocol)
+
+If multiple teammates are running model evaluation on the same lab machine:
+
+1. Each teammate uses a separate local workspace folder:
+   - `C:\Users\<username>\llm_eval_work\<your-name>\Perturb-Engine`
+2. Each teammate is assigned exactly one model ID:
+   - `llama3-8b`, `mistral-7b`, `gemma-7b`, or `phi3-mini`
+3. Never run:
+   - `python benchmark\run_inference.py --model all`
+4. Always run only your assigned model:
+   - `python benchmark\run_inference.py --model <model-id>`
+5. Keep a dedicated git branch per teammate/model:
+   - `eval/<your-name>/<model-id>`
+6. Commit only your model result files:
+   - `benchmark/results/inference_results_<model-id>.json`
+   - `benchmark/results/metrics_report_<model-id>.json`
+   - `benchmark/results/metrics_detailed_<model-id>.csv`
+   - `benchmark/results/metrics_summary_<model-id>.csv`
+
+Because result files include the model ID, teammates using different model IDs will not overwrite each other.
+If two people run the same model ID, the latest run will replace that model’s local result file, so avoid duplicate assignments.
