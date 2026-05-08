@@ -1,139 +1,336 @@
-# 🔬 Custom Perturbation Engine
+# Perturb-Engine
 
-[![Python](https://img.shields.io/badge/Python-3.8%2B-blue?logo=python&logoColor=white)]()
-[![spaCy](https://img.shields.io/badge/spaCy-V3-09A3D5?logo=spacy&logoColor=white)]()
-[![SentenceTransformers](https://img.shields.io/badge/Sentence--Transformers-Included-orange)]()
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)]()
+Perturb-Engine is a benchmark pipeline for evaluating how reliably open-weight LLMs answer questions when the input prompt is changed without intentionally changing the meaning.
 
-A robust, empirically validated pipeline for evaluating the reliability and robustness of Large Language Models (LLMs) under diverse input perturbations. 
+The project currently focuses on:
 
-Unlike standard augmentation libraries that rely on arbitrary noise or heuristics, this engine applies **Semantic Gates (Sentence-BERT)** and **Entailment Gates (NLI)** to guarantee that modified inputs remain semantically coherent and logically valid challenges for the LLM.
+- generating validated perturbations of benchmark QA prompts
+- running local Hugging Face model inference
+- measuring correctness, consistency, flip rate, accuracy decay, and PCS-based robustness
+- comparing multiple open-weight models under the same sampled dataset and same perturbations
 
----
+No model-result analysis is included in this README. Evaluation conclusions should be kept in separate report files.
 
-## 🚀 Key Innovations
+## Target Models
 
-1. **Perturbation Complexity Score (PCS):** A novel metric composed of 3 distinct formulas tailored for each perturbation axis (Semantic distance, WordNet distance, Tree Depth changes, etc.) to quantify exactly *how hard* a perturbation is.
-2. **Asymmetric NLI Validation:** Unidirectional NLI checking for pragmatic expansions (prefix/suffix additions), avoiding the systematic rejections caused by bidirectional strictness on additive noise.
-3. **Tri-Filter Synonym Pipeline:** Concurrently filters lexical replacements by identical Part-of-Speech (POS), Register (Formal/Informal), and maximum intensity delta to ensure realistic synonym usage.
-4. **Deterministic vs. Stochastic Architecture:** Deliberate module design isolating stochastic generation (Lexical) from deterministic grammatical rule execution (Syntactic) and fixed-pool expansion (Pragmatic).
+The four models currently planned for evaluation are:
 
----
+| Model ID | Model |
+|---|---|
+| `llama3-8b` | Meta Llama-3-8B Instruct |
+| `mistral-7b` | Mistral-7B Instruct v0.2 |
+| `gemma-7b` | Google Gemma-7B-It |
+| `phi3-mini` | Microsoft Phi-3 Mini Instruct |
 
-## 🛠️ The Three Modules
+Model IDs are defined in `benchmark/config.py` and are used by the inference script:
 
-### 1. Lexical Module (`lexical_perturbation.py`)
-Generates synonym-substituted variations of an input while preserving parts of speech and sentence structure.
-* **Driven by:** NLTK WordNet, spaCy POS tagging.
-* **Features:** Register estimation (formal/informal boundaries) and intensity delta bounding via Wu-Palmer similarity.
-
-### 2. Syntactic Module (`syntactic_perturbation.py`)
-Applies deterministic structural transformations to test the LLM's parsing robustness without changing vocabulary.
-* **Driven by:** spaCy Dependency Parsing, `lemminflect` for morphological generation.
-* **Features:** Active $\leftrightarrow$ Passive voice transformations, compound sentence splitting, and subordinate/main clause reordering.
-
-### 3. Pragmatic Module (`pragmatic_perturbation.py`)
-Introduces real-world operational noise, framing variations, and adversarial context without altering the core semantic truth.
-* **Driven by:** Hand-crafted distribution rules, QWERTY keyboard adjacency graphs.
-* **Features:** Typo injection, instruction reframing, and distractor sentence suffixing.
-
----
-
-## 📦 Installation & Setup
-
-Ensure you have Python 3.8+ installed. 
-
-**1. Install Required Packages:**
-```bash
-pip install -r requirements.txt
+```powershell
+python benchmark\run_inference.py --model <model-id>
 ```
-*(Dependencies include: `spacy`, `sentence-transformers`, `transformers`, `nltk`, `lemminflect`, `datasets`)*
 
-**2. Download Language Models:**
-```bash
+Do not run `--model all` on the shared lab machine.
+
+## Perturbation Engines
+
+The core perturbation engines live in `src/`.
+
+### Lexical Perturbation
+
+File: `src/lexical_perturbation.py`
+
+Generates synonym-based substitutions while preserving grammatical role and approximate meaning.
+
+Key ideas:
+
+- WordNet synonym candidates
+- spaCy POS filtering
+- register and intensity heuristics
+- SBERT semantic similarity validation
+- bidirectional NLI validation
+
+### Syntactic Perturbation
+
+File: `src/syntactic_perturbation.py`
+
+Applies deterministic grammar-level transformations.
+
+Key ideas:
+
+- active/passive voice conversion
+- compound sentence splitting
+- subordinate/main clause reordering
+- dependency parsing with spaCy
+- morphology support through `lemminflect`
+- SBERT semantic similarity validation
+- bidirectional NLI validation
+
+### Pragmatic Perturbation
+
+File: `src/pragmatic_perturbation.py`
+
+Adds realistic prompt-level variation without changing the core question.
+
+Key ideas:
+
+- typo injection
+- instruction reframing
+- distractor/context suffixes
+- SBERT semantic similarity validation
+- asymmetric NLI validation for additive prompt changes
+
+## Benchmark Folder
+
+The `benchmark/` folder contains the full evaluation pipeline.
+
+| Path | Purpose |
+|---|---|
+| `benchmark/config.py` | Central config: dataset, subjects, sample size, model registry, prompt template, output paths |
+| `benchmark/build_benchmark_dataset.py` | Builds the sampled benchmark dataset and generates perturbations |
+| `benchmark/run_inference.py` | Loads one selected model and runs inference on original + perturbed prompts |
+| `benchmark/calculate_metrics.py` | Computes accuracy, consistency, flip rate, accuracy decay, PCS correlation, and subject breakdown |
+| `benchmark/data/test_suite.json` | Generated benchmark dataset used for inference |
+| `benchmark/results/` | Model inference outputs and computed metric files |
+| `benchmark/requirements.txt` | Dependencies and lab setup notes |
+
+## Benchmark Data
+
+The current benchmark dataset is generated from:
+
+- Dataset: `cais/mmlu`
+- Split: `test`
+- Sampling strategy: stratified by subject
+- Target size: 500 questions
+
+The dataset build script:
+
+```powershell
+python benchmark\build_benchmark_dataset.py
+```
+
+This creates:
+
+```text
+benchmark/data/test_suite.json
+```
+
+Each entry contains:
+
+- original question
+- answer choices
+- correct answer
+- original formatted prompt
+- lexical perturbation, if generated
+- syntactic perturbation, if generated
+- pragmatic perturbation, if generated
+- PCS score and validation metadata for each generated perturbation
+
+## Metrics
+
+Metrics are computed by:
+
+```powershell
+python benchmark\calculate_metrics.py --model <model-id>
+```
+
+The metrics include:
+
+- original accuracy
+- perturbed accuracy per axis
+- consistency rate
+- correct-to-wrong flip rate
+- absolute and relative accuracy decay
+- PCS bucket accuracy
+- per-subject breakdown
+- SBERT similarity summary for accepted perturbations
+
+Expected output files:
+
+```text
+benchmark/results/inference_results_<model-id>.json
+benchmark/results/metrics_report_<model-id>.json
+benchmark/results/metrics_detailed_<model-id>.csv
+benchmark/results/metrics_summary_<model-id>.csv
+```
+
+## Shared Lab Setup
+
+Use the BMSCE lab RTX A5000 system for local model inference.
+
+When VS Code opens a PowerShell terminal, the prompt should look like:
+
+```powershell
+PS C:\Users\BMSCE>
+```
+
+Create the workspace:
+
+```powershell
+mkdir C:\Users\BMSCE\llm_eval_work -ErrorAction SilentlyContinue
+cd C:\Users\BMSCE\llm_eval_work
+
+mkdir major_project_28 -ErrorAction SilentlyContinue
+cd .\major_project_28
+```
+
+Clone the repository:
+
+```powershell
+git clone https://github.com/utk1college/Perturb-Engine.git
+cd Perturb-Engine
+```
+
+Use Python 3.11, not Python 3.13:
+
+```powershell
+py -3.11 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+```
+
+Install dependencies:
+
+```powershell
+pip install -r benchmark\requirements.txt
 python -m spacy download en_core_web_sm
 ```
 
-**3. Download NLTK Data (handled automatically in code, or run manually):**
-```python
-import nltk
-nltk.download('wordnet')
-nltk.download('averaged_perceptron_tagger')
+Install CUDA-enabled PyTorch:
+
+```powershell
+pip uninstall torch -y
+pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu121
 ```
 
----
+Verify GPU:
 
-## 💻 Usage
-
-Each module is written as a standalone Python class capable of processing single sentences or scaling across datasets (like MMLU).
-
-### Example: Syntactic Perturbation
-```python
-from src.syntactic_perturbation import syntactic_perturb
-
-sentence = "The scientist conducted the experiment in the laboratory."
-results = syntactic_perturb(sentence, n=3, run_validation=True)
-
-for res in results:
-    if res.validated:
-        print(f"Perturbed Text: {res.text}")
-        print(f"Strategy: {res.strategy}")
-        print(f"PCS Score: {res.pcs_score}")
-```
-**Output:**
-```text
-Perturbed Text: The experiment was conducted in the laboratory by the scientist.
-Strategy: syntactic
-PCS Score: 0.2850
+```powershell
+nvidia-smi
 ```
 
----
+Verify PyTorch CUDA:
 
-## 📊 Pipeline Architecture
+```powershell
+python -c "import torch; print('CUDA:', torch.cuda.is_available()); print('Torch CUDA:', torch.version.cuda); print('GPU:', torch.cuda.get_device_name(0) if torch.cuda.is_available() else 'None')"
+```
 
-Every perturbation passes through a rigorous two-step validation gate before being accepted as a valid challenge:
-
-1. **Gate 1 - Semantic Similarity:** `all-MiniLM-L6-v2` Sentence-BERT ensures cosine similarity $\ge 0.85$ (or $0.75$ for Pragmatic).
-2. **Gate 2 - NLI Entailment:** `cross-encoder/nli-deberta-v3-base` explicitly verifies that the perturbation logically entails the original meaning (Bidirectional for Lex/Syn, Unidirectional for Pragmatic).
-
----
-
-### Project Structure
+Expected GPU:
 
 ```text
-├── src/                          # Core Engine Source Code
-│   ├── lexical_perturbation.py   # Stochastic WordNet/POS engine
-│   ├── syntactic_perturbation.py # Deterministic parse-tree engine
-│   └── pragmatic_perturbation.py # Reframing and noise injection engine
-├── notebooks/                    # Research & Development (.ipynb)
-├── docs/                         # Detailed Analysis & Documentation
-├── exports/                      # PDF exports from Colab
-└── README.md                     # Central Documentation
+NVIDIA RTX A5000
 ```
 
-> **Note:** Initial R&D and proofs-of-concept were performed in Jupyter Notebooks. The final scalable implementations are the `.py` files.
+For the full lab workflow, use:
 
----
+```text
+LAB_EVAL_RUNBOOK.md
+```
 
-## Shared Lab Evaluation (No Overwrite Protocol)
+## Hugging Face Model Access
 
-If multiple teammates are running model evaluation on the same lab machine:
+Models are downloaded automatically by `transformers` during the first inference run. Do not manually download model files from a browser.
 
-1. Each teammate uses a separate local workspace folder:
-   - `C:\Users\<username>\llm_eval_work\<your-name>\Perturb-Engine`
-2. Each teammate is assigned exactly one model ID:
-   - `llama3-8b`, `mistral-7b`, `gemma-7b`, or `phi3-mini`
-3. Never run:
-   - `python benchmark\run_inference.py --model all`
-4. Always run only your assigned model:
-   - `python benchmark\run_inference.py --model <model-id>`
-5. Keep a dedicated git branch per teammate/model:
-   - `eval/<your-name>/<model-id>`
-6. Commit only your model result files:
-   - `benchmark/results/inference_results_<model-id>.json`
-   - `benchmark/results/metrics_report_<model-id>.json`
-   - `benchmark/results/metrics_detailed_<model-id>.csv`
-   - `benchmark/results/metrics_summary_<model-id>.csv`
+Required flow:
 
-Because result files include the model ID, teammates using different model IDs will not overwrite each other.
-If two people run the same model ID, the latest run will replace that model’s local result file, so avoid duplicate assignments.
+1. Create/login to a Hugging Face account.
+2. Create a read token at `https://huggingface.co/settings/tokens`.
+3. Accept gated model terms when required.
+4. Run:
+
+```powershell
+hf auth login
+```
+
+5. Start inference:
+
+```powershell
+python benchmark\run_inference.py --model <model-id>
+```
+
+First run behavior:
+
+- Hugging Face checks access.
+- Tokenizer/model weights are downloaded to the local HF cache.
+- Model loads on GPU.
+- Inference starts.
+
+Model access pages:
+
+| Model ID | Hugging Face Page | Access Notes |
+|---|---|---|
+| `llama3-8b` | `https://huggingface.co/meta-llama/Meta-Llama-3-8B-Instruct` | Requires gated access approval |
+| `mistral-7b` | `https://huggingface.co/mistralai/Mistral-7B-Instruct-v0.2` | Usually public; accept terms if prompted |
+| `gemma-7b` | `https://huggingface.co/google/gemma-7b-it` | May require terms acceptance |
+| `phi3-mini` | `https://huggingface.co/microsoft/Phi-3-mini-4k-instruct` | Usually public |
+
+## Running One Assigned Model
+
+Each teammate should run exactly one assigned model.
+
+Create a branch:
+
+```powershell
+git checkout -b eval/major_project_28/<model-id>
+```
+
+Run inference:
+
+```powershell
+python benchmark\run_inference.py --model <model-id>
+```
+
+Compute metrics:
+
+```powershell
+python benchmark\calculate_metrics.py --model <model-id>
+```
+
+Verify result files:
+
+```powershell
+Get-ChildItem benchmark\results\*<model-id>*
+```
+
+Add result files:
+
+```powershell
+git add benchmark/results/inference_results_<model-id>.json
+git add benchmark/results/metrics_report_<model-id>.json
+git add benchmark/results/metrics_detailed_<model-id>.csv
+git add benchmark/results/metrics_summary_<model-id>.csv
+```
+
+Commit:
+
+```powershell
+git commit -m "Add evaluation outputs for <model-id>"
+```
+
+Push:
+
+```powershell
+git push -u origin eval/major_project_28/<model-id>
+```
+
+## Cleanup On Lab Machine
+
+After results are pushed and credentials are no longer needed:
+
+```powershell
+git remote set-url origin https://github.com/utk1college/Perturb-Engine.git
+cmdkey /delete:git:https://github.com
+cmdkey /delete:LegacyGeneric:target=git:https://github.com
+```
+
+Then remove the workspace:
+
+```powershell
+cd C:\
+Remove-Item -LiteralPath C:\Users\BMSCE\llm_eval_work -Recurse -Force
+```
+
+This is valid even if the prompt still shows:
+
+```powershell
+(.venv) PS C:\>
+```
+
