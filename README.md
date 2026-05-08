@@ -1,19 +1,19 @@
 # Perturb-Engine
 
-Perturb-Engine is a benchmark pipeline for evaluating how reliably open-weight LLMs answer questions when the input prompt is changed without intentionally changing the meaning.
+This repository is our benchmark pipeline for checking how reliably open-weight LLMs answer questions when we change the prompt form without intentionally changing the meaning.
 
-The project currently focuses on:
+Right now, we are using it to:
 
 - generating validated perturbations of benchmark QA prompts
 - running local Hugging Face model inference
 - measuring correctness, consistency, flip rate, accuracy decay, and PCS-based robustness
 - comparing multiple open-weight models under the same sampled dataset and same perturbations
 
-No model-result analysis is included in this README. Evaluation conclusions should be kept in separate report files.
+We are not putting model-result analysis in this README. Those conclusions should stay in separate report files.
 
 ## Target Models
 
-The four models currently planned for evaluation are:
+The four models we are evaluating are:
 
 | Model ID | Model |
 |---|---|
@@ -22,13 +22,13 @@ The four models currently planned for evaluation are:
 | `gemma-7b` | Google Gemma-7B-It |
 | `phi3-mini` | Microsoft Phi-3 Mini Instruct |
 
-Model IDs are defined in `benchmark/config.py` and are used by the inference script:
+These model IDs are defined in `benchmark/config.py` and are used by the inference script:
 
 ```powershell
 python benchmark\run_inference.py --model <model-id>
 ```
 
-Do not run `--model all` on the shared lab machine.
+On the shared lab machine, we should not run `--model all`.
 
 ## Perturbation Engines
 
@@ -38,7 +38,7 @@ The core perturbation engines live in `src/`.
 
 File: `src/lexical_perturbation.py`
 
-Generates synonym-based substitutions while preserving grammatical role and approximate meaning.
+This module generates synonym-based substitutions while preserving grammatical role and approximate meaning.
 
 Key ideas:
 
@@ -52,7 +52,7 @@ Key ideas:
 
 File: `src/syntactic_perturbation.py`
 
-Applies deterministic grammar-level transformations.
+This module applies deterministic grammar-level transformations.
 
 Key ideas:
 
@@ -68,7 +68,7 @@ Key ideas:
 
 File: `src/pragmatic_perturbation.py`
 
-Adds realistic prompt-level variation without changing the core question.
+This module adds realistic prompt-level variation without changing the core question.
 
 Key ideas:
 
@@ -80,7 +80,7 @@ Key ideas:
 
 ## Benchmark Folder
 
-The `benchmark/` folder contains the full evaluation pipeline.
+The `benchmark/` folder contains the full evaluation pipeline we are using for model evaluation.
 
 | Path | Purpose |
 |---|---|
@@ -126,13 +126,13 @@ Each entry contains:
 
 ## Metrics
 
-Metrics are computed by:
+We compute metrics with:
 
 ```powershell
 python benchmark\calculate_metrics.py --model <model-id>
 ```
 
-The metrics include:
+The current metrics include:
 
 - original accuracy
 - perturbed accuracy per axis
@@ -154,7 +154,7 @@ benchmark/results/metrics_summary_<model-id>.csv
 
 ## Shared Lab Setup
 
-Use the BMSCE lab RTX A5000 system for local model inference.
+For local model inference, we are using the BMSCE lab RTX A5000 system.
 
 When VS Code opens a PowerShell terminal, the prompt should look like:
 
@@ -162,7 +162,7 @@ When VS Code opens a PowerShell terminal, the prompt should look like:
 PS C:\Users\BMSCE>
 ```
 
-Create the workspace:
+Create the workspace like this:
 
 ```powershell
 mkdir C:\Users\BMSCE\llm_eval_work -ErrorAction SilentlyContinue
@@ -201,7 +201,7 @@ pip uninstall torch -y
 pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu121
 ```
 
-Verify GPU:
+Verify the GPU:
 
 ```powershell
 nvidia-smi
@@ -219,7 +219,7 @@ Expected GPU:
 NVIDIA RTX A5000
 ```
 
-For the full lab workflow, use:
+For the full step-by-step lab workflow, use:
 
 ```text
 LAB_EVAL_RUNBOOK.md
@@ -227,9 +227,9 @@ LAB_EVAL_RUNBOOK.md
 
 ## Hugging Face Model Access
 
-Models are downloaded automatically by `transformers` during the first inference run. Do not manually download model files from a browser.
+The model files are downloaded automatically by `transformers` during the first inference run. We should not manually download model files from a browser.
 
-Required flow:
+The flow we should follow is:
 
 1. Create/login to a Hugging Face account.
 2. Create a read token at `https://huggingface.co/settings/tokens`.
@@ -246,7 +246,7 @@ hf auth login
 python benchmark\run_inference.py --model <model-id>
 ```
 
-First run behavior:
+On the first run:
 
 - Hugging Face checks access.
 - Tokenizer/model weights are downloaded to the local HF cache.

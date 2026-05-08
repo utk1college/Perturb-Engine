@@ -1,10 +1,10 @@
 # Multi-Model Evaluation Runbook (Windows + VS Code)
 
-This document explains the full workflow for evaluating any of the 4 assigned models on the BMSCE lab RTX A5000 system using:
+This is the workflow we should follow when one of us is evaluating any of the 4 assigned models on the BMSCE lab RTX A5000 system using:
 
 `https://github.com/utk1college/Perturb-Engine`
 
-Supported model IDs:
+The model IDs we are using are:
 
 | Model ID | Model |
 |---|---|
@@ -20,7 +20,7 @@ Supported model IDs:
 3. Wait for internet connection and NVIDIA driver initialization.
 4. Open VS Code.
 5. Open `Terminal -> New Terminal`.
-6. Ensure terminal is PowerShell.
+6. Make sure the terminal is PowerShell.
 
 You should see:
 
@@ -298,9 +298,9 @@ N
 
 ## 12. How Model Download Actually Works
 
-You do not manually download model files from a browser.
+We do not manually download model files from a browser.
 
-The correct process is:
+The correct process for us is:
 
 1. Get Hugging Face account access if the model is gated.
 2. Run `hf auth login`.
@@ -381,7 +381,7 @@ Expected output file:
 benchmark/results/inference_results_llama3-8b.json
 ```
 
-Observed runtime on lab A5000:
+Observed runtime on the lab A5000:
 
 - about 90 to 120 minutes
 
@@ -449,7 +449,7 @@ Get-ChildItem benchmark\results\*gemma-7b*
 Get-ChildItem benchmark\results\*phi3-mini*
 ```
 
-For one completed model, you should see:
+For one completed model, we should see:
 
 - `inference_results_<model-id>.json`
 - `metrics_report_<model-id>.json`
