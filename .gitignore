@@ -8,6 +8,7 @@ venv/
 env/
 .env
 .venv/
+.venv*/
 env.bak/
 venv.bak/
 
