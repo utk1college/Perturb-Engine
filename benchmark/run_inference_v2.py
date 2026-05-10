@@ -30,7 +30,7 @@ from benchmark.config import (  # noqa: E402
     TEMPERATURE,
 )
 from benchmark.run_inference import (  # noqa: E402
-    load_model,
+    load_model as load_model_v2,
     run_inference_on_suite,
 )
 
@@ -116,7 +116,7 @@ def main() -> None:
     print(f"Testing: {model_config['name']}")
 
     overall_start = time.time()
-    model, tokenizer = load_model(model_config)
+    model, tokenizer = load_model_v2(model_config)
     results = run_inference_on_suite(model, tokenizer, test_suite, args.model)
     save_results_v2(results, model_config)
 
