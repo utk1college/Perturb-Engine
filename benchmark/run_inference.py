@@ -122,7 +122,8 @@ def load_model(model_config: dict):
     config = AutoConfig.from_pretrained(hf_id, trust_remote_code=True)
     if hasattr(config, 'rope_scaling') and config.rope_scaling is not None:
         if isinstance(config.rope_scaling, dict) and 'type' not in config.rope_scaling:
-            config.rope_scaling['type'] = 'default'
+            print("   🩹 Removing invalid rope_scaling (missing 'type')")
+            config.rope_scaling = None
 
     # Load model — use float16 on GPU, float32 on CPU
     load_kwargs = {
@@ -143,9 +144,10 @@ def load_model(model_config: dict):
     # Post-load patch for persistent phi3-mini rope_scaling issue
     if "phi3" in model.config.model_type.lower():
         if hasattr(model.config, 'rope_scaling') and model.config.rope_scaling is not None:
-            if isinstance(model.config.rope_scaling, dict) and 'type' not in model.config.rope_scaling:
-                print("   🩹 Applying post-load patch for rope_scaling['type']")
-                model.config.rope_scaling['type'] = 'default'
+            if isinstance(model.config.rope_scaling, dict):
+                if 'type' not in model.config.rope_scaling or model.config.rope_scaling.get('type') == 'default':
+                    print("   🩹 Removing invalid rope_scaling after load")
+                    model.config.rope_scaling = None
 
     model.eval()
 
