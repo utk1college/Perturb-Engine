@@ -17,7 +17,7 @@ The four models we are evaluating are:
 
 | Model ID | Model |
 |---|---|
-| `llama3-8b` | Meta Llama-3-8B Instruct |
+| `llama3.1-8b` | Meta Llama-3.1-8B Instruct |
 | `mistral-7b` | Mistral-7B Instruct v0.3 |
 | `gemma-7b` | Google Gemma-7B-It |
 | `phi3-mini` | Microsoft Phi-3 Mini Instruct |

@@ -1,12 +1,12 @@
-# Llama-3-8B Evaluation Conclusion
+# Llama-3.1-8B Evaluation Conclusion
 
 ## Scope
 
 This note summarizes the completed evaluation for:
 
-- Model: `Meta Llama-3-8B Instruct`
-- Model ID: `llama3-8b`
-- Hugging Face ID: `meta-llama/Meta-Llama-3-8B-Instruct`
+- Model: `Meta Llama-3.1-8B Instruct`
+- Model ID: `llama3.1-8b`
+- Hugging Face ID: `meta-llama/Llama-3.1-8B-Instruct`
 - Dataset: `cais/mmlu`
 - Split: `test`
 - Sample size: `500`

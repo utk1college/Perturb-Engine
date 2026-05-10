@@ -5,7 +5,7 @@ Loads a local HuggingFace model and runs inference on the test suite
 (original + all perturbed prompts). Saves raw model responses.
 
 Usage:
-    python benchmark/run_inference.py --model llama3-8b
+    python benchmark/run_inference.py --model llama3.1-8b
     python benchmark/run_inference.py --model phi3-mini
     python benchmark/run_inference.py --model mistral-7b
     python benchmark/run_inference.py --model gemma-7b
@@ -334,7 +334,7 @@ def main():
     )
     parser.add_argument(
         "--model", type=str, required=True,
-        help="Model ID to test (e.g., llama3-8b, mistral-7b, gemma-7b, phi3-mini, or 'all')"
+        help="Model ID to test (e.g., llama3.1-8b, mistral-7b, gemma-7b, phi3-mini, or 'all')"
     )
     parser.add_argument(
         "--test-suite", type=str, default=str(TEST_SUITE_PATH),
