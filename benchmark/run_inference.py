@@ -139,6 +139,14 @@ def load_model(model_config: dict):
         load_kwargs["torch_dtype"] = torch.float32
 
     model = AutoModelForCausalLM.from_pretrained(hf_id, **load_kwargs)
+
+    # Post-load patch for persistent phi3-mini rope_scaling issue
+    if "phi3" in model.config.model_type.lower():
+        if hasattr(model.config, 'rope_scaling') and model.config.rope_scaling is not None:
+            if isinstance(model.config.rope_scaling, dict) and 'type' not in model.config.rope_scaling:
+                print("   🩹 Applying post-load patch for rope_scaling['type']")
+                model.config.rope_scaling['type'] = 'default'
+
     model.eval()
 
     print(f"   ✅ Model loaded on {device}")
