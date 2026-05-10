@@ -6,7 +6,7 @@ Computes robustness metrics for v2 inference files and writes separate v2
 outputs so the original v1 metric files are not overwritten.
 
 Usage:
-    python benchmark/calculate_metrics_v2.py --model llama3-8b
+    python benchmark/calculate_metrics_v2.py --model llama3.1-8b
 
 Input:
     benchmark/results/inference_results_v2_<model_id>.json

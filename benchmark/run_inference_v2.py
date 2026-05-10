@@ -6,7 +6,7 @@ Runs inference on the tri-axis-valid v2 test suite and writes separate v2
 outputs so the original v1 result files are not overwritten.
 
 Usage:
-    python benchmark/run_inference_v2.py --model llama3-8b
+    python benchmark/run_inference_v2.py --model llama3.1-8b
 
 Output:
     benchmark/results/inference_results_v2_<model_id>.json
@@ -91,7 +91,7 @@ def main() -> None:
         "--model",
         type=str,
         required=True,
-        help="Model ID to test. Use one of: llama3-8b, mistral-7b, gemma-7b, phi3-mini.",
+        help="Model ID to test. Use one of: llama3.1-8b, mistral-7b, gemma-7b, phi3-mini.",
     )
     args = parser.parse_args()
 

@@ -8,7 +8,7 @@ The model IDs we are using are:
 
 | Model ID | Model |
 |---|---|
-| `llama3-8b` | Meta Llama-3-8B Instruct |
+| `llama3.1-8b` | Meta Llama-3.1-8B Instruct |
 | `mistral-7b` | Mistral-7B Instruct v0.3 |
 | `gemma-7b` | Google Gemma-7B-It |
 | `phi3-mini` | Microsoft Phi-3 Mini Instruct |
@@ -234,12 +234,12 @@ Use:
 
 ## 10. Model Access Requirements
 
-### A. `llama3-8b`
+### A. `llama3.1-8b`
 
 Requires gated access approval.
 
 Open:
-`https://huggingface.co/meta-llama/Meta-Llama-3-8B-Instruct`
+`https://huggingface.co/meta-llama/Llama-3.1-8B-Instruct`
 
 Do:
 
@@ -318,7 +318,7 @@ So the first run does both:
 Example:
 
 ```powershell
-python benchmark\run_inference.py --model llama3-8b
+python benchmark\run_inference.py --model llama3.1-8b
 ```
 
 If gated model access is missing or token auth fails, the run will fail before download finishes.
@@ -353,7 +353,7 @@ git checkout -b eval/major_project_28/<model-id>
 Examples:
 
 ```powershell
-git checkout -b eval/major_project_28/llama3-8b
+git checkout -b eval/major_project_28/llama3.1-8b
 git checkout -b eval/major_project_28/mistral-7b
 git checkout -b eval/major_project_28/gemma-7b
 git checkout -b eval/major_project_28/phi3-mini
@@ -364,10 +364,10 @@ git checkout -b eval/major_project_28/phi3-mini
 Important:
 Run only your assigned model. Do not run `--model all`.
 
-### A. `llama3-8b`
+### A. `llama3.1-8b`
 
 ```powershell
-python benchmark\run_inference.py --model llama3-8b
+python benchmark\run_inference.py --model llama3.1-8b
 ```
 
 Typical first run behavior:
@@ -380,7 +380,7 @@ Typical first run behavior:
 Expected output file:
 
 ```text
-benchmark/results/inference_results_llama3-8b.json
+benchmark/results/inference_results_llama3.1-8b.json
 ```
 
 Observed runtime on the lab A5000:
@@ -428,7 +428,7 @@ benchmark/results/inference_results_phi3-mini.json
 Run the matching command for your model:
 
 ```powershell
-python benchmark\calculate_metrics.py --model llama3-8b
+python benchmark\calculate_metrics.py --model llama3.1-8b
 python benchmark\calculate_metrics.py --model mistral-7b
 python benchmark\calculate_metrics.py --model gemma-7b
 python benchmark\calculate_metrics.py --model phi3-mini
@@ -445,7 +445,7 @@ This produces:
 Use the command for your model:
 
 ```powershell
-Get-ChildItem benchmark\results\*llama3-8b*
+Get-ChildItem benchmark\results\*llama3.1-8b*
 Get-ChildItem benchmark\results\*mistral-7b*
 Get-ChildItem benchmark\results\*gemma-7b*
 Get-ChildItem benchmark\results\*phi3-mini*
@@ -470,10 +470,10 @@ git add benchmark/results/metrics_summary_<model-id>.csv
 Example:
 
 ```powershell
-git add benchmark/results/inference_results_llama3-8b.json
-git add benchmark/results/metrics_report_llama3-8b.json
-git add benchmark/results/metrics_detailed_llama3-8b.csv
-git add benchmark/results/metrics_summary_llama3-8b.csv
+git add benchmark/results/inference_results_llama3.1-8b.json
+git add benchmark/results/metrics_report_llama3.1-8b.json
+git add benchmark/results/metrics_detailed_llama3.1-8b.csv
+git add benchmark/results/metrics_summary_llama3.1-8b.csv
 ```
 
 ## 19. Commit Results
@@ -487,7 +487,7 @@ git commit -m "Add evaluation outputs for <model-id>"
 Examples for each model:
 
 ```powershell
-git commit -m "Add evaluation outputs for llama3-8b"
+git commit -m "Add evaluation outputs for llama3.1-8b"
 git commit -m "Add evaluation outputs for mistral-7b"
 git commit -m "Add evaluation outputs for gemma-7b"
 git commit -m "Add evaluation outputs for phi3-mini"
@@ -504,7 +504,7 @@ git push -u origin eval/major_project_28/<model-id>
 Examples for each model:
 
 ```powershell
-git push -u origin eval/major_project_28/llama3-8b
+git push -u origin eval/major_project_28/llama3.1-8b
 git push -u origin eval/major_project_28/mistral-7b
 git push -u origin eval/major_project_28/gemma-7b
 git push -u origin eval/major_project_28/phi3-mini
@@ -602,7 +602,7 @@ python benchmark\run_inference.py --model all
 ```
 
 - One teammate equals one model.
-- RTX A5000 24GB is sufficient for `llama3-8b`, `mistral-7b`, `gemma-7b`, and `phi3-mini`.
+- RTX A5000 24GB is sufficient for `llama3.1-8b`, `mistral-7b`, `gemma-7b`, and `phi3-mini`.
 - Repeated Transformers warnings during inference are normal.
 
 If rerunning venv setup, use:

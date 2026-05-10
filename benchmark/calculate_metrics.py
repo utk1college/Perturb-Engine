@@ -6,7 +6,7 @@ correlates with PCS scores, and outputs summary reports.
 
 Usage:
     python benchmark/calculate_metrics.py
-    python benchmark/calculate_metrics.py --model llama3-8b
+    python benchmark/calculate_metrics.py --model llama3.1-8b
 
 Output:
     benchmark/results/metrics_report_{model_id}.json   — full structured report
@@ -426,7 +426,7 @@ def main():
     )
     parser.add_argument(
         "--model", type=str, default=None,
-        help="Model ID to analyze (e.g., llama3-8b). If omitted, analyzes all available results."
+        help="Model ID to analyze (e.g., llama3.1-8b). If omitted, analyzes all available results."
     )
     args = parser.parse_args()
 
@@ -443,7 +443,7 @@ def main():
 
     if not result_files:
         print("\n❌ No inference result files found.")
-        print("   Run Step 2 first: python benchmark/run_inference.py --model llama3-8b")
+        print("   Run Step 2 first: python benchmark/run_inference.py --model llama3.1-8b")
         sys.exit(1)
 
     for result_file in result_files:

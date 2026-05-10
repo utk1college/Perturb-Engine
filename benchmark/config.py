@@ -85,9 +85,9 @@ SUMMARY_CSV_PATH = RESULTS_DIR / "metrics_summary.csv"
 
 MODELS = [
     {
-        "id": "llama3-8b",
-        "name": "Meta Llama-3-8B Instruct",
-        "hf_id": "meta-llama/Meta-Llama-3-8B-Instruct",
+      "id": "llama3.1-8b",
+      "name": "Meta Llama-3.1-8B Instruct",
+      "hf_id": "meta-llama/Llama-3.1-8B-Instruct",
         "type": "local",
         "vram_gb": 16,
         "notes": "Baseline standard. Test this FIRST.",
