@@ -93,7 +93,7 @@ def load_model(model_config: dict):
         (model, tokenizer) tuple ready for inference.
     """
     import torch
-    from transformers import AutoModelForCausalLM, AutoTokenizer
+    from transformers import AutoModelForCausalLM, AutoTokenizer, AutoConfig
 
     hf_id = model_config["hf_id"]
     print(f"\n🔄 Loading model: {model_config['name']}")
@@ -118,11 +118,18 @@ def load_model(model_config: dict):
     if tokenizer.pad_token is None:
         tokenizer.pad_token = tokenizer.eos_token
 
+    # Load and patch config for phi3-mini rope_scaling issue
+    config = AutoConfig.from_pretrained(hf_id, trust_remote_code=True)
+    if hasattr(config, 'rope_scaling') and config.rope_scaling is not None:
+        if isinstance(config.rope_scaling, dict) and 'type' not in config.rope_scaling:
+            config.rope_scaling['type'] = 'default'
+
     # Load model — use float16 on GPU, float32 on CPU
     load_kwargs = {
+        "config": config,
         "trust_remote_code": True,
         "low_cpu_mem_usage": True,
-        "attn_implementation": "eager",  # Fix for phi3-mini rope_scaling issue
+        "attn_implementation": "eager",
     }
 
     if device == "cuda":
