@@ -112,7 +112,13 @@ def load_model(model_config: dict):
         device = "cpu"
         print("   ⚠️  No GPU detected. Running on CPU (VERY slow for 7B+ models).")
 
-    tokenizer = AutoTokenizer.from_pretrained(hf_id, trust_remote_code=True)
+    # Phi-3's hub repo has a buggy custom modeling_phi3.py (rope_scaling
+    # config missing 'type' key). Modern transformers has native Phi-3
+    # support, so we disable trust_remote_code for it.
+    is_phi3 = "phi3" in model_config["id"].lower() or "phi-3" in hf_id.lower()
+    use_remote_code = not is_phi3
+
+    tokenizer = AutoTokenizer.from_pretrained(hf_id, trust_remote_code=use_remote_code)
 
     # Set pad token if missing (common for Llama/Mistral)
     if tokenizer.pad_token is None:
@@ -120,7 +126,7 @@ def load_model(model_config: dict):
 
     # Load model — use float16 on GPU, float32 on CPU
     load_kwargs = {
-        "trust_remote_code": True,
+        "trust_remote_code": use_remote_code,
         "low_cpu_mem_usage": True,
         "attn_implementation": "eager",
     }
