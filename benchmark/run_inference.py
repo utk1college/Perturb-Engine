@@ -123,8 +123,8 @@ def load_model(model_config: dict):
     if hasattr(config, 'model_type') and 'phi3' in config.model_type.lower():
         if hasattr(config, 'rope_scaling') and config.rope_scaling is not None:
             if isinstance(config.rope_scaling, dict) and 'type' not in config.rope_scaling:
-                print("   🩹 Removing invalid rope_scaling (missing 'type')")
-                config.rope_scaling = None
+                print("   🩹 Fixing invalid rope_scaling (adding 'type': 'su')")
+                config.rope_scaling['type'] = 'su'
 
     # Load model — use float16 on GPU, float32 on CPU
     load_kwargs = {
@@ -147,8 +147,8 @@ def load_model(model_config: dict):
         if hasattr(model.config, 'rope_scaling') and model.config.rope_scaling is not None:
             if isinstance(model.config.rope_scaling, dict):
                 if 'type' not in model.config.rope_scaling or model.config.rope_scaling.get('type') == 'default':
-                    print("   🩹 Removing invalid rope_scaling after load")
-                    model.config.rope_scaling = None
+                    print("   🩹 Fixing invalid rope_scaling after load (adding 'type': 'su')")
+                    model.config.rope_scaling['type'] = 'su'
 
     model.eval()
 
@@ -171,9 +171,11 @@ def run_single_inference(
     """
     import torch
 
+    is_chat_formatted = False
     if "phi3" in model_id.lower():
         messages = [{"role": "user", "content": prompt}]
         prompt = tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
+        is_chat_formatted = True
 
     # Tokenize
     inputs = tokenizer(
@@ -182,6 +184,7 @@ def run_single_inference(
         truncation=True,
         max_length=2048,
         padding=False,
+        add_special_tokens=not is_chat_formatted,
     )
     # Move to model device
     device = next(model.parameters()).device
