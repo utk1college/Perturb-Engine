@@ -123,8 +123,8 @@ def load_model(model_config: dict):
     if hasattr(config, 'model_type') and 'phi3' in config.model_type.lower():
         if hasattr(config, 'rope_scaling') and config.rope_scaling is not None:
             if isinstance(config.rope_scaling, dict) and 'type' not in config.rope_scaling:
-                print("   🩹 Fixing invalid rope_scaling (adding 'type': 'su')")
-                config.rope_scaling['type'] = 'su'
+                print("   🩹 Fixing invalid rope_scaling (adding 'type': 'longrope')")
+                config.rope_scaling['type'] = 'longrope'
 
     # Load model — use float16 on GPU, float32 on CPU
     load_kwargs = {
@@ -147,8 +147,8 @@ def load_model(model_config: dict):
         if hasattr(model.config, 'rope_scaling') and model.config.rope_scaling is not None:
             if isinstance(model.config.rope_scaling, dict):
                 if 'type' not in model.config.rope_scaling or model.config.rope_scaling.get('type') == 'default':
-                    print("   🩹 Fixing invalid rope_scaling after load (adding 'type': 'su')")
-                    model.config.rope_scaling['type'] = 'su'
+                    print("   🩹 Fixing invalid rope_scaling after load (adding 'type': 'longrope')")
+                    model.config.rope_scaling['type'] = 'longrope'
 
     model.eval()
 
