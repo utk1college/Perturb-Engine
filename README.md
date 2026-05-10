@@ -1,15 +1,15 @@
-# Perturb-Engine
+# Perturb-Engine: LLM Robustness Evaluation
 
-This repository is our benchmark pipeline for checking how reliably open-weight LLMs answer questions when we change the prompt form without intentionally changing the meaning.
+This repository houses the **Perturb-Engine**, a benchmark pipeline designed to evaluate the reliability of open-weight LLMs when the wording of input prompts is changed without altering their semantic meaning. 
 
-Right now, we are using it to:
+### 🚀 Current Project Status: Phase 1 (Baseline) Complete
+We have successfully completed the baseline evaluation of four instruction-tuned models across 3 perturbation axes (Lexical, Syntactic, Pragmatic). 
 
-- generating validated perturbations of benchmark QA prompts
-- running local Hugging Face model inference
-- measuring correctness, consistency, flip rate, accuracy decay, and PCS-based robustness
-- comparing multiple open-weight models under the same sampled dataset and same perturbations
+**Key Finding:** All evaluated models (from 3.8B to 8B parameters) exhibit a universal vulnerability to **Syntactic Restructuring**. Even when semantic meaning is strictly preserved (SBERT > 0.85), simple grammatical changes (e.g., active to passive voice) cause a **~10-11% Flip Rate** (previously correct answers flipping to incorrect).
 
-We are not putting model-result analysis in this README. Those conclusions should stay in separate report files.
+**Next Phase (Phase 2):** We are now preparing to use **QLoRA Fine-Tuning** on `Llama-3.1-8B` with a perturbation-augmented dataset to patch this specific syntactic vulnerability and improve model reliability.
+
+*Note: Detailed cross-model analysis and individual model reports are stored in the `.md` evaluation files in the root directory and `docs/`.*
 
 ## Target Models
 
