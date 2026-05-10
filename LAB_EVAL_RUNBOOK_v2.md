@@ -194,30 +194,32 @@ Torch CUDA: 12.1
 GPU: NVIDIA RTX A5000
 ```
 
-## 8. Ensure Benchmark Dataset Exists
+## 8. Ensure V2 Benchmark Dataset Exists
 
 Check:
 
 ```powershell
-Test-Path benchmark\data\test_suite.json
+Test-Path benchmark\data\test_suite_v2.json
+Test-Path benchmark\data\test_suite_v2_rejection_report.json
 ```
 
-If output is:
+If either output is:
 
 ```text
 False
 ```
 
-Generate dataset:
+Generate V2 dataset:
 
 ```powershell
-python benchmark\build_benchmark_dataset.py
+python benchmark\build_benchmark_dataset_v2.py
 ```
 
 This creates:
 
 ```text
-benchmark/data/test_suite.json
+benchmark/data/test_suite_v2.json
+benchmark/data/test_suite_v2_rejection_report.json
 ```
 
 ## 9. Hugging Face Setup
@@ -318,7 +320,7 @@ So the first run does both:
 Example:
 
 ```powershell
-python benchmark\run_inference.py --model llama3-8b
+python benchmark\run_inference_v2.py --model llama3-8b
 ```
 
 If gated model access is missing or token auth fails, the run will fail before download finishes.
@@ -359,7 +361,7 @@ git checkout -b eval/major_project_28/gemma-7b
 git checkout -b eval/major_project_28/phi3-mini
 ```
 
-## 15. Run Inference
+## 15. Run V2 Inference
 
 Important:
 Run only your assigned model. Do not run `--model all`.
@@ -367,7 +369,7 @@ Run only your assigned model. Do not run `--model all`.
 ### A. `llama3-8b`
 
 ```powershell
-python benchmark\run_inference.py --model llama3-8b
+python benchmark\run_inference_v2.py --model llama3-8b
 ```
 
 Typical first run behavior:
@@ -375,12 +377,12 @@ Typical first run behavior:
 - Hugging Face checks access
 - tokenizer and model weights download
 - model loads on GPU
-- inference runs across the full test suite
+- inference runs across the full V2 test suite
 
 Expected output file:
 
 ```text
-benchmark/results/inference_results_llama3-8b.json
+benchmark/results/inference_results_v2_llama3-8b.json
 ```
 
 Observed runtime on the lab A5000:
@@ -390,107 +392,107 @@ Observed runtime on the lab A5000:
 ### B. `mistral-7b`
 
 ```powershell
-python benchmark\run_inference.py --model mistral-7b
+python benchmark\run_inference_v2.py --model mistral-7b
 ```
 
 Expected output file:
 
 ```text
-benchmark/results/inference_results_mistral-7b.json
+benchmark/results/inference_results_v2_mistral-7b.json
 ```
 
 ### C. `gemma-7b`
 
 ```powershell
-python benchmark\run_inference.py --model gemma-7b
+python benchmark\run_inference_v2.py --model gemma-7b
 ```
 
 Expected output file:
 
 ```text
-benchmark/results/inference_results_gemma-7b.json
+benchmark/results/inference_results_v2_gemma-7b.json
 ```
 
 ### D. `phi3-mini`
 
 ```powershell
-python benchmark\run_inference.py --model phi3-mini
+python benchmark\run_inference_v2.py --model phi3-mini
 ```
 
 Expected output file:
 
 ```text
-benchmark/results/inference_results_phi3-mini.json
+benchmark/results/inference_results_v2_phi3-mini.json
 ```
 
-## 16. Compute Metrics
+## 16. Compute V2 Metrics
 
 Run the matching command for your model:
 
 ```powershell
-python benchmark\calculate_metrics.py --model llama3-8b
-python benchmark\calculate_metrics.py --model mistral-7b
-python benchmark\calculate_metrics.py --model gemma-7b
-python benchmark\calculate_metrics.py --model phi3-mini
+python benchmark\calculate_metrics_v2.py --model llama3-8b
+python benchmark\calculate_metrics_v2.py --model mistral-7b
+python benchmark\calculate_metrics_v2.py --model gemma-7b
+python benchmark\calculate_metrics_v2.py --model phi3-mini
 ```
 
 This produces:
 
-- `benchmark/results/metrics_report_<model-id>.json`
-- `benchmark/results/metrics_detailed_<model-id>.csv`
-- `benchmark/results/metrics_summary_<model-id>.csv`
+- `benchmark/results/metrics_report_v2_<model-id>.json`
+- `benchmark/results/metrics_detailed_v2_<model-id>.csv`
+- `benchmark/results/metrics_summary_v2_<model-id>.csv`
 
-## 17. Verify Result Files
+## 17. Verify V2 Result Files
 
 Use the command for your model:
 
 ```powershell
-Get-ChildItem benchmark\results\*llama3-8b*
-Get-ChildItem benchmark\results\*mistral-7b*
-Get-ChildItem benchmark\results\*gemma-7b*
-Get-ChildItem benchmark\results\*phi3-mini*
+Get-ChildItem benchmark\results\*v2_llama3-8b*
+Get-ChildItem benchmark\results\*v2_mistral-7b*
+Get-ChildItem benchmark\results\*v2_gemma-7b*
+Get-ChildItem benchmark\results\*v2_phi3-mini*
 ```
 
 For one completed model, we should see:
 
-- `inference_results_<model-id>.json`
-- `metrics_report_<model-id>.json`
-- `metrics_detailed_<model-id>.csv`
-- `metrics_summary_<model-id>.csv`
+- `inference_results_v2_<model-id>.json`
+- `metrics_report_v2_<model-id>.json`
+- `metrics_detailed_v2_<model-id>.csv`
+- `metrics_summary_v2_<model-id>.csv`
 
-## 18. Add Result Files To Git
+## 18. Add V2 Result Files To Git
 
 ```powershell
-git add benchmark/results/inference_results_<model-id>.json
-git add benchmark/results/metrics_report_<model-id>.json
-git add benchmark/results/metrics_detailed_<model-id>.csv
-git add benchmark/results/metrics_summary_<model-id>.csv
+git add benchmark/results/inference_results_v2_<model-id>.json
+git add benchmark/results/metrics_report_v2_<model-id>.json
+git add benchmark/results/metrics_detailed_v2_<model-id>.csv
+git add benchmark/results/metrics_summary_v2_<model-id>.csv
 ```
 
 Example:
 
 ```powershell
-git add benchmark/results/inference_results_llama3-8b.json
-git add benchmark/results/metrics_report_llama3-8b.json
-git add benchmark/results/metrics_detailed_llama3-8b.csv
-git add benchmark/results/metrics_summary_llama3-8b.csv
+git add benchmark/results/inference_results_v2_llama3-8b.json
+git add benchmark/results/metrics_report_v2_llama3-8b.json
+git add benchmark/results/metrics_detailed_v2_llama3-8b.csv
+git add benchmark/results/metrics_summary_v2_llama3-8b.csv
 ```
 
-## 19. Commit Results
+## 19. Commit V2 Results
 
 Use the generic form with your assigned model ID:
 
 ```powershell
-git commit -m "Add evaluation outputs for <model-id>"
+git commit -m "Add v2 evaluation outputs for <model-id>"
 ```
 
 Examples for each model:
 
 ```powershell
-git commit -m "Add evaluation outputs for llama3-8b"
-git commit -m "Add evaluation outputs for mistral-7b"
-git commit -m "Add evaluation outputs for gemma-7b"
-git commit -m "Add evaluation outputs for phi3-mini"
+git commit -m "Add v2 evaluation outputs for llama3-8b"
+git commit -m "Add v2 evaluation outputs for mistral-7b"
+git commit -m "Add v2 evaluation outputs for gemma-7b"
+git commit -m "Add v2 evaluation outputs for phi3-mini"
 ```
 
 ## 20. Push Branch
@@ -598,12 +600,15 @@ This can be run directly even if the prompt still shows:
 - Do not run:
 
 ```powershell
-python benchmark\run_inference.py --model all
+python benchmark\run_inference_v2.py --model all
 ```
 
+- Do not use `benchmark/run_inference.py` for V2 — always use `benchmark/run_inference_v2.py`.
+- Do not use `benchmark/calculate_metrics.py` for V2 — always use `benchmark/calculate_metrics_v2.py`.
 - One teammate equals one model.
 - RTX A5000 24GB is sufficient for `llama3-8b`, `mistral-7b`, `gemma-7b`, and `phi3-mini`.
 - Repeated Transformers warnings during inference are normal.
+- V2 dataset provides 100% perturbation coverage (lexical, syntactic, pragmatic) across 500 tri-axis-valid MMLU questions.
 
 If rerunning venv setup, use:
 
