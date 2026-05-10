@@ -25,7 +25,7 @@ The four models we are evaluating are:
 These model IDs are defined in `benchmark/config.py` and are used by the inference script:
 
 ```powershell
-python benchmark\run_inference.py --model <model-id>
+python benchmark\run_inference_v2.py --model <model-id>
 ```
 
 On the shared lab machine, we should not run `--model all`.
@@ -85,10 +85,10 @@ The `benchmark/` folder contains the full evaluation pipeline we are using for m
 | Path | Purpose |
 |---|---|
 | `benchmark/config.py` | Central config: dataset, subjects, sample size, model registry, prompt template, output paths |
-| `benchmark/build_benchmark_dataset.py` | Builds the sampled benchmark dataset and generates perturbations |
-| `benchmark/run_inference.py` | Loads one selected model and runs inference on original + perturbed prompts |
-| `benchmark/calculate_metrics.py` | Computes accuracy, consistency, flip rate, accuracy decay, PCS correlation, and subject breakdown |
-| `benchmark/data/test_suite.json` | Generated benchmark dataset used for inference |
+| `benchmark/build_benchmark_dataset_v2.py` | Builds the v2 sampled benchmark dataset with strict tri-axis coverage and generates perturbations |
+| `benchmark/run_inference_v2.py` | Loads one selected model and runs inference on original + v2 perturbed prompts |
+| `benchmark/calculate_metrics_v2.py` | Computes accuracy, consistency, flip rate, accuracy decay, PCS correlation, and subject breakdown |
+| `benchmark/data/test_suite_v2.json` | Generated benchmark dataset used for inference (v2) |
 | `benchmark/results/` | Model inference outputs and computed metric files |
 | `benchmark/requirements.txt` | Dependencies and lab setup notes |
 
@@ -104,13 +104,14 @@ The current benchmark dataset is generated from:
 The dataset build script:
 
 ```powershell
-python benchmark\build_benchmark_dataset.py
+python benchmark\build_benchmark_dataset_v2.py
 ```
 
 This creates:
 
 ```text
-benchmark/data/test_suite.json
+benchmark/data/test_suite_v2.json
+benchmark/data/test_suite_v2_rejection_report.json
 ```
 
 Each entry contains:
@@ -129,7 +130,7 @@ Each entry contains:
 We compute metrics with:
 
 ```powershell
-python benchmark\calculate_metrics.py --model <model-id>
+python benchmark\calculate_metrics_v2.py --model <model-id>
 ```
 
 The current metrics include:
@@ -146,15 +147,22 @@ The current metrics include:
 Expected output files:
 
 ```text
-benchmark/results/inference_results_<model-id>.json
-benchmark/results/metrics_report_<model-id>.json
-benchmark/results/metrics_detailed_<model-id>.csv
-benchmark/results/metrics_summary_<model-id>.csv
+benchmark/results/inference_results_v2_<model-id>.json
+benchmark/results/metrics_report_v2_<model-id>.json
+benchmark/results/metrics_detailed_v2_<model-id>.csv
+benchmark/results/metrics_summary_v2_<model-id>.csv
+benchmark/results/cross_model_comparison_v2.csv
 ```
+
+## Project Structure & V1 Archive
+
+The project now primarily utilizes the **V2** pipeline, which enforces 100% perturbation coverage across all three axes (Lexical, Syntactic, Pragmatic) for all questions. 
+
+All scripts, datasets, and model results from the earlier V1 pipeline have been moved to the `v1_archive/` directory to preserve their history while preventing confusion with the current V2 metrics.
 
 ## Evaluation Workflow
 
 For environment setup, Hugging Face access, per-model execution, and cleanup on the lab machine, use:
 
-`LAB_EVAL_RUNBOOK.md`
+`LAB_EVAL_RUNBOOK_v2.md`
 
