@@ -122,6 +122,7 @@ def load_model(model_config: dict):
     load_kwargs = {
         "trust_remote_code": True,
         "low_cpu_mem_usage": True,
+        "attn_implementation": "eager",  # Fix for phi3-mini rope_scaling issue
     }
 
     if device == "cuda":
