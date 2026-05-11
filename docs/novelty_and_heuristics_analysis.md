@@ -161,22 +161,18 @@ These are the original contributions of this project — things that are not dir
 
 ---
 
-### Novel Contribution 1 — Perturbation Complexity Score (PCS) Family
-
+Novel Contribution 1 — Perturbation Complexity Score (PCS) Family
 Three distinct PCS formulas are designed from scratch, one per perturbation axis. None of these match any published metric.
 
-**PCS_lexical:**
-$$\text{PCS}_\text{lex} = 0.4(1 - \text{SBERT}_\cos) + 0.3\frac{n_\text{subs}}{n_\text{content}} + 0.3(1 - \overline{\text{WuP}})$$
+PCS_lexical: $$\text{PCS}\text{lex} = 0.4(1 - \text{SBERT}\cos) + 0.3\frac{n_\text{subs}}{n_\text{content}} + 0.3(1 - \overline{\text{WuP}})$$
 
-Three orthogonal axes: semantic drift, substitution density, and WordNet synonym distance. This is not a single prior metric but a composite designed to measure *lexical perturbation complexity* from multiple angles simultaneously.
+Three orthogonal axes: semantic drift, substitution density, and WordNet synonym distance. This is not a single prior metric but a composite designed to measure lexical perturbation complexity from multiple angles simultaneously.
 
-**PCS_syntactic:**
-$$\text{PCS}_\text{syn} = 0.3(1 - \text{SBERT}) + 0.25 \cdot \Delta_\text{depth} + 0.25 \cdot \mathbb{1}_\text{voice} + 0.2 \cdot \mathbb{1}_\text{struct}$$
+PCS_syntactic: $$\text{PCS}\text{syn} = 0.3(1 - \text{SBERT}) + 0.25 \cdot \Delta\text{depth} + 0.25 \cdot \mathbb{1}\text{voice} + 0.2 \cdot \mathbb{1}\text{struct}$$
 
-Introduces **dependency tree depth change** as a structural complexity proxy. Using parse tree depth as a quantitative axis in a perturbation scoring formula is not a standard approach.
+Introduces dependency tree depth change as a structural complexity proxy. Using parse tree depth as a quantitative axis in a perturbation scoring formula is not a standard approach.
 
-**PCS_pragmatic:**
-$$\text{PCS}_\text{prag} = 0.6(1 - \text{SBERT}) + 0.4 \cdot \frac{n_\text{transforms}}{2}$$
+PCS_pragmatic: $$\text{PCS}\text{prag} = 0.6(1 - \text{SBERT}) + 0.4 \cdot \frac{n\text{transforms}}{2}$$
 
 Simpler formula (only 2 axes) but with a deliberately higher semantic weight (0.6) to reflect the embedding-distortion reality of prefix/suffix augmentation.
 
