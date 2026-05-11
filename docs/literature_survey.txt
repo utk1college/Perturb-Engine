@@ -1,106 +1,101 @@
 ## 2. Literature Survey
 
-As large language models are increasingly adopted for real-world tasks, the question of whether
-they perform reliably when users phrase questions differently has gained significant attention.
-This section reviews existing work across the key themes that motivate and inform this project.
+The idea that large language models might give different answers to the same question
+just because of how it is worded is not new, but measuring and addressing this problem
+in a structured way is still an open research area. We reviewed several recent papers
+to understand what has already been done, what tools and metrics exist, and where the
+gaps lie that our project can fill.
 
-A foundational study by Elazar et al. [1] was among the first to formally define and measure
-"consistency" in pretrained language models. They defined consistency as the property of a
-model producing the same factual prediction regardless of how a query is phrased, and
-introduced the ParaRel benchmark containing 328 English paraphrases across 38 factual
-relations to test this property. Their experiments on BERT, RoBERTa, and ALBERT showed
-that consistency was surprisingly poor, with significant variance across relation types. They
-also proposed a consistency loss during training that improved performance on unseen relations,
-establishing the idea that paraphrase-based evaluation reveals weaknesses that standard
-accuracy metrics miss [1]. Our project extends this idea from masked language models to
-instruction-tuned generative LLMs, and from cloze-style probing to multiple-choice QA.
+One of the earliest efforts to pin down this problem came from Elazar et al. [1], who
+built a resource called ParaRel — a set of 328 paraphrases spread across 38 factual
+relations — specifically to test whether language models give the same answer when you
+ask the same thing in a different way. They tested BERT, RoBERTa, and ALBERT, and the
+results were not encouraging: the models were inconsistent across paraphrases far more
+often than one would expect. To address this, they introduced a consistency loss during
+training and showed it helped on unseen relations [1]. What struck us about this work is
+that it was done on older masked language models in a fill-in-the-blank setting. We wanted
+to see if the same kind of fragility shows up in modern instruction-tuned generative models
+doing multiple-choice QA, which is a very different setup.
 
-Wang and Zhao [2] introduced RUPBench, a comprehensive benchmark designed to evaluate
-reasoning under perturbations across 15 datasets covering commonsense, arithmetic, logical,
-and knowledge-intensive reasoning. Their framework applies nine types of textual perturbations
-at lexical, syntactic, and semantic levels, and evaluates models including GPT-4o, Llama-3,
-Phi-3, and Gemma. Their findings showed that models which perform well on clean inputs
-exhibit measurable degradation under perturbation, and that larger models tend to be more
-robust than smaller ones [2]. Our work shares the multi-axis perturbation approach but differs
-in two ways: we enforce strict semantic equivalence validation on every perturbation using
-SBERT, and we introduce per-question metrics (flip rate, answer churn) rather than relying
-solely on aggregate accuracy comparisons.
+On the benchmarking side, Wang and Zhao [2] put together RUPBench, which covers 15
+reasoning datasets and applies nine types of perturbations at the lexical, syntactic, and
+semantic levels. They tested GPT-4o, Llama-3, Phi-3, and Gemma, and found that performance
+does drop under perturbation, though larger models tend to handle it better [2]. Our
+project borrows the multi-axis perturbation idea from work like this, but we do two things
+differently: we validate every single perturbation with SBERT to make sure the meaning has
+not drifted, and we track per-question answer changes (flips and recoveries) instead of
+just comparing aggregate scores.
 
-Qiang et al. [3] proposed Prompt Perturbation Consistency Learning (PPCL), a method that
-directly addresses the robustness problem through training. PPCL works by regularizing the
-divergence between losses computed from clean samples and losses from perturbed samples
-during fine-tuning. Their experiments on intent classification and slot filling tasks showed
-that PPCL recovered 59% of the performance drop caused by perturbations for intent
-classification and 69% for slot filling, while requiring ten times fewer augmented data samples
-than standard data augmentation [3]. This result provides the theoretical basis for our
-Phase 2 fine-tuning strategy, where we plan to expose Llama-3.1-8B to both original and
-syntactically perturbed prompts during QLoRA training.
+The question of what to actually do about this fragility — not just measure it — is addressed
+by Qiang et al. [3], who proposed a training technique called Prompt Perturbation Consistency
+Learning (PPCL). The core idea is simple: during fine-tuning, you penalise the model if its
+loss on a perturbed input diverges too much from its loss on the clean input. They tested
+this on intent classification and slot filling, and managed to recover around 59% of the
+accuracy lost to perturbations for classification and 69% for slot filling, using far less
+augmented data than a brute-force data augmentation approach would need [3]. This is directly
+relevant to what we plan to do in Phase 2 — our QLoRA fine-tuning on Llama-3.1 is based on
+a similar intuition of exposing the model to both original and perturbed versions of the
+same question.
 
-Rauba, Wei, and van der Schaar [4] proposed Distribution-Based Perturbation Analysis (DBPA),
-a model-agnostic framework presented at the NeurIPS 2024 Statistical Foundations of LLMs
-workshop. Their key contribution is reformulating perturbation impact measurement as a
-frequentist hypothesis testing problem, using Monte Carlo sampling to construct empirical null
-and alternative output distributions in a low-dimensional semantic similarity space. This
-allows researchers to distinguish between meaningful output changes and the inherent
-stochasticity of LLM generation [4]. Their work highlights that quantifying perturbation
-impact is not straightforward and requires statistical rigour, a concern we address in our
-pipeline by using deterministic greedy decoding to eliminate stochastic variance entirely.
+Separately, Rauba, Wei, and van der Schaar [4] tackled a more fundamental question: how do
+you even measure perturbation impact properly when LLM outputs are noisy by nature? Their
+answer, presented at the NeurIPS 2024 workshop on Statistical Foundations of LLMs, is a
+framework called DBPA that treats the problem as a hypothesis test — you sample outputs
+multiple times, build distributions, and check whether the perturbation caused a statistically
+meaningful shift or just noise [4]. We took a simpler route in our pipeline by using greedy
+decoding (temperature = 0) so that each prompt produces exactly one deterministic output,
+which sidesteps the stochasticity issue entirely. But their work does highlight that
+perturbation analysis needs more care than just eyeballing accuracy numbers.
 
-Tao et al. [6] evaluated the robustness of the GPT model family (GPT-4o, GPT-4, GPT-4-turbo,
-and GPT-3.5-turbo) against character-level adversarial attacks on sentiment classification
-datasets (IMDB, Yelp, SST-2). They reported significant accuracy drops across all models
-when character-level perturbations were introduced, and found that GPT-4o showed the highest
-resilience while GPT-3.5-turbo was the most susceptible [6]. While their focus is on
-adversarial and character-level attacks rather than meaning-preserving perturbations, their
-finding that robustness varies significantly even within the same model family reinforces
-the need for systematic cross-model comparison.
+Looking at adversarial robustness specifically, Tao et al. [6] ran character-level attacks
+against GPT-4o, GPT-4, GPT-4-turbo, and GPT-3.5-turbo on sentiment datasets like IMDB
+and SST-2. All models showed accuracy drops, with GPT-3.5-turbo being hit the hardest and
+GPT-4o holding up the best [6]. Their perturbations are adversarial and character-level,
+which is quite different from what we do — we keep the meaning intact and only change
+grammar or vocabulary. Still, the takeaway that robustness varies a lot even within the
+same model family is something we observed too across Llama, Mistral, Gemma, and Phi.
 
-Serbout [7] introduced Quirx, a mutation-based fuzzing framework for evaluating prompt
-robustness in LLM-based software systems, presented at IEEE ASE 2025. Quirx applies
-tri-dimensional mutations — lexical, semantic, and structural — to prompts and measures
-response consistency using multi-level similarity analysis [7]. The framework's approach of
-treating prompt sensitivity as a software reliability concern rather than purely an NLP
-problem offers a complementary perspective to our work, and its use of structural mutations
-as a distinct category aligns with our finding that syntactic changes cause the most
-instability.
+Serbout [7] approached the problem from a software engineering angle with Quirx, a
+mutation-based fuzzing tool presented at IEEE ASE 2025. Quirx treats prompts like source
+code and applies lexical, semantic, and structural mutations to check if the outputs stay
+consistent [7]. We find this perspective useful because it frames prompt sensitivity as a
+reliability problem rather than just an NLP curiosity. Donato [8] had a similar motivation
+at IEEE EDCC 2025, where he proposed a structured benchmarking framework with defined
+scenarios, workloads, and attack loads for evaluating how LLMs handle adversarial prompts
+[8]. Both of these papers are focused on adversarial settings, but their emphasis on
+repeatable, standardised evaluation is something we tried to bring into our own pipeline
+design.
 
-Donato [8] proposed a structured benchmarking framework for evaluating LLM robustness
-against prompt-based adversarial attacks, published at IEEE EDCC 2025. The framework
-integrates scenarios, workloads, metrics, and attack loads into a systematic evaluation
-methodology [8]. While focused on adversarial security rather than benign rephrasing, the
-emphasis on standardized and repeatable evaluation procedures reflects the same concern
-that motivated our own pipeline design.
+On the broader question of whether model behaviour is consistent and fair across different
+contexts, two papers stand out. Hu et al. [5] looked at both hallucination and robustness
+together at the IEEE QRS-C 2023 conference, treating them as related symptoms of the same
+underlying unreliability [5]. Gallegos et al. [9] conducted a large survey on bias and
+fairness in LLMs, categorising evaluation metrics and mitigation methods by when they
+intervene in the pipeline (pre-processing, in-training, or post-processing) [9]. One
+observation from their survey that matters for us is that bias and behavioural quirks show
+up differently depending on the model architecture, which is part of why we chose to test
+four architecturally different models rather than just one. Finally, Germani and Spitale [10]
+published a study in Science Advances showing that simply telling a model who wrote a
+statement — without changing the statement itself — shifts its evaluation. Across 192,000
+assessments, models agreed with each other when evaluating statements blind, but fell out of
+alignment when told the author was from a particular country or was an AI [10]. This is
+essentially a pragmatic perturbation: the core content stays the same, but the framing
+changes the output. It lines up with what we see in our own pragmatic axis, though our
+perturbations are milder.
 
-Hu et al. [5] evaluated hallucination and robustness for large language models at the IEEE
-QRS-C 2023 conference. Their work examines both the tendency of models to generate
-unfaithful content and their stability under varied inputs, treating these as related facets
-of model reliability [5]. Gallegos et al. [9] provided a comprehensive survey of bias and
-fairness in LLMs, introducing taxonomies for bias evaluation metrics and mitigation
-methods categorized by intervention stage (pre-processing, in-training, intra-processing,
-and post-processing) [9]. Their observation that bias manifests differently across model
-architectures supports the rationale for evaluating multiple models rather than drawing
-conclusions from a single architecture.
-
-Germani and Spitale [10] demonstrated in Science Advances that source framing — simply
-telling a model who authored a statement — triggers systematic and reproducible bias in
-LLM outputs. Across 192,000 assessments of 4,800 statements, models showed high agreement
-when evaluating statements "blind," but this alignment broke down when source information
-was introduced [10]. This finding is relevant because it demonstrates that surface-level
-context changes (a form of pragmatic perturbation) can cause meaningful shifts in model
-behaviour, reinforcing our observation that even non-adversarial prompt variation affects
-model outputs.
-
-The literature reviewed above establishes that LLMs are sensitive to input variation, that
-this sensitivity can be measured, and that targeted training can partially mitigate it.
-However, several gaps remain. Most existing work either focuses on adversarial perturbations
-(which intentionally change meaning or exploit security vulnerabilities) or treats robustness
-as a single-axis phenomenon without distinguishing between lexical, syntactic, and pragmatic
-changes. No prior work has enforced SBERT-based semantic equivalence validation on each
-perturbation axis independently to guarantee that observed failures are genuinely caused by
-surface-level sensitivity rather than meaning drift. Additionally, the use of per-question
-churn analysis — tracking both correct-to-wrong flips and wrong-to-correct recoveries to
-expose gross volatility hidden by aggregate accuracy — has not been formalized in the
-reviewed literature. This project is designed to address these specific gaps.
+After going through this body of work, a few gaps became clear to us. First, most of these
+studies either use adversarial perturbations (which change meaning or try to break safety
+filters) or treat robustness as a single-axis problem without separating lexical, syntactic,
+and pragmatic changes. Nobody, as far as we could find, validates every perturbation with
+SBERT to guarantee the meaning has not shifted before blaming the model for inconsistency.
+Second, the standard way of reporting results is to compare aggregate accuracy before and
+after perturbation, but as we discovered in our own experiments, this can completely hide
+what is actually happening at the individual question level — a model can score the same
+overall while quietly swapping out which questions it gets right and wrong. Third, while
+Qiang et al. [3] showed that consistency-aware training helps for classification tasks, no
+one has specifically targeted syntactic fragility in generative LLMs and measured the
+improvement on a controlled multi-axis test suite. These are the gaps our project aims to
+address.
 
 
 References
