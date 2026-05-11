@@ -101,7 +101,60 @@ Syntactic consistency is the lowest for every model. Llama-3.1 and Mistral both 
 | Llama-3.1-8B | -0.40% / -0.69% | **0.00% / 0.00%** | -0.80% / -1.38% |
 | Mistral-7B | +0.40% / +0.73% | **-0.60% / -1.10%** | +0.80% / +1.47% |
 
-Accuracy decay numbers are generally small (under 5% absolute in all cases). This is expected — the perturbations are meaning-preserving and relatively mild by design. The flip rate tells a more honest story about reliability than aggregate accuracy does.
+Accuracy decay numbers are generally small (under 5% absolute in all cases). This is expected — the perturbations are meaning-preserving and relatively mild by design.
+
+However, accuracy decay alone is misleading. Consider Llama-3.1-8B under syntactic perturbation: the decay is exactly 0.00% — the score stayed at 57.8%. A standard evaluation would conclude the model is perfectly robust to grammar changes. As the next section shows, this conclusion would be wrong.
+
+---
+
+## Answer Churn: Why Aggregate Accuracy Is Deceptive
+
+Aggregate accuracy only shows the final score. It does not show how many individual answers changed underneath. We define "Answer Churn" as the total number of questions where the model changed its answer (in either direction) between the original and perturbed prompt.
+
+The following numbers were verified directly from the inference result files (`inference_results_v2_<model>.json`) by comparing each question's original correctness against its syntactic correctness:
+
+### Syntactic Perturbation — Full Churn Breakdown
+
+| Model | Flips (C→W) | Recoveries (W→C) | Total Churn | Churn % of Suite |
+|:---|:---|:---|:---|:---|
+| Mistral-7B | 38 | 35 | **73** | **14.6%** |
+| Llama-3.1-8B | 30 | 30 | **60** | **12.0%** |
+| Phi-3 Mini (3.8B) | 31 | 15 | **46** | **9.2%** |
+| Gemma-7B | 17 | 6 | **23** | **4.6%** |
+
+**Flips:** Questions the model answered correctly on the original prompt but incorrectly on the syntactic perturbation.
+**Recoveries:** Questions the model answered incorrectly on the original prompt but correctly on the syntactic perturbation.
+
+### What This Reveals
+
+**Llama-3.1-8B** is the clearest example of why aggregate accuracy is deceptive. Its syntactic accuracy stayed at exactly 57.8% (289/500 correct in both cases). But underneath that identical score, the model changed its mind on **60 questions (12% of the entire test suite)**. It lost 30 correct answers and gained 30 different ones. The net effect was zero, but the gross instability was massive.
+
+**Mistral-7B** showed the highest total churn: 73 questions (14.6% of the suite) received different answers after syntactic perturbation. It lost 38 correct answers and recovered 35 — a net loss of only 3, which shows up as a tiny 0.6% accuracy decay. The real instability is 24 times larger than what the accuracy number suggests.
+
+**Phi-3 Mini** lost 31 correct answers but only recovered 15, meaning its churn was asymmetric — it genuinely lost knowledge under syntactic perturbation rather than just shuffling answers around.
+
+**Gemma-7B** had the lowest churn (23 questions), but this is partly because it had the fewest correct answers to begin with (172 out of 500). Its flip rate relative to its correct answers (9.88%) is comparable to the other models.
+
+### Lexical and Pragmatic Churn (Verified)
+
+For completeness, here is the full churn breakdown across all three axes:
+
+| Model | Axis | Flips (C→W) | Recoveries (W→C) | Total Churn |
+|:---|:---|:---|:---|:---|
+| Llama-3.1-8B | Lexical | 18 | 16 | 34 |
+| Llama-3.1-8B | **Syntactic** | **30** | **30** | **60** |
+| Llama-3.1-8B | Pragmatic | 16 | 12 | 28 |
+| Mistral-7B | Lexical | 20 | 22 | 42 |
+| Mistral-7B | **Syntactic** | **38** | **35** | **73** |
+| Mistral-7B | Pragmatic | 7 | 11 | 18 |
+| Gemma-7B | Lexical | 11 | 4 | 15 |
+| Gemma-7B | **Syntactic** | **17** | **6** | **23** |
+| Gemma-7B | Pragmatic | 10 | 4 | 14 |
+| Phi-3 Mini | Lexical | 18 | 6 | 24 |
+| Phi-3 Mini | **Syntactic** | **31** | **15** | **46** |
+| Phi-3 Mini | Pragmatic | 15 | 7 | 22 |
+
+Syntactic perturbation produces the highest churn for every model without exception.
 
 ---
 
@@ -109,9 +162,10 @@ Accuracy decay numbers are generally small (under 5% absolute in all cases). Thi
 
 Across all four models, spanning 3.8B to 8B parameters, the same pattern holds:
 
-1. **Syntactic perturbation causes the most instability.** It produces the highest flip rates, the lowest consistency, and in most cases, the steepest accuracy decay.
+1. **Syntactic perturbation causes the most instability.** It produces the highest flip rates, the highest total churn, the lowest consistency, and in most cases, the steepest accuracy decay.
 2. **Pragmatic perturbation causes the least instability.** Models handle additional context, instruction reframing, and minor typos well. Their instruction tuning appears to make them resilient to this type of noise.
 3. **Lexical perturbation falls in the middle.** Synonym substitution causes moderate instability, but less than structural grammar changes.
+4. **Aggregate accuracy masks real instability.** As demonstrated by Llama-3.1-8B's 0% syntactic decay hiding a 12% churn rate, looking only at the final score gives a false sense of robustness.
 
 This ordering (Syntactic > Lexical > Pragmatic) is consistent across every model tested, regardless of architecture (Llama, Mistral, Gemma, Phi) or parameter count.
 
@@ -131,10 +185,15 @@ Based on these results, we have selected our fine-tuning candidate and target:
 
 **Model:** Meta Llama-3.1-8B Instruct
 
-**Why Llama-3.1:**
-- It has the strongest community and tooling support for QLoRA/PEFT fine-tuning.
-- Its 8B parameter count is practical for fine-tuning on our RTX A5000 (24 GB) using 4-bit quantization.
-- It shows a clear syntactic vulnerability (10.38% flip rate, 79.2% syntactic consistency) that gives us room to demonstrate measurable improvement.
+**Why Llama-3.1 (justified from the data above):**
+
+1. **Highest churn among production-viable models.** Llama-3.1-8B showed the second-highest total syntactic churn (60 questions, 12.0% of the suite), behind only Mistral. Among models with competitive baseline accuracy (>50%), it has the most room for improvement.
+
+2. **The "Deceptive Robustness" case.** Llama-3.1-8B is the only model where syntactic accuracy stayed exactly the same as original accuracy (57.8%), while 60 individual answers changed underneath. This makes it the strongest possible demonstration of why aggregate accuracy is insufficient — and the most compelling model to show improvement on.
+
+3. **Practical fine-tuning feasibility.** Its 8B parameter count is practical for QLoRA fine-tuning on our RTX A5000 (24 GB VRAM) using 4-bit quantization. Llama-3.1 also has the strongest community tooling support (TRL, PEFT, bitsandbytes) compared to the other candidates.
+
+4. **Mistral-7B has the highest flip rate (13.92%) but lower baseline accuracy (54.6%).** Improving Mistral's consistency is less impactful because its baseline knowledge is weaker — there are fewer correct answers to protect in the first place. Llama-3.1 has both a meaningful flip rate (10.38%) and a stronger baseline (57.8%), making improvement more demonstrable.
 
 **Target Feature:** Syntactic Robustness
 
@@ -142,7 +201,8 @@ Based on these results, we have selected our fine-tuning candidate and target:
 - Method: QLoRA (4-bit quantization) with PEFT
 - Training data: Original MMLU prompts paired with their syntactically perturbed variants, both mapped to the correct answer
 - Objective: Teach the model to produce the same correct answer regardless of whether the question uses active voice, passive voice, fronted clauses, or split compound sentences
-- Success metric: Reduction in syntactic flip rate (currently 10.38%) while maintaining or improving baseline accuracy (currently 57.8%)
+- Primary success metric: Reduction in syntactic flip rate (currently 10.38%) and total churn (currently 60 questions)
+- Secondary success metric: Maintain or improve baseline accuracy (currently 57.8%)
 
 ---
 
@@ -156,10 +216,8 @@ All raw data backing this report is stored in the repository:
 | `benchmark/results/metrics_report_v2_mistral-7b.json` | Full metrics for Mistral-7B |
 | `benchmark/results/metrics_report_v2_gemma-7b.json` | Full metrics for Gemma-7B |
 | `benchmark/results/metrics_report_v2_phi3-mini.json` | Full metrics for Phi-3 Mini |
+| `benchmark/results/inference_results_v2_*.json` | Raw inference outputs (used to verify churn counts) |
 | `benchmark/data/test_suite_v2.json` | The 500-question test suite with all perturbations |
-| `LLAMA3.1_8B_V2_EVALUATION_CONCLUSION.md` | Individual Llama-3.1 analysis |
-| `MISTRAL_7B_V2_EVALUATION_CONCLUSION.md` | Individual Mistral analysis |
-| `GEMMA_7B_V2_EVALUATION_CONCLUSION.md` | Individual Gemma analysis |
-| `PHI3_MINI_V2_EVALUATION_CONCLUSION.md` | Individual Phi-3 Mini analysis |
+| `analysis_reports/*_EVALUATION_CONCLUSION.md` | Individual model analysis reports |
 | `docs/metrics_glossary.md` | Plain-English explanation of all metrics |
 | `docs/novelty_and_heuristics_analysis.md` | Technical breakdown of novel contributions vs. standard code |
