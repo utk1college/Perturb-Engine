@@ -1,158 +1,293 @@
-# Benchmark Results
+# Results of the Newly Introduced Robustness Metrics
 
-## Experimental Setup
-
-The robustness evaluation pipeline was executed on four open-weight instruction-tuned LLMs using a benchmark of **500 multiple-choice questions**.
-
-The evaluated models are:
-
-- Google Gemma-7B-It
-- Meta Llama-3.1-8B Instruct
-- Mistral-7B Instruct v0.3
-- Microsoft Phi-3 Mini (3.8B) Instruct
-
-Each model was evaluated on:
-
-- Original questions
-- Lexical perturbations
-- Syntactic perturbations
-- Pragmatic perturbations
-
-The benchmark reports both traditional robustness metrics and the additional evaluation metrics introduced in this work.
+This section summarizes the behaviour of the newly introduced robustness metrics on all evaluated models. All experiments were performed on a benchmark of **500 multiple-choice questions** evaluated under **lexical**, **syntactic**, and **pragmatic** perturbations.
 
 ---
 
-# Overall Observations
+# Google Gemma-7B-It
 
-## Baseline Accuracy
+## Churn Rate
 
-| Model | Original Accuracy |
-|--------|------------------:|
-| Phi-3 Mini | **66.2%** |
-| Llama-3.1-8B | 57.8% |
-| Mistral-7B | 54.6% |
-| Gemma-7B | 34.4% |
+| Lexical | Syntactic | Pragmatic |
+|---------:|----------:|----------:|
+| 0.8182 | 0.8378 | 0.7778 |
 
-Among the evaluated models, **Phi-3 Mini achieved the highest baseline accuracy**, while **Gemma-7B produced the lowest baseline performance** on the benchmark.
+### Observation
 
----
-
-## Prediction Stability
-
-Across all four models, **Prediction Change Rates remained relatively low**, indicating that perturbations rarely caused the models to completely change their predicted answer.
-
-Typical Prediction Change Rates ranged between:
-
-- Lexical: **4–12%**
-- Syntactic: **7–21%**
-- Pragmatic: **3–10%**
-
-In general:
-
-- **Pragmatic perturbations produced the smallest prediction changes**
-- **Syntactic perturbations produced the largest prediction changes**
-
----
-
-## Stability Score
-
-The introduced Stability Score remained consistently high across all evaluated models.
-
-Typical Stability Scores ranged from:
-
-- **0.79**
-- to
-- **0.96**
-
-This indicates that most predictions remained unchanged after perturbation.
+- Approximately **78–84%** of prediction changes resulted in an incorrect answer.
+- Although Gemma changed its prediction relatively infrequently (PCR ≤ 7.4%), most changed predictions were harmful.
+- Pragmatic perturbations resulted in the lowest churn among the three perturbation families.
 
 ---
 
 ## Robustness Index
 
-The proposed Robustness Index remained relatively stable across models.
+| Lexical | Syntactic | Pragmatic |
+|---------:|----------:|----------:|
+| 0.7473 | 0.7247 | 0.7533 |
 
-Observed RI values ranged approximately from:
+### Observation
 
-- **0.70**
-- to
-- **0.84**
+- Robustness remained relatively consistent across perturbation families.
+- Pragmatic perturbations achieved the highest overall robustness score.
 
-Higher-performing models generally produced higher Robustness Index values.
+---
+
+## Stability Score
+
+| Lexical | Syntactic | Pragmatic |
+|---------:|----------:|----------:|
+| 0.956 | 0.926 | 0.964 |
+
+### Observation
+
+- Stability remained exceptionally high (>92%) under all perturbations.
+- Pragmatic perturbations produced the most stable predictions.
+
+---
+
+## Error Recovery Rate
+
+| Lexical | Syntactic | Pragmatic |
+|---------:|----------:|----------:|
+| 0.0122 | 0.0183 | 0.0122 |
+
+### Observation
+
+- Recovery from initially incorrect predictions was rare.
+- Syntactic perturbations recovered the largest number of incorrect answers.
 
 ---
 
 ## Pairwise Perturbation Agreement
 
-Prediction agreement between perturbation families was consistently high.
+| Pair | Agreement |
+|------|----------:|
+| Lexical ↔ Syntactic | 0.924 |
+| Lexical ↔ Pragmatic | **0.938** |
+| Syntactic ↔ Pragmatic | 0.920 |
 
-Typical agreement rates:
+### Observation
 
-- Lexical ↔ Pragmatic:
-  **85–94%**
-
-- Lexical ↔ Syntactic:
-  **77–92%**
-
-- Syntactic ↔ Pragmatic:
-  **78–92%**
-
-This suggests that different perturbation families often lead models toward similar predictions.
+Different perturbation families produced highly consistent predictions (>92%).
 
 ---
 
 ## Cross-Perturbation Consensus
 
-Agreement across all three perturbation families was also consistently high.
+**Consensus:** **0.894 (447/500)**
 
-Observed consensus ranged from:
+### Observation
 
-- **71.6%**
-- to
-- **89.4%**
-
-This indicates that for a large proportion of questions, lexical, syntactic, and pragmatic perturbations all resulted in the same prediction.
+Gemma exhibited the highest consensus among all evaluated models, indicating strong agreement between lexical, syntactic and pragmatic perturbations.
 
 ---
 
-## Accuracy Decay
+# Meta Llama-3.1-8B Instruct
 
-Accuracy degradation under perturbation was generally modest.
+## Churn Rate
 
-Observations include:
+| Lexical | Syntactic | Pragmatic |
+|---------:|----------:|----------:|
+| 0.6981 | 0.7115 | 0.7600 |
 
-- Llama exhibited **no measurable accuracy decay** under syntactic perturbations.
-- Mistral showed slight accuracy improvements under lexical and pragmatic perturbations.
-- Phi-3 experienced the largest absolute accuracy drop, although its perturbed accuracy remained the highest among all evaluated models.
+Observation:
 
----
-
-## Semantic Validation
-
-The perturbation validation stage produced high semantic similarity scores.
-
-Average SBERT similarity:
-
-| Perturbation | Mean Similarity |
-|--------------|----------------:|
-| Lexical | 0.941 |
-| Syntactic | 0.967 |
-| Pragmatic | 0.949 |
-
-These values indicate that generated perturbations largely preserved the semantic meaning of the original questions.
+- Approximately 70–76% of changed predictions became incorrect.
+- Harmful prediction changes remained lower than Gemma.
 
 ---
 
-# Summary
+## Robustness Index
 
-The extended evaluation framework provides a more comprehensive analysis of robustness beyond conventional accuracy measurements.
+| Lexical | Syntactic | Pragmatic |
+|---------:|----------:|----------:|
+| 0.7873 | 0.7207 | **0.7900** |
 
-The newly introduced metrics capture complementary aspects of model behaviour, including:
+Observation:
 
-- harmful prediction changes,
-- prediction stability,
-- recovery from incorrect predictions,
-- agreement across perturbation families,
-- cross-perturbation consensus.
+- Highest robustness observed under pragmatic perturbations.
+- Syntactic perturbations reduced robustness most noticeably.
 
-Together, these metrics offer a richer characterization of model robustness under controlled lexical, syntactic, and pragmatic perturbations.
+---
+
+## Stability Score
+
+| Lexical | Syntactic | Pragmatic |
+|---------:|----------:|----------:|
+| 0.894 | 0.792 | 0.900 |
+
+Observation:
+
+- Prediction stability remained high.
+- Syntactic perturbations caused the largest reduction in stability.
+
+---
+
+## Error Recovery Rate
+
+| Lexical | Syntactic | Pragmatic |
+|---------:|----------:|----------:|
+| 0.0758 | **0.1422** | 0.0569 |
+
+Observation:
+
+Syntactic perturbations corrected approximately **14%** of originally incorrect predictions, the second highest recovery among the evaluated models.
+
+---
+
+## Pairwise Perturbation Agreement
+
+| Pair | Agreement |
+|------|----------:|
+| Lexical ↔ Syntactic | 0.786 |
+| Lexical ↔ Pragmatic | **0.878** |
+| Syntactic ↔ Pragmatic | 0.788 |
+
+---
+
+## Cross-Perturbation Consensus
+
+**0.738**
+
+Observation:
+
+Approximately three quarters of all perturbations produced identical predictions.
+
+---
+
+# Mistral-7B Instruct
+
+## Churn Rate
+
+| Lexical | Syntactic | Pragmatic |
+|---------:|----------:|----------:|
+|0.6271|0.6635|0.6562|
+
+Observation:
+
+Mistral exhibited comparatively lower churn across the three perturbation families, suggesting that changed predictions were less likely to become incorrect than for the other evaluated models.
+
+---
+
+## Robustness Index
+
+| Lexical | Syntactic | Pragmatic |
+|---------:|----------:|----------:|
+|0.7713|0.7080|**0.8087**|
+
+Observation:
+
+Pragmatic perturbations produced the highest robustness score observed for Mistral.
+
+---
+
+## Stability Score
+
+| Lexical | Syntactic | Pragmatic |
+|---------:|----------:|----------:|
+|0.882|0.792|**0.936**|
+
+---
+
+## Error Recovery Rate
+
+| Lexical | Syntactic | Pragmatic |
+|---------:|----------:|----------:|
+|0.0969|**0.1542**|0.0485|
+
+Observation:
+
+Mistral achieved the highest Error Recovery Rate under syntactic perturbations.
+
+---
+
+## Pairwise Perturbation Agreement
+
+LS: **0.774**
+
+LP: **0.856**
+
+SP: **0.782**
+
+---
+
+## Cross-Perturbation Consensus
+
+**0.716**
+
+---
+
+# Microsoft Phi-3 Mini
+
+## Churn Rate
+
+| Lexical | Syntactic | Pragmatic |
+|---------:|----------:|----------:|
+|0.8421|0.7727|0.7742|
+
+Observation:
+
+Although Phi-3 achieved the highest baseline accuracy, changed predictions were usually harmful.
+
+---
+
+## Robustness Index
+
+| Lexical | Syntactic | Pragmatic |
+|---------:|----------:|----------:|
+|0.8287|0.7887|**0.8407**|
+
+Observation:
+
+Phi-3 obtained the highest Robustness Index among all evaluated models.
+
+---
+
+## Stability Score
+
+| Lexical | Syntactic | Pragmatic |
+|---------:|----------:|----------:|
+|0.924|0.868|**0.938**|
+
+Observation:
+
+Prediction stability remained above 86% under all perturbation families.
+
+---
+
+## Error Recovery Rate
+
+| Lexical | Syntactic | Pragmatic |
+|---------:|----------:|----------:|
+|0.0355|0.0888|0.0414|
+
+---
+
+## Pairwise Perturbation Agreement
+
+LS: **0.862**
+
+LP: **0.904**
+
+SP: **0.848**
+
+---
+
+## Cross-Perturbation Consensus
+
+**0.814**
+
+Observation:
+
+More than 81% of all perturbation triplets produced identical predictions.
+
+---
+
+# Overall Findings
+
+- Pragmatic perturbations generally achieved the highest Robustness Index and exhibited high Stability Scores across the evaluated models.
+- Syntactic perturbations consistently reduced robustness the most.
+- Pairwise agreement exceeded **77%** for every evaluated model.
+- Cross-Perturbation Consensus ranged from **71.6% to 89.4%**, indicating strong agreement between perturbation families.
+- Error Recovery remained relatively uncommon, although syntactic perturbations occasionally corrected incorrect predictions.
