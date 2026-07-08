@@ -188,4 +188,3 @@ All generated figures are exported as:
 - High-resolution PNG (300 DPI)
 - Vector PDF
 
-These formats are suitable for conference and journal publications.
