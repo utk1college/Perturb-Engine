@@ -32,7 +32,12 @@ def load_reports():
 def load_inference_results():
     inference = {}
 
-    for result_file in sorted(RESULTS_DIR.glob("inference_results_v2_*.json")):
+    result_files = list(RESULTS_DIR.glob("inference_results_v2_*.json"))
+    result_files.append(RESULTS_DIR / "inference_results_nemotron-3.5.json")
+
+    for result_file in sorted(result_files):
+        if not result_file.exists():
+            continue
 
         with open(result_file, "r", encoding="utf-8") as f:
             data = json.load(f)

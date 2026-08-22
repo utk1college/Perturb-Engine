@@ -20,6 +20,8 @@ models = {
     "Llama-3.1-8B": "inference_results_v2_llama3.1-8b.json",
     "Mistral-7B": "inference_results_v2_mistral-7b.json",
     "Gemma-7B": "inference_results_v2_gemma-7b.json",
+    "Qwen2.5-7B": "inference_results_v2_qwen2.5-7b.json",
+    "Nemotron 3.5": "inference_results_nemotron-3.5.json",
 }
 
 # =====================================================

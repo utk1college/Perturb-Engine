@@ -116,6 +116,14 @@ MODELS = [
         "vram_gb": 8,
         "notes": "Trained on synthetic 'textbook quality' data. Smallest model — test fragility.",
     },
+    {
+        "id": "qwen2.5-7b",
+        "name": "Qwen2.5-7B-Instruct",
+        "hf_id": "Qwen/Qwen2.5-7B-Instruct",
+        "type": "local",
+        "vram_gb": 16,
+        "notes": "Phase 2 robustness evaluation.",
+    },
 ]
 
 # ---------------------------------------------------------------------------
