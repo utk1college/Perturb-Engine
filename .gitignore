@@ -38,8 +38,6 @@ logs/
 scratch/
 .ipynb_checkpoints/
 
-# Project Documentation
-docs/
 
 # OS generated files
 .DS_Store
