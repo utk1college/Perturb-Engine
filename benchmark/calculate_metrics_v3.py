@@ -714,6 +714,10 @@ def main():
         "--model", type=str, default=None,
         help="Model ID to analyze (e.g., llama3.1-8b). If omitted, analyzes all available results."
     )
+    parser.add_argument(
+        "--phase2", action="store_true",
+        help="Analyze Phase 2 inference results."
+    )
     args = parser.parse_args()
 
     print("=" * 70)
@@ -722,10 +726,24 @@ def main():
     print("=" * 70)
 
     # Find available result files
-    if args.model:
-        result_files = [RESULTS_DIR / f"inference_results_{args.model}.json"]
+    if args.phase2:
+        if not args.model:
+            print("\n❌ --phase2 requires --model.")
+            sys.exit(1)
+
+        result_files = [
+            RESULTS_DIR / f"inference_results_phase2_{args.model}.json"
+        ]
+
+    elif args.model:
+        result_files = [
+            RESULTS_DIR / f"inference_results_{args.model}.json"
+        ]
+
     else:
-        result_files = sorted(RESULTS_DIR.glob("inference_results_*.json"))
+        result_files = sorted(
+            RESULTS_DIR.glob("inference_results_*.json")
+        )
 
     if not result_files:
         print("\n❌ No inference result files found.")
@@ -754,7 +772,10 @@ def main():
         print_summary(metrics, model_name)
 
         # Save JSON report
-        report_path = RESULTS_DIR / f"metrics_report_{model_id}.json"
+        if args.phase2:
+            report_path = RESULTS_DIR / f"metrics_report_phase2_{model_id}.json"
+        else:
+            report_path = RESULTS_DIR / f"metrics_report_{model_id}.json"
         report = {
             "metadata": {
                 "model_id": model_id,
@@ -769,8 +790,12 @@ def main():
         print(f"   📋 Full report: {report_path}")
 
         # Export CSVs
-        detailed_csv_path = RESULTS_DIR / f"metrics_detailed_{model_id}.csv"
-        summary_csv_path = RESULTS_DIR / f"metrics_summary_{model_id}.csv"
+        if args.phase2:
+            detailed_csv_path = RESULTS_DIR / f"metrics_detailed_phase2_{model_id}.csv"
+            summary_csv_path = RESULTS_DIR / f"metrics_summary_phase2_{model_id}.csv"
+        else:
+            detailed_csv_path = RESULTS_DIR / f"metrics_detailed_{model_id}.csv"
+            summary_csv_path = RESULTS_DIR / f"metrics_summary_{model_id}.csv"
         export_detailed_csv(results, detailed_csv_path)
         export_summary_csv(metrics, model_name, summary_csv_path)
 

@@ -91,7 +91,7 @@ def main() -> None:
         "--model",
         type=str,
         required=True,
-        help="Model ID to test. Use one of: llama3.1-8b, mistral-7b, gemma-7b, phi3-mini.",
+        help="Model ID to test. Use one of: llama3.1-8b, mistral-7b, gemma-7b, phi3-mini, qwen2.5-7b.",
     )
     args = parser.parse_args()
 
