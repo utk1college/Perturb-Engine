@@ -1,0 +1,5 @@
+model,axis,accuracy,flip_rate,prediction_change_rate,churn_rate,robustness_index,stability_score,error_recovery_rate,pairwise_ls,pairwise_lp,pairwise_sp,cross_perturbation_consensus,consistency_rate,absolute_decay,relative_decay,mean_sbert_similarity,pcs_low_acc,pcs_med_acc,pcs_high_acc
+Qwen2.5-7B-Instruct,original,0.594,—,—,—,—,—,—,—,—,—,—,—,—,—,—,—,—,—
+Qwen2.5-7B-Instruct,lexical,0.538,0.1515,0.216,0.8426,0.702,0.784,0.0837,0.67,0.732,0.722,0.598,0.784,0.056,0.0943,0.9426,0.5327,0.5694,
+Qwen2.5-7B-Instruct,syntactic,0.584,0.1515,0.252,0.6825,0.6933,0.748,0.197,—,—,—,—,0.748,0.01,0.0168,0.9819,0.5847,0.5797,
+Qwen2.5-7B-Instruct,pragmatic,0.572,0.1145,0.196,0.7653,0.7267,0.804,0.1133,—,—,—,—,0.804,0.022,0.037,0.9437,0.5726,0.56,

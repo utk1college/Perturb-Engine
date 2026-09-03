@@ -32,6 +32,10 @@ venv.bak/
 !benchmark/results/metrics_*.json
 !benchmark/results/*.csv
 
+# QLoRA checkpoints and optimizer states
+benchmark/models/*/checkpoint-*/
+benchmark/models/*/optimizer.pt
+
 # Still ignore general logs and temp data
 *.log
 logs/
