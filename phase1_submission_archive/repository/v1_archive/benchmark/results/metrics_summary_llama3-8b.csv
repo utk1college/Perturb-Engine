@@ -1,0 +1,5 @@
+model,axis,accuracy,flip_rate,consistency_rate,absolute_decay,relative_decay,mean_sbert_similarity,pcs_low_acc,pcs_med_acc,pcs_high_acc
+Meta Llama-3-8B Instruct,original,0.592,—,—,—,—,—,—,—,—
+Meta Llama-3-8B Instruct,lexical,0.5894,0.0651,0.8902,0.0026,0.0044,0.9426,0.5857,0.6056,1.0
+Meta Llama-3-8B Instruct,syntactic,0.5208,0.1282,0.8333,0.0712,0.1203,0.9655,0.6197,0.4247,
+Meta Llama-3-8B Instruct,pragmatic,0.58,0.0608,0.922,0.012,0.0203,0.9378,0.5785,0.6,
