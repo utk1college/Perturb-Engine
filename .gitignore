@@ -43,6 +43,11 @@ scratch/
 .ipynb_checkpoints/
 
 
+benchmark/models/llama3.1-8b-syntactic-qlora/adapter_model.safetensors
+benchmark/models/mistral-7b-syntactic-qlora/adapter_model.safetensors
+benchmark/models/qwen2.5-7b-syntactic-qlora/adapter_model.safetensors
+benchmark/models/gemma-7b-syntactic-qlora/adapter_model.safetensors
+
 # OS generated files
 .DS_Store
 .DS_Store?
