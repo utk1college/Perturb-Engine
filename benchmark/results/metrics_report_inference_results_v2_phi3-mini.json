@@ -4,7 +4,7 @@
     "model_name": "Microsoft Phi-3 Mini (3.8B) Instruct",
     "source_file": "benchmark\\results\\inference_results_v2_phi3-mini.json",
     "phase": "phase1",
-    "timestamp": "2026-09-18T04:20:07.234747",
+    "timestamp": "2026-09-18T12:06:21.708776",
     "num_questions": 500
   },
   "metrics": {
@@ -634,18 +634,21 @@
       "lexical": {
         "count": 500,
         "mean_sbert_similarity": 0.9414,
+        "std_sbert_similarity": 0.0435,
         "min_sbert_similarity": 0.85,
         "max_sbert_similarity": 0.9996
       },
       "syntactic": {
         "count": 500,
         "mean_sbert_similarity": 0.9672,
+        "std_sbert_similarity": 0.0241,
         "min_sbert_similarity": 0.8521,
         "max_sbert_similarity": 0.9984
       },
       "pragmatic": {
         "count": 500,
         "mean_sbert_similarity": 0.9491,
+        "std_sbert_similarity": 0.0469,
         "min_sbert_similarity": 0.7567,
         "max_sbert_similarity": 1.0
       }
