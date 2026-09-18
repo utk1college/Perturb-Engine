@@ -1,5 +1,5 @@
 model,axis,accuracy,flip_rate,prediction_change_rate,churn_rate,robustness_index,stability_score,error_recovery_rate,pairwise_ls,pairwise_lp,pairwise_sp,cross_perturbation_consensus,consistency_rate,absolute_decay,relative_decay,mean_sbert_similarity,pcs_low_acc,pcs_med_acc,pcs_high_acc
-Meta Llama-3.1-8B Instruct + Syntactic QLoRA,original,0.64,—,—,—,—,—,—,—,—,—,—,—,—,—,—,—,—,—
-Meta Llama-3.1-8B Instruct + Syntactic QLoRA,lexical,0.598,0.1125,0.128,0.7656,0.7807,0.872,0.0833,0.764,0.844,0.778,0.698,0.872,0.042,0.0656,0.9426,0.5935,0.625,
-Meta Llama-3.1-8B Instruct + Syntactic QLoRA,syntactic,0.61,0.1313,0.188,0.7128,0.7447,0.812,0.15,—,—,—,—,0.812,0.03,0.0469,0.9819,0.6195,0.5507,
-Meta Llama-3.1-8B Instruct + Syntactic QLoRA,pragmatic,0.624,0.0875,0.11,0.6364,0.8013,0.89,0.1111,—,—,—,—,0.89,0.016,0.025,0.9437,0.6211,0.68,
+Meta Llama-3.1-8B Instruct,original,0.62,—,—,—,—,—,—,—,—,—,—,—,—,—,—,—,—,—
+Meta Llama-3.1-8B Instruct,lexical,0.59,0.0903,0.122,0.7869,0.782,0.878,0.0684,0.78,0.854,0.792,0.724,0.878,0.03,0.0484,0.9426,0.5771,0.6667,
+Meta Llama-3.1-8B Instruct,syntactic,0.588,0.1258,0.18,0.7444,0.7427,0.82,0.1211,—,—,—,—,0.82,0.032,0.0516,0.9819,0.5986,0.5217,
+Meta Llama-3.1-8B Instruct,pragmatic,0.614,0.0516,0.082,0.6829,0.8167,0.918,0.0684,—,—,—,—,0.918,0.006,0.0097,0.9437,0.6147,0.6,

@@ -1,0 +1,641 @@
+{
+  "metadata": {
+    "model_id": "mistral-7b-syntactic-qlora",
+    "model_name": "Mistral-7B-Instruct-v0.3 + Syntactic QLoRA",
+    "timestamp": "2026-09-18T03:59:24.401323",
+    "num_questions": 500
+  },
+  "metrics": {
+    "accuracy": {
+      "original": {
+        "correct": 254,
+        "total": 500,
+        "accuracy": 0.508
+      },
+      "lexical": {
+        "correct": 255,
+        "total": 500,
+        "accuracy": 0.51
+      },
+      "syntactic": {
+        "correct": 258,
+        "total": 500,
+        "accuracy": 0.516
+      },
+      "pragmatic": {
+        "correct": 255,
+        "total": 500,
+        "accuracy": 0.51
+      }
+    },
+    "flip_rate": {
+      "lexical": {
+        "flips": 17,
+        "eligible": 254,
+        "flip_rate": 0.0669
+      },
+      "syntactic": {
+        "flips": 28,
+        "eligible": 254,
+        "flip_rate": 0.1102
+      },
+      "pragmatic": {
+        "flips": 13,
+        "eligible": 254,
+        "flip_rate": 0.0512
+      }
+    },
+    "prediction_change_rate": {
+      "lexical": {
+        "changed": 64,
+        "total": 500,
+        "prediction_change_rate": 0.128
+      },
+      "syntactic": {
+        "changed": 88,
+        "total": 500,
+        "prediction_change_rate": 0.176
+      },
+      "pragmatic": {
+        "changed": 45,
+        "total": 500,
+        "prediction_change_rate": 0.09
+      }
+    },
+    "churn_rate": {
+      "lexical": {
+        "churn": 46,
+        "eligible": 64,
+        "churn_rate": 0.7188
+      },
+      "syntactic": {
+        "churn": 56,
+        "eligible": 88,
+        "churn_rate": 0.6364
+      },
+      "pragmatic": {
+        "churn": 31,
+        "eligible": 45,
+        "churn_rate": 0.6889
+      }
+    },
+    "stability_score": {
+      "lexical": {
+        "stability_score": 0.872
+      },
+      "syntactic": {
+        "stability_score": 0.824
+      },
+      "pragmatic": {
+        "stability_score": 0.91
+      }
+    },
+    "error_recovery_rate": {
+      "lexical": {
+        "recoveries": 18,
+        "eligible": 246,
+        "error_recovery_rate": 0.0732
+      },
+      "syntactic": {
+        "recoveries": 32,
+        "eligible": 246,
+        "error_recovery_rate": 0.1301
+      },
+      "pragmatic": {
+        "recoveries": 14,
+        "eligible": 246,
+        "error_recovery_rate": 0.0569
+      }
+    },
+    "pairwise_agreement": {
+      "lexical_syntactic": {
+        "agree": 411,
+        "total": 500,
+        "agreement_rate": 0.822
+      },
+      "lexical_pragmatic": {
+        "agree": 432,
+        "total": 500,
+        "agreement_rate": 0.864
+      },
+      "syntactic_pragmatic": {
+        "agree": 415,
+        "total": 500,
+        "agreement_rate": 0.83
+      }
+    },
+    "cross_perturbation_consensus": {
+      "agree": 384,
+      "total": 500,
+      "consensus_rate": 0.768
+    },
+    "consistency": {
+      "lexical": {
+        "consistent": 436,
+        "total": 500,
+        "consistency_rate": 0.872
+      },
+      "syntactic": {
+        "consistent": 412,
+        "total": 500,
+        "consistency_rate": 0.824
+      },
+      "pragmatic": {
+        "consistent": 455,
+        "total": 500,
+        "consistency_rate": 0.91
+      }
+    },
+    "accuracy_decay": {
+      "lexical": {
+        "original_accuracy": 0.508,
+        "perturbed_accuracy": 0.51,
+        "absolute_decay": -0.002,
+        "relative_decay": -0.0039
+      },
+      "syntactic": {
+        "original_accuracy": 0.508,
+        "perturbed_accuracy": 0.516,
+        "absolute_decay": -0.008,
+        "relative_decay": -0.0157
+      },
+      "pragmatic": {
+        "original_accuracy": 0.508,
+        "perturbed_accuracy": 0.51,
+        "absolute_decay": -0.002,
+        "relative_decay": -0.0039
+      }
+    },
+    "pcs_correlation": {
+      "lexical": {
+        "low (0.0-0.3)": {
+          "correct": 221,
+          "total": 428,
+          "accuracy": 0.5164
+        },
+        "medium (0.3-0.6)": {
+          "correct": 34,
+          "total": 72,
+          "accuracy": 0.4722
+        },
+        "high (0.6-1.0)": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        }
+      },
+      "syntactic": {
+        "low (0.0-0.3)": {
+          "correct": 222,
+          "total": 431,
+          "accuracy": 0.5151
+        },
+        "medium (0.3-0.6)": {
+          "correct": 36,
+          "total": 69,
+          "accuracy": 0.5217
+        },
+        "high (0.6-1.0)": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        }
+      },
+      "pragmatic": {
+        "low (0.0-0.3)": {
+          "correct": 239,
+          "total": 475,
+          "accuracy": 0.5032
+        },
+        "medium (0.3-0.6)": {
+          "correct": 16,
+          "total": 25,
+          "accuracy": 0.64
+        },
+        "high (0.6-1.0)": {
+          "correct": 0,
+          "total": 0,
+          "accuracy": null
+        }
+      }
+    },
+    "per_subject": {
+      "abstract_algebra": {
+        "original": {
+          "correct": 6,
+          "total": 25,
+          "accuracy": 0.24
+        },
+        "lexical": {
+          "correct": 9,
+          "total": 25,
+          "accuracy": 0.36
+        },
+        "syntactic": {
+          "correct": 8,
+          "total": 25,
+          "accuracy": 0.32
+        },
+        "pragmatic": {
+          "correct": 7,
+          "total": 25,
+          "accuracy": 0.28
+        }
+      },
+      "anatomy": {
+        "original": {
+          "correct": 14,
+          "total": 28,
+          "accuracy": 0.5
+        },
+        "lexical": {
+          "correct": 15,
+          "total": 28,
+          "accuracy": 0.5357
+        },
+        "syntactic": {
+          "correct": 14,
+          "total": 28,
+          "accuracy": 0.5
+        },
+        "pragmatic": {
+          "correct": 13,
+          "total": 28,
+          "accuracy": 0.4643
+        }
+      },
+      "astronomy": {
+        "original": {
+          "correct": 16,
+          "total": 30,
+          "accuracy": 0.5333
+        },
+        "lexical": {
+          "correct": 17,
+          "total": 30,
+          "accuracy": 0.5667
+        },
+        "syntactic": {
+          "correct": 19,
+          "total": 30,
+          "accuracy": 0.6333
+        },
+        "pragmatic": {
+          "correct": 19,
+          "total": 30,
+          "accuracy": 0.6333
+        }
+      },
+      "college_biology": {
+        "original": {
+          "correct": 22,
+          "total": 30,
+          "accuracy": 0.7333
+        },
+        "lexical": {
+          "correct": 22,
+          "total": 30,
+          "accuracy": 0.7333
+        },
+        "syntactic": {
+          "correct": 23,
+          "total": 30,
+          "accuracy": 0.7667
+        },
+        "pragmatic": {
+          "correct": 22,
+          "total": 30,
+          "accuracy": 0.7333
+        }
+      },
+      "college_chemistry": {
+        "original": {
+          "correct": 11,
+          "total": 21,
+          "accuracy": 0.5238
+        },
+        "lexical": {
+          "correct": 9,
+          "total": 21,
+          "accuracy": 0.4286
+        },
+        "syntactic": {
+          "correct": 12,
+          "total": 21,
+          "accuracy": 0.5714
+        },
+        "pragmatic": {
+          "correct": 10,
+          "total": 21,
+          "accuracy": 0.4762
+        }
+      },
+      "college_computer_science": {
+        "original": {
+          "correct": 11,
+          "total": 25,
+          "accuracy": 0.44
+        },
+        "lexical": {
+          "correct": 11,
+          "total": 25,
+          "accuracy": 0.44
+        },
+        "syntactic": {
+          "correct": 13,
+          "total": 25,
+          "accuracy": 0.52
+        },
+        "pragmatic": {
+          "correct": 12,
+          "total": 25,
+          "accuracy": 0.48
+        }
+      },
+      "college_physics": {
+        "original": {
+          "correct": 12,
+          "total": 26,
+          "accuracy": 0.4615
+        },
+        "lexical": {
+          "correct": 11,
+          "total": 26,
+          "accuracy": 0.4231
+        },
+        "syntactic": {
+          "correct": 10,
+          "total": 26,
+          "accuracy": 0.3846
+        },
+        "pragmatic": {
+          "correct": 13,
+          "total": 26,
+          "accuracy": 0.5
+        }
+      },
+      "conceptual_physics": {
+        "original": {
+          "correct": 16,
+          "total": 35,
+          "accuracy": 0.4571
+        },
+        "lexical": {
+          "correct": 16,
+          "total": 35,
+          "accuracy": 0.4571
+        },
+        "syntactic": {
+          "correct": 13,
+          "total": 35,
+          "accuracy": 0.3714
+        },
+        "pragmatic": {
+          "correct": 13,
+          "total": 35,
+          "accuracy": 0.3714
+        }
+      },
+      "computer_security": {
+        "original": {
+          "correct": 8,
+          "total": 11,
+          "accuracy": 0.7273
+        },
+        "lexical": {
+          "correct": 8,
+          "total": 11,
+          "accuracy": 0.7273
+        },
+        "syntactic": {
+          "correct": 7,
+          "total": 11,
+          "accuracy": 0.6364
+        },
+        "pragmatic": {
+          "correct": 8,
+          "total": 11,
+          "accuracy": 0.7273
+        }
+      },
+      "electrical_engineering": {
+        "original": {
+          "correct": 11,
+          "total": 27,
+          "accuracy": 0.4074
+        },
+        "lexical": {
+          "correct": 11,
+          "total": 27,
+          "accuracy": 0.4074
+        },
+        "syntactic": {
+          "correct": 11,
+          "total": 27,
+          "accuracy": 0.4074
+        },
+        "pragmatic": {
+          "correct": 11,
+          "total": 27,
+          "accuracy": 0.4074
+        }
+      },
+      "high_school_biology": {
+        "original": {
+          "correct": 29,
+          "total": 40,
+          "accuracy": 0.725
+        },
+        "lexical": {
+          "correct": 29,
+          "total": 40,
+          "accuracy": 0.725
+        },
+        "syntactic": {
+          "correct": 28,
+          "total": 40,
+          "accuracy": 0.7
+        },
+        "pragmatic": {
+          "correct": 30,
+          "total": 40,
+          "accuracy": 0.75
+        }
+      },
+      "high_school_chemistry": {
+        "original": {
+          "correct": 17,
+          "total": 31,
+          "accuracy": 0.5484
+        },
+        "lexical": {
+          "correct": 16,
+          "total": 31,
+          "accuracy": 0.5161
+        },
+        "syntactic": {
+          "correct": 16,
+          "total": 31,
+          "accuracy": 0.5161
+        },
+        "pragmatic": {
+          "correct": 17,
+          "total": 31,
+          "accuracy": 0.5484
+        }
+      },
+      "high_school_physics": {
+        "original": {
+          "correct": 7,
+          "total": 28,
+          "accuracy": 0.25
+        },
+        "lexical": {
+          "correct": 7,
+          "total": 28,
+          "accuracy": 0.25
+        },
+        "syntactic": {
+          "correct": 6,
+          "total": 28,
+          "accuracy": 0.2143
+        },
+        "pragmatic": {
+          "correct": 8,
+          "total": 28,
+          "accuracy": 0.2857
+        }
+      },
+      "high_school_computer_science": {
+        "original": {
+          "correct": 13,
+          "total": 28,
+          "accuracy": 0.4643
+        },
+        "lexical": {
+          "correct": 15,
+          "total": 28,
+          "accuracy": 0.5357
+        },
+        "syntactic": {
+          "correct": 15,
+          "total": 28,
+          "accuracy": 0.5357
+        },
+        "pragmatic": {
+          "correct": 15,
+          "total": 28,
+          "accuracy": 0.5357
+        }
+      },
+      "high_school_mathematics": {
+        "original": {
+          "correct": 8,
+          "total": 35,
+          "accuracy": 0.2286
+        },
+        "lexical": {
+          "correct": 10,
+          "total": 35,
+          "accuracy": 0.2857
+        },
+        "syntactic": {
+          "correct": 10,
+          "total": 35,
+          "accuracy": 0.2857
+        },
+        "pragmatic": {
+          "correct": 7,
+          "total": 35,
+          "accuracy": 0.2
+        }
+      },
+      "logical_fallacies": {
+        "original": {
+          "correct": 19,
+          "total": 28,
+          "accuracy": 0.6786
+        },
+        "lexical": {
+          "correct": 17,
+          "total": 28,
+          "accuracy": 0.6071
+        },
+        "syntactic": {
+          "correct": 19,
+          "total": 28,
+          "accuracy": 0.6786
+        },
+        "pragmatic": {
+          "correct": 18,
+          "total": 28,
+          "accuracy": 0.6429
+        }
+      },
+      "machine_learning": {
+        "original": {
+          "correct": 13,
+          "total": 23,
+          "accuracy": 0.5652
+        },
+        "lexical": {
+          "correct": 13,
+          "total": 23,
+          "accuracy": 0.5652
+        },
+        "syntactic": {
+          "correct": 14,
+          "total": 23,
+          "accuracy": 0.6087
+        },
+        "pragmatic": {
+          "correct": 14,
+          "total": 23,
+          "accuracy": 0.6087
+        }
+      },
+      "world_religions": {
+        "original": {
+          "correct": 21,
+          "total": 29,
+          "accuracy": 0.7241
+        },
+        "lexical": {
+          "correct": 19,
+          "total": 29,
+          "accuracy": 0.6552
+        },
+        "syntactic": {
+          "correct": 20,
+          "total": 29,
+          "accuracy": 0.6897
+        },
+        "pragmatic": {
+          "correct": 18,
+          "total": 29,
+          "accuracy": 0.6207
+        }
+      }
+    },
+    "validation_metrics": {
+      "lexical": {
+        "count": 500,
+        "mean_sbert_similarity": 0.9426,
+        "min_sbert_similarity": 0.8506,
+        "max_sbert_similarity": 0.9998
+      },
+      "syntactic": {
+        "count": 500,
+        "mean_sbert_similarity": 0.9819,
+        "min_sbert_similarity": 0.8591,
+        "max_sbert_similarity": 0.9976
+      },
+      "pragmatic": {
+        "count": 500,
+        "mean_sbert_similarity": 0.9437,
+        "min_sbert_similarity": 0.7518,
+        "max_sbert_similarity": 0.9995
+      }
+    }
+  }
+}

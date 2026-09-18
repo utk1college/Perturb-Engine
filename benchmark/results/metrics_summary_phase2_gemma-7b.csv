@@ -1,0 +1,5 @@
+model,axis,accuracy,flip_rate,prediction_change_rate,churn_rate,robustness_index,stability_score,error_recovery_rate,pairwise_ls,pairwise_lp,pairwise_sp,cross_perturbation_consensus,consistency_rate,absolute_decay,relative_decay,mean_sbert_similarity,pcs_low_acc,pcs_med_acc,pcs_high_acc
+Google Gemma-7B-It,original,0.476,—,—,—,—,—,—,—,—,—,—,—,—,—,—,—,—,—
+Google Gemma-7B-It,lexical,0.452,0.1218,0.138,0.7536,0.7253,0.862,0.0649,0.824,0.858,0.82,0.758,0.862,0.024,0.0504,0.9426,0.4439,0.5,
+Google Gemma-7B-It,syntactic,0.442,0.1513,0.172,0.7791,0.6993,0.828,0.0725,—,—,—,—,0.828,0.034,0.0714,0.9819,0.4432,0.4348,
+Google Gemma-7B-It,pragmatic,0.476,0.063,0.094,0.6809,0.7627,0.906,0.0573,—,—,—,—,0.906,0.0,0.0,0.9437,0.48,0.4,

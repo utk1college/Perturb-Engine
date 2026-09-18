@@ -2,7 +2,7 @@
   "metadata": {
     "model_id": "llama3.1-8b",
     "model_name": "Meta Llama-3.1-8B Instruct",
-    "timestamp": "2026-07-09T01:03:26.675066",
+    "timestamp": "2026-09-18T03:59:24.546626",
     "num_questions": 500
   },
   "metrics": {
@@ -77,17 +77,6 @@
         "churn": 38,
         "eligible": 50,
         "churn_rate": 0.76
-      }
-    },
-    "robustness_index": {
-      "lexical": {
-        "robustness_index": 0.7873
-      },
-      "syntactic": {
-        "robustness_index": 0.7207
-      },
-      "pragmatic": {
-        "robustness_index": 0.79
       }
     },
     "stability_score": {

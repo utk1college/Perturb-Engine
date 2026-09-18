@@ -2,7 +2,7 @@
   "metadata": {
     "model_id": "mistral-7b",
     "model_name": "Mistral-7B Instruct v0.3",
-    "timestamp": "2026-07-09T01:03:26.699369",
+    "timestamp": "2026-09-18T03:59:24.573900",
     "num_questions": 500
   },
   "metrics": {
@@ -77,17 +77,6 @@
         "churn": 21,
         "eligible": 32,
         "churn_rate": 0.6562
-      }
-    },
-    "robustness_index": {
-      "lexical": {
-        "robustness_index": 0.7713
-      },
-      "syntactic": {
-        "robustness_index": 0.708
-      },
-      "pragmatic": {
-        "robustness_index": 0.8087
       }
     },
     "stability_score": {

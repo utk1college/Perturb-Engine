@@ -15,6 +15,10 @@ from peft import (
     prepare_model_for_kbit_training,
 )
 
+from transformers import set_seed
+
+set_seed(42)
+
 # ============================================================
 # CONFIG
 # ============================================================

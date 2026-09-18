@@ -2,7 +2,7 @@
   "metadata": {
     "model_id": "qwen2.5-7b",
     "model_name": "Qwen2.5-7B-Instruct",
-    "timestamp": "2026-09-02T20:05:51.524304",
+    "timestamp": "2026-09-18T03:59:24.620046",
     "num_questions": 500
   },
   "metrics": {
@@ -77,17 +77,6 @@
         "churn": 54,
         "eligible": 79,
         "churn_rate": 0.6835
-      }
-    },
-    "robustness_index": {
-      "lexical": {
-        "robustness_index": 0.7647
-      },
-      "syntactic": {
-        "robustness_index": 0.674
-      },
-      "pragmatic": {
-        "robustness_index": 0.7607
       }
     },
     "stability_score": {

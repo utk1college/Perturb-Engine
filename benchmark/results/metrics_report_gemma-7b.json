@@ -2,7 +2,7 @@
   "metadata": {
     "model_id": "gemma-7b",
     "model_name": "Google Gemma-7B-It",
-    "timestamp": "2026-07-09T01:03:26.649823",
+    "timestamp": "2026-09-18T03:59:24.522089",
     "num_questions": 500
   },
   "metrics": {
@@ -77,17 +77,6 @@
         "churn": 14,
         "eligible": 18,
         "churn_rate": 0.7778
-      }
-    },
-    "robustness_index": {
-      "lexical": {
-        "robustness_index": 0.7473
-      },
-      "syntactic": {
-        "robustness_index": 0.7247
-      },
-      "pragmatic": {
-        "robustness_index": 0.7533
       }
     },
     "stability_score": {

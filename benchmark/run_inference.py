@@ -131,8 +131,13 @@ def load_model(model_config: dict):
         "attn_implementation": "eager",
     }
 
+    is_gemma = "gemma" in model_config["id"].lower()
+
     if device == "cuda":
-        load_kwargs["torch_dtype"] = torch.float16
+        # Gemma-7B overflows to NaN logits in fp16 (empty/garbage output).
+        # Use bf16 for Gemma only, matching the QLoRA compute dtype.
+        # All other models keep fp16 — unchanged.
+        load_kwargs["torch_dtype"] = torch.bfloat16 if is_gemma else torch.float16
         load_kwargs["device_map"] = "auto"
     else:
         load_kwargs["torch_dtype"] = torch.float32
@@ -161,9 +166,46 @@ def run_single_inference(
     import torch
 
     is_chat_formatted = False
-    if "phi3" in model_id.lower():
+    if "phi3" in model_id.lower() :
         messages = [{"role": "user", "content": prompt}]
         prompt = tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
+        is_chat_formatted = True
+    elif "gemma" in model_id.lower():
+        messages = [
+            {
+                "role": "user",
+                "content": (
+                    "Answer the multiple-choice question. "
+                    "Respond with only the answer letter.\n\n"
+                    f"{prompt}"
+                )
+            }
+        ]
+        prompt = tokenizer.apply_chat_template(
+            messages,
+            tokenize=False,
+            add_generation_prompt=True
+        )
+        is_chat_formatted = True
+    elif "mistral" in model_id.lower():
+        messages = [
+            {
+                "role": "system",
+                "content": (
+                    "Answer the multiple-choice question. "
+                    "Respond with only the answer letter."
+                )
+            },
+            {
+                "role": "user",
+                "content": prompt
+            }
+        ]
+        prompt = tokenizer.apply_chat_template(
+            messages,
+            tokenize=False,
+            add_generation_prompt=True
+        )
         is_chat_formatted = True
 
     # Tokenize
@@ -191,6 +233,13 @@ def run_single_inference(
             gen_kwargs["do_sample"] = True
             gen_kwargs["temperature"] = temperature
 
+        # Qwen2.5 under pure greedy decoding degenerates into repetition
+        # loops (broken markdown/image-link garbage) after the first
+        # token. Other models tested clean under identical settings, so
+        # this is scoped to Qwen only.
+        if "qwen" in model_id.lower():
+            gen_kwargs["repetition_penalty"] = 1.3
+            gen_kwargs["no_repeat_ngram_size"] = 3
         outputs = model.generate(**inputs, **gen_kwargs)
 
     # Decode only the new tokens (strip the prompt)
@@ -400,3 +449,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+

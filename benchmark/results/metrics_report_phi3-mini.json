@@ -2,7 +2,7 @@
   "metadata": {
     "model_id": "phi3-mini",
     "model_name": "Microsoft Phi-3 Mini (3.8B) Instruct",
-    "timestamp": "2026-07-09T01:03:26.719639",
+    "timestamp": "2026-09-18T03:59:24.595295",
     "num_questions": 500
   },
   "metrics": {
@@ -77,17 +77,6 @@
         "churn": 24,
         "eligible": 31,
         "churn_rate": 0.7742
-      }
-    },
-    "robustness_index": {
-      "lexical": {
-        "robustness_index": 0.8287
-      },
-      "syntactic": {
-        "robustness_index": 0.7887
-      },
-      "pragmatic": {
-        "robustness_index": 0.8407
       }
     },
     "stability_score": {
