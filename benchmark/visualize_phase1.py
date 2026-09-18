@@ -217,16 +217,25 @@ def plot_robustness_radar(reports):
         alpha=0.35,
         linewidth=0.8,
     )
+    ax.set_axisbelow(False)
+    ax.xaxis.set_zorder(100)
+    ax.yaxis.set_zorder(100)
 
     ax.set_xticks(
         angles[:-1]
     )
+    ax.tick_params(
+        axis="x",
+        pad=12,
+    )
 
     ax.set_xticklabels(
         categories,
-        fontsize=17,
+        fontsize=16,
         fontweight="bold",
     )
+    for label in ax.get_xticklabels():
+        label.set_zorder(100)
 
     ax.set_ylim(
         0,
@@ -242,6 +251,10 @@ def plot_robustness_radar(reports):
         0.8,
         1.0,
     ])
+    ax.tick_params(
+        axis="y",
+        pad=4,
+    )
 
     ax.set_yticklabels(
         [
@@ -251,19 +264,21 @@ def plot_robustness_radar(reports):
             "0.8",
             "1.0",
         ],
-        fontsize=15,
+        fontsize=14,
     )
+    for label in ax.get_yticklabels():
+        label.set_zorder(100)
 
 
     legend = ax.legend(
         loc="center left",
         bbox_to_anchor=(1.18, 0.5),
-        fontsize=15,
+        fontsize=14,
         frameon=True,
-        borderpad=1.2,
-        labelspacing=1.0,
-        handlelength=2.5,
-        handletextpad=0.8,
+        borderpad=0.8,
+        labelspacing=0.7,
+        handlelength=2.0,
+        handletextpad=0.6,
     )
 
     legend.get_frame().set_linewidth(1.2)
