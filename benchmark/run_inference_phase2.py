@@ -107,7 +107,7 @@ def load_phase2_test_suite(path: Path) -> list:
     return test_suite
 
 
-def load_qlora_model(base_config: dict):
+def load_qlora_model(base_config: dict, adapter_id: str):
     """
     Load a base model in 4-bit and attach the corresponding QLoRA adapter.
 
@@ -130,7 +130,13 @@ def load_qlora_model(base_config: dict):
             _PROJECT_ROOT
             / "benchmark"
             / "models"
-            / "qwen2.5-7b-syntactic-qlora"
+            / "qwen2.5-7b-syntactic-qlora-v2"
+        ),
+        "qwen2.5-7b-all-perturbations-qlora-v2": (
+            _PROJECT_ROOT
+            / "benchmark"
+            / "models"
+            / "qwen2.5-7b-all-perturbations-qlora-v2"
         ),
         "llama3.1-8b": (
             _PROJECT_ROOT
@@ -150,16 +156,20 @@ def load_qlora_model(base_config: dict):
             / "models"
             / "gemma-7b-syntactic-qlora"
         ),
+        "phi3-mini": (
+            _PROJECT_ROOT
+            / "benchmark"
+            / "models"
+            / "phi3-mini-syntactic-qlora"
+        ),
     }
 
-    base_model_id = base_config["id"]
-
-    if base_model_id not in adapter_paths:
+    if adapter_id not in adapter_paths:
         raise ValueError(
-            f"No QLoRA adapter path configured for base model: {base_model_id}"
+            f"No QLoRA adapter path configured for base model: {adapter_id}"
         )
 
-    adapter_path = adapter_paths[base_model_id]
+    adapter_path = adapter_paths[adapter_id]
 
     if not adapter_path.exists():
         raise FileNotFoundError(
@@ -176,20 +186,35 @@ def load_qlora_model(base_config: dict):
         bnb_4bit_use_double_quant=True,
     )
 
-    tokenizer = AutoTokenizer.from_pretrained(
-        base_config["hf_id"],
-        trust_remote_code=True,
-    )
+    if adapter_id == "phi3-mini":
+        tokenizer = AutoTokenizer.from_pretrained(
+            base_config["hf_id"],
+            trust_remote_code=False,
+        )
+    else:
+        tokenizer = AutoTokenizer.from_pretrained(
+            base_config["hf_id"],
+            trust_remote_code=True,
+        )
 
     if tokenizer.pad_token is None:
         tokenizer.pad_token = tokenizer.eos_token
 
-    model = AutoModelForCausalLM.from_pretrained(
-        base_config["hf_id"],
-        quantization_config=bnb_config,
-        device_map="auto",
-        trust_remote_code=True,
-    )
+    if adapter_id == "phi3-mini":
+        model = AutoModelForCausalLM.from_pretrained(
+            base_config["hf_id"],
+            quantization_config=bnb_config,
+            device_map="auto",
+            trust_remote_code=False,
+            attn_implementation="eager",
+        )
+    else:
+        model = AutoModelForCausalLM.from_pretrained(
+            base_config["hf_id"],
+            quantization_config=bnb_config,
+            device_map="auto",
+            trust_remote_code=True,
+        )
 
     model = PeftModel.from_pretrained(
         model,
@@ -239,6 +264,14 @@ def main() -> None:
             "hf_id": "Qwen/Qwen2.5-7B-Instruct",
         }
 
+    elif args.model == "qwen2.5-7b-all-perturbations-qlora-v2":
+
+        model_config = {
+            "id": "qwen2.5-7b-all-perturbations-qlora-v2",
+            "name": "Qwen2.5-7B-Instruct + All-Perturbations QLoRA v2",
+            "hf_id": "Qwen/Qwen2.5-7B-Instruct",
+        }
+
     elif args.model == "llama3.1-8b-syntactic-qlora":
 
         model_config = {
@@ -263,6 +296,14 @@ def main() -> None:
             "hf_id": "google/gemma-7b-it",
         }
 
+    elif args.model == "phi3-mini-syntactic-qlora":
+
+        model_config = {
+            "id": "phi3-mini-syntactic-qlora",
+            "name": "Microsoft Phi-3 Mini + Syntactic QLoRA",
+            "hf_id": "microsoft/Phi-3-mini-4k-instruct",
+        }
+
     else:
 
         model_config = next(
@@ -276,9 +317,11 @@ def main() -> None:
 
         valid_ids.extend([
             "qwen2.5-7b-syntactic-qlora",
+            "qwen2.5-7b-all-perturbations-qlora-v1",
             "llama3.1-8b-syntactic-qlora",
             "mistral-7b-syntactic-qlora",
             "gemma-7b-syntactic-qlora",
+            "phi3-mini-syntactic-qlora",
         ])
 
         print(f"Unknown model ID: {args.model}")
@@ -313,7 +356,22 @@ def main() -> None:
             if model["id"] == "qwen2.5-7b"
         )
 
-        model, tokenizer = load_qlora_model(base_config)
+        model, tokenizer = load_qlora_model(
+            base_config,
+            "qwen2.5-7b"
+        )
+
+    elif args.model == "qwen2.5-7b-all-perturbations-qlora-v2":
+
+        base_config = next(
+            model for model in MODELS
+            if model["id"] == "qwen2.5-7b"
+        )
+
+        model, tokenizer = load_qlora_model(
+            base_config,
+            "qwen2.5-7b-all-perturbations-qlora-v2"
+        )
 
     elif args.model == "llama3.1-8b-syntactic-qlora":
 
@@ -322,7 +380,10 @@ def main() -> None:
             if model["id"] == "llama3.1-8b"
         )
 
-        model, tokenizer = load_qlora_model(base_config)
+        model, tokenizer = load_qlora_model(
+            base_config,
+            "llama3.1-8b",
+        )
 
     elif args.model == "mistral-7b-syntactic-qlora":
 
@@ -340,7 +401,21 @@ def main() -> None:
             if model["id"] == "gemma-7b"
         )
 
-        model, tokenizer = load_qlora_model(base_config)
+        model, tokenizer = load_qlora_model(
+            base_config,
+            "gemma-7b"
+        )
+    elif args.model == "phi3-mini-syntactic-qlora":
+
+        base_config = next(
+            model for model in MODELS
+            if model["id"] == "phi3-mini"
+        )
+
+        model, tokenizer = load_qlora_model(
+            base_config,
+            "phi3-mini",
+        )
 
     else:
 

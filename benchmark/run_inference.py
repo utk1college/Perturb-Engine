@@ -187,6 +187,28 @@ def run_single_inference(
             add_generation_prompt=True
         )
         is_chat_formatted = True
+
+    elif "qwen" in model_id.lower():
+        messages = [
+            {
+                "role": "system",
+                "content": (
+                    "Answer the multiple-choice question. "
+                    "Respond with only the answer letter."
+                )
+            },
+            {
+                "role": "user",
+                "content": prompt
+            }
+        ]
+        prompt = tokenizer.apply_chat_template(
+            messages,
+            tokenize=False,
+            add_generation_prompt=True
+        )
+        is_chat_formatted = True
+         
     elif "mistral" in model_id.lower():
         messages = [
             {
@@ -236,10 +258,34 @@ def run_single_inference(
         # Qwen2.5 under pure greedy decoding degenerates into repetition
         # loops (broken markdown/image-link garbage) after the first
         # token. Other models tested clean under identical settings, so
-        # this is scoped to Qwen only.
         if "qwen" in model_id.lower():
-            gen_kwargs["repetition_penalty"] = 1.3
+            gen_kwargs["repetition_penalty"] = 1.5
             gen_kwargs["no_repeat_ngram_size"] = 3
+
+            from transformers import LogitsProcessor, LogitsProcessorList
+
+            allowed_answer_tokens = set()
+            for letter in ["A", "B", "C", "D"]:
+                for variant in [letter, f" {letter}"]:
+                    token_ids = tokenizer.encode(
+                        variant,
+                        add_special_tokens=False
+                    )
+                    if len(token_ids) == 1:
+                        allowed_answer_tokens.add(token_ids[0])
+
+            class QwenFirstTokenProcessor(LogitsProcessor):
+                def __call__(self, input_ids, scores):
+                    if input_ids.shape[1] == inputs["input_ids"].shape[1]:
+                        masked_scores = torch.full_like(scores, float("-inf"))
+                        for token_id in allowed_answer_tokens:
+                            masked_scores[:, token_id] = scores[:, token_id]
+                        return masked_scores
+                    return scores
+
+            gen_kwargs["logits_processor"] = LogitsProcessorList(
+                [QwenFirstTokenProcessor()]
+            )
         outputs = model.generate(**inputs, **gen_kwargs)
 
     # Decode only the new tokens (strip the prompt)

@@ -4,7 +4,7 @@
     "model_name": "Microsoft Phi-3 Mini (3.8B) Instruct",
     "source_file": "benchmark\\results\\inference_results_v2_phi3-mini.json",
     "phase": "phase1",
-    "timestamp": "2026-09-18T12:06:21.708776",
+    "timestamp": "2026-09-28T17:13:43.259881",
     "num_questions": 500
   },
   "metrics": {

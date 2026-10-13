@@ -13,7 +13,7 @@ _PROJECT_ROOT = _SCRIPT_DIR.parent
 sys.path.insert(0, str(_PROJECT_ROOT))
 
 from benchmark.config import MAX_NEW_TOKENS, RESULTS_DIR, TEMPERATURE
-from benchmark.run_inference import extract_answer_letter
+import re
 
 
 MODEL_ID = "nemotron-3.5"
@@ -71,7 +71,12 @@ def call_nemotron(client: OpenAI, prompt: str) -> str:
                 max_tokens=MAX_NEW_TOKENS,
                 seed=SEED,
                 stream=False,
-                extra_body={"reasoning_budget": REASONING_BUDGET},
+                extra_body={
+                    "reasoning_budget": REASONING_BUDGET,
+                    "chat_template_kwargs": {
+                    "enable_thinking": False
+                    },
+                },
             )
 
             content = response.choices[0].message.content
@@ -95,13 +100,29 @@ def call_nemotron(client: OpenAI, prompt: str) -> str:
 
     raise RuntimeError("API request failed.")
 
+def extract_nemotron_answer(text):
+    text = text.strip()
+
+    patterns = [
+        r'\b(?:final answer|answer|correct answer)\s*(?:is|:)\s*\**\s*([ABCD])\b',
+        r'\b(?:choice|option)\s*(?:is|:)?\s*\**\s*([ABCD])\b',
+        r'^\s*\**\s*([ABCD])\s*\)',
+        r'^\s*\**\s*([ABCD])\s*\**\s*$',
+    ]
+
+    for pattern in patterns:
+        matches = re.findall(pattern, text, re.IGNORECASE | re.MULTILINE)
+        if matches:
+            return matches[-1].upper()
+
+    return None
 
 def make_response(
     raw_response: str,
     answer_letter: str,
     perturbation: dict | None = None,
 ) -> dict:
-    extracted_answer = extract_answer_letter(raw_response)
+    extracted_answer = extract_nemotron_answer(raw_response)
 
     response = {
         "raw_response": raw_response,

@@ -1,3 +1,4 @@
+
 # Byte-compiled / optimized / DLL files
 __pycache__/
 *.py[cod]
@@ -17,7 +18,6 @@ venv.bak/
 .env.local
 
 # Jupyter Notebooks & Colab outputs
-# (Explicitly ignored as requested)
 *.ipynb
 .ipynb_checkpoints/
 
@@ -26,15 +26,41 @@ venv.bak/
 * - Colab.pdf
 
 # Generated data, results, and logs
-# We specifically WANT to track the test suite and inference results for team collaboration
+# Keep test suite and inference results tracked
 !benchmark/data/test_suite.json
 !benchmark/results/inference_results_*.json
 !benchmark/results/metrics_*.json
 !benchmark/results/*.csv
 
+# Model weights and large ML artifacts (ADDED)
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.ckpt
+*.onnx
+*.gguf
+*.ggml
+*.h5
+*.hdf5
+*.pb
+*.tflite
+*.engine
+
+# Model and training checkpoints
+**/checkpoint-*/
+**/optimizer.pt
+**/scheduler.pt
+**/rng_state.pth
+
 # QLoRA checkpoints and optimizer states
 benchmark/models/*/checkpoint-*/
 benchmark/models/*/optimizer.pt
+
+# Hugging Face caches
+.cache/
+**/.cache/
+huggingface/
 
 # Still ignore general logs and temp data
 *.log
@@ -42,7 +68,7 @@ logs/
 scratch/
 .ipynb_checkpoints/
 
-
+# Explicit model weight exclusions (existing; now redundant)
 benchmark/models/llama3.1-8b-syntactic-qlora/adapter_model.safetensors
 benchmark/models/mistral-7b-syntactic-qlora/adapter_model.safetensors
 benchmark/models/qwen2.5-7b-syntactic-qlora/adapter_model.safetensors
@@ -56,3 +82,7 @@ benchmark/models/gemma-7b-syntactic-qlora/adapter_model.safetensors
 .Trashes
 ehthumbs.db
 Thumbs.db
+
+
+# Large tokenizer files
+**/tokenizer.json
