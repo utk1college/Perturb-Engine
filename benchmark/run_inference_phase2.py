@@ -392,7 +392,10 @@ def main() -> None:
             if model["id"] == "mistral-7b"
         )
 
-        model, tokenizer = load_qlora_model(base_config)
+        model, tokenizer = load_qlora_model(
+            base_config,
+            "mistral-7b",
+        )
 
     elif args.model == "gemma-7b-syntactic-qlora":
 
