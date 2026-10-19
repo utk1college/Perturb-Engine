@@ -1,15 +1,16 @@
 import json
+from pathlib import Path
+
 import torch
 import torch.nn.functional as F
+from torch.utils.data import Dataset
 
-from datasets import Dataset
 from transformers import (
     AutoTokenizer,
     AutoModelForCausalLM,
     BitsAndBytesConfig,
-    TrainingArguments,
     Trainer,
-    set_seed,
+    TrainingArguments,
 )
 from peft import (
     LoraConfig,
@@ -17,147 +18,173 @@ from peft import (
     prepare_model_for_kbit_training,
 )
 
-set_seed(42)
-
 # ============================================================
-# CONFIG
+# CONFIGURATION
 # ============================================================
 
-MODEL_NAME = "microsoft/Phi-3-mini-4k-instruct"
+ROOT = Path(__file__).resolve().parent.parent
 
-TRAIN_FILE = "benchmark/data/test_suite_v2.json"
+DATA_PATH = ROOT / "benchmark" / "data" / "test_suite_v2.json"
+OUTPUT_DIR = ROOT / "benchmark" / "models" / "phi3-mini-syntactic-qlora"
 
-OUTPUT_DIR = "benchmark/models/phi3-mini-syntactic-qlora"
+MODEL_ID = "microsoft/Phi-3-mini-4k-instruct"
 
-MAX_LENGTH = 2048
+MAX_LENGTH = 1024
+SYNTACTIC_WEIGHT = 1.5
 
-CONSISTENCY_WEIGHT = 1.0
+EPOCHS = 3
+LEARNING_RATE = 1e-4
+BATCH_SIZE = 1
+GRAD_ACCUMULATION = 8
 
-# ============================================================
-# LOAD TRAINING DATA (Phase 1): one original + syntactic PAIR per question
-# Prompts are the suite's own original_prompt / perturbed_prompt strings,
-# so the training prompt is identical to the inference prompt.
-# ============================================================
+SEED = 42
 
-print("=" * 70)
-print("PHI-3-MINI PAIRED CONSISTENCY QLoRA")
-print("=" * 70)
-
-with open(TRAIN_FILE, "r", encoding="utf-8") as f:
-    suite = json.load(f)["test_suite"]
-
-pairs = [
-    {
-        "original_prompt": item["original_prompt"],
-        "syntactic_prompt": item["perturbations"]["syntactic"]["perturbed_prompt"],
-        "answer": item["answer_letter"],
-    }
-    for item in suite
-]
-
-print(f"Paired training examples: {len(pairs)}")
-print(f"Training file: {TRAIN_FILE}")
 
 # ============================================================
-# TOKENIZER
+# DATASET
 # ============================================================
 
-tokenizer = AutoTokenizer.from_pretrained(
-    MODEL_NAME,
-    trust_remote_code=False,
-)
+def format_choices(choices):
+    """Support choices stored as either a list or a dictionary."""
+    if isinstance(choices, dict):
+        return "\n".join(
+            f"{key}. {value}" for key, value in choices.items()
+        )
 
-if tokenizer.pad_token is None:
-    tokenizer.pad_token = tokenizer.eos_token
+    if isinstance(choices, list):
+        return "\n".join(
+            f"{chr(65 + i)}. {choice}"
+            for i, choice in enumerate(choices)
+        )
 
-# Token ids for the answer letters, tokenized exactly as the labels are.
-LETTER_IDS = [
-    tokenizer(letter + tokenizer.eos_token, add_special_tokens=False)["input_ids"][0]
-    for letter in "ABCD"
-]
-print("Letter token ids:", LETTER_IDS, [tokenizer.decode([i]) for i in LETTER_IDS])
+    raise ValueError(f"Unsupported choices format: {type(choices)}")
 
-# ============================================================
-# ENCODING (single user message, no system role, same as inference)
-# ============================================================
 
-def encode(user_prompt, answer):
-    prompt = tokenizer.apply_chat_template(
-        [{"role": "user", "content": user_prompt}],
-        tokenize=False,
-        add_generation_prompt=True,
+def make_prompt(question, choices):
+    return (
+        "<|user|>\n"
+        "Answer the following multiple-choice question. "
+        "Return only the correct option letter.\n\n"
+        f"Question: {question}\n"
+        f"Options:\n{format_choices(choices)}\n\n"
+        "Answer:<|end|>\n"
+        "<|assistant|>\n"
     )
 
-    prompt_ids = tokenizer(prompt, add_special_tokens=False)["input_ids"]
 
-    answer_ids = tokenizer(
-        answer + tokenizer.eos_token,
-        add_special_tokens=False,
-    )["input_ids"]
+class PerturbationDataset(Dataset):
+    def __init__(self, examples, tokenizer):
+        self.items = []
 
-    input_ids = prompt_ids + answer_ids
+        for example in examples:
+            question = example.get("question")
+            choices = example.get("choices")
+            answer = example.get("answer_letter")
 
-    # Loss only on the answer letter + EOS, not the prompt.
-    labels = [-100] * len(prompt_ids) + answer_ids
+            if not question or choices is None or answer is None:
+                continue
 
-    # Logit index that predicts the first answer token.
-    answer_position = len(prompt_ids) - 1
+            answer = str(answer).strip().upper()
+            if answer not in {"A", "B", "C", "D", "E", "F"}:
+                continue
 
-    return input_ids, labels, answer_position
+            # Original question: weight 1.0
+            self.add_item(
+                question, choices, answer, 1.0, tokenizer
+            )
+
+            # Syntactically perturbed question: weight 1.5
+            perturbations = example.get("perturbations", {})
+            syntactic = perturbations.get("syntactic", {})
+            perturbed_question = syntactic.get("perturbed_question")
+
+            if perturbed_question:
+                self.add_item(
+                    perturbed_question,
+                    choices,
+                    answer,
+                    SYNTACTIC_WEIGHT,
+                    tokenizer,
+                )
+
+    def add_item(self, question, choices, answer, weight, tokenizer):
+        prompt = make_prompt(question, choices)
+
+        # Calculate training loss only on the answer.
+        prompt_ids = tokenizer(
+            prompt,
+            add_special_tokens=False,
+        )["input_ids"]
+
+        answer_ids = tokenizer(
+            answer + tokenizer.eos_token,
+            add_special_tokens=False,
+        )["input_ids"]
+
+        input_ids = prompt_ids + answer_ids
+        labels = [-100] * len(prompt_ids) + answer_ids
+
+        input_ids = input_ids[:MAX_LENGTH]
+        labels = labels[:MAX_LENGTH]
+
+        if not any(label != -100 for label in labels):
+            return
+
+        self.items.append({
+            "input_ids": input_ids,
+            "labels": labels,
+            "weight": weight,
+        })
+
+    def __len__(self):
+        return len(self.items)
+
+    def __getitem__(self, index):
+        return self.items[index]
 
 
-def format_example(example):
-    o_ids, o_labels, o_pos = encode(example["original_prompt"], example["answer"])
-    s_ids, s_labels, s_pos = encode(example["syntactic_prompt"], example["answer"])
+class WeightedCollator:
+    def __init__(self, tokenizer):
+        self.tokenizer = tokenizer
 
-    return {
-        "o_input_ids": o_ids,
-        "o_attention_mask": [1] * len(o_ids),
-        "o_labels": o_labels,
-        "o_pos": o_pos,
-        "s_input_ids": s_ids,
-        "s_attention_mask": [1] * len(s_ids),
-        "s_labels": s_labels,
-        "s_pos": s_pos,
-        "answer_index": ord(example["answer"]) - ord("A"),
-    }
+    def __call__(self, batch):
+        max_len = max(len(item["input_ids"]) for item in batch)
 
+        input_ids = []
+        attention_mask = []
+        labels = []
+        weights = []
 
-dataset = Dataset.from_list(pairs)
+        for item in batch:
+            padding = max_len - len(item["input_ids"])
 
-tokenized_dataset = dataset.map(
-    format_example,
-    remove_columns=dataset.column_names,
-)
+            input_ids.append(
+                item["input_ids"]
+                + [self.tokenizer.pad_token_id] * padding
+            )
 
-before = len(tokenized_dataset)
-tokenized_dataset = tokenized_dataset.filter(
-    lambda x: len(x["o_input_ids"]) <= MAX_LENGTH
-    and len(x["s_input_ids"]) <= MAX_LENGTH
-)
-print(
-    f"Tokenized pairs: {len(tokenized_dataset)} "
-    f"(dropped {before - len(tokenized_dataset)} over-length)"
-)
+            attention_mask.append(
+                [1] * len(item["input_ids"]) + [0] * padding
+            )
 
-print("\n--- Sample original sequence (prompt + answer) ---")
-print(repr(tokenizer.decode(tokenized_dataset[0]["o_input_ids"])))
-print("--- Sample syntactic sequence (prompt + answer) ---")
-print(repr(tokenizer.decode(tokenized_dataset[0]["s_input_ids"])))
-print("--- Tokens the loss is computed on ---")
-print(repr(tokenizer.decode(
-    [t for t in tokenized_dataset[0]["o_labels"] if t != -100]
-)))
+            labels.append(item["labels"] + [-100] * padding)
+            weights.append(item["weight"])
+
+        return {
+            "input_ids": torch.tensor(input_ids, dtype=torch.long),
+            "attention_mask": torch.tensor(
+                attention_mask, dtype=torch.long
+            ),
+            "labels": torch.tensor(labels, dtype=torch.long),
+            "weights": torch.tensor(weights, dtype=torch.float32),
+        }
+
 
 # ============================================================
-# TRAINER: answer CE on both phrasings + consistency term.
-# The weaker of the two answers (lower probability on the true letter)
-# is pulled toward the stronger one over the 4 letter logits. The
-# teacher side is detached, so a wrong answer is never reinforced.
+# WEIGHTED TRAINER
 # ============================================================
 
-class PairedConsistencyTrainer(Trainer):
-
+class WeightedTrainer(Trainer):
     def compute_loss(
         self,
         model,
@@ -165,165 +192,167 @@ class PairedConsistencyTrainer(Trainer):
         return_outputs=False,
         num_items_in_batch=None,
     ):
-        o_out = model(
-            input_ids=inputs["o_input_ids"],
-            attention_mask=inputs["o_attention_mask"],
-            labels=inputs["o_labels"],
+        weights = inputs.pop("weights")
+        labels = inputs["labels"]
+
+        outputs = model(**inputs)
+        logits = outputs.logits
+
+        # Standard causal language-model next-token prediction.
+        shift_logits = logits[:, :-1, :].contiguous()
+        shift_labels = labels[:, 1:].contiguous()
+
+        token_losses = F.cross_entropy(
+            shift_logits.transpose(1, 2),
+            shift_labels,
+            reduction="none",
+            ignore_index=-100,
         )
 
-        s_out = model(
-            input_ids=inputs["s_input_ids"],
-            attention_mask=inputs["s_attention_mask"],
-            labels=inputs["s_labels"],
+        valid_tokens = (shift_labels != -100).float()
+
+        per_example_loss = (
+            (token_losses * valid_tokens).sum(dim=1)
+            / valid_tokens.sum(dim=1).clamp(min=1)
         )
 
-        answer_loss = (o_out.loss + s_out.loss) / 2.0
+        weights = weights.to(per_example_loss.device)
 
-        letter_ids = torch.tensor(LETTER_IDS, device=o_out.logits.device)
+        loss = (per_example_loss * weights).sum() / weights.sum()
 
-        o_pos = int(inputs["o_pos"][0])
-        s_pos = int(inputs["s_pos"][0])
-        target = int(inputs["answer_index"][0])
+        return (loss, outputs) if return_outputs else loss
 
-        o_letter = o_out.logits[0, o_pos, :].index_select(-1, letter_ids).float()
-        s_letter = s_out.logits[0, s_pos, :].index_select(-1, letter_ids).float()
 
-        o_logp = F.log_softmax(o_letter, dim=-1)
-        s_logp = F.log_softmax(s_letter, dim=-1)
+# ============================================================
+# MAIN
+# ============================================================
 
-        if o_logp[target] >= s_logp[target]:
-            teacher_logp, student_logp = o_logp.detach(), s_logp
-        else:
-            teacher_logp, student_logp = s_logp.detach(), o_logp
-
-        consistency = F.kl_div(
-            student_logp,
-            teacher_logp,
-            log_target=True,
-            reduction="sum",
+def main():
+    if not torch.cuda.is_available():
+        raise RuntimeError(
+            "CUDA GPU not detected. This QLoRA script requires "
+            "a compatible GPU; CPU training is not configured."
         )
 
-        loss = answer_loss + CONSISTENCY_WEIGHT * consistency
+    if not DATA_PATH.exists():
+        raise FileNotFoundError(f"Dataset not found: {DATA_PATH}")
 
-        if return_outputs:
-            return loss, {"original": o_out, "syntactic": s_out}
+    torch.manual_seed(SEED)
 
-        return loss
+    with open(DATA_PATH, "r", encoding="utf-8") as f:
+        data = json.load(f)
 
-# ============================================================
-# 4-BIT QLoRA CONFIG
-# ============================================================
+    examples = data["test_suite"]
 
-bnb_config = BitsAndBytesConfig(
-    load_in_4bit=True,
-    bnb_4bit_quant_type="nf4",
-    bnb_4bit_compute_dtype=torch.bfloat16,
-    bnb_4bit_use_double_quant=True,
-)
+    print(f"Loaded {len(examples)} original questions.")
 
-# ============================================================
-# LOAD 4-BIT MODEL
-# ============================================================
+    tokenizer = AutoTokenizer.from_pretrained(MODEL_ID)
 
-print("\nLoading Phi-3-mini in 4-bit...")
+    if tokenizer.pad_token_id is None:
+        tokenizer.pad_token = tokenizer.eos_token
 
-model = AutoModelForCausalLM.from_pretrained(
-    MODEL_NAME,
-    quantization_config=bnb_config,
-    device_map="auto",
-    trust_remote_code=False,
-    attn_implementation="eager",
-)
+    tokenizer.padding_side = "right"
 
-model.config.use_cache = False
+    compute_dtype = (
+        torch.bfloat16
+        if torch.cuda.is_bf16_supported()
+        else torch.float16
+    )
 
-# ============================================================
-# PREPARE MODEL FOR QLoRA
-# ============================================================
+    quant_config = BitsAndBytesConfig(
+        load_in_4bit=True,
+        bnb_4bit_quant_type="nf4",
+        bnb_4bit_use_double_quant=True,
+        bnb_4bit_compute_dtype=compute_dtype,
+    )
 
-model = prepare_model_for_kbit_training(model)
+    model = AutoModelForCausalLM.from_pretrained(
+        MODEL_ID,
+        quantization_config=quant_config,
+        device_map={"": 0},
+        torch_dtype=compute_dtype,
+        attn_implementation="eager",
+        trust_remote_code=False,
+    )
 
-# ============================================================
-# LoRA CONFIG
-# Phi-3 uses fused projections: qkv_proj and gate_up_proj.
-# ============================================================
+    model.config.use_cache = False
 
-lora_config = LoraConfig(
-    r=16,
-    lora_alpha=32,
-    lora_dropout=0.05,
+    model = prepare_model_for_kbit_training(
+        model,
+        use_gradient_checkpointing=True,
+    )
 
-    bias="none",
+    lora_config = LoraConfig(
+        r=32,
+        lora_alpha=64,
+        lora_dropout=0.05,
+        bias="none",
+        task_type="CAUSAL_LM",
+        target_modules=[
+            "qkv_proj",
+            "o_proj",
+            "gate_up_proj",
+            "down_proj",
+        ],
+    )
 
-    task_type="CAUSAL_LM",
+    model = get_peft_model(model, lora_config)
+    model.print_trainable_parameters()
 
-    target_modules=[
-        "qkv_proj",
-        "o_proj",
-        "gate_up_proj",
-        "down_proj",
-    ],
-)
+    train_dataset = PerturbationDataset(examples, tokenizer)
 
-model = get_peft_model(model, lora_config)
+    if len(train_dataset) == 0:
+        raise ValueError(
+            "No usable training examples were created. "
+            "Check the dataset fields and perturbation schema."
+        )
 
-model.print_trainable_parameters()
+    print(f"Training examples: {len(train_dataset)}")
+    print(f"Adapter output: {OUTPUT_DIR}")
 
-# ============================================================
-# TRAINING
-# 1 epoch, lr 1e-4. Each step = 4 pairs (8 sequences), 125 steps.
-# ============================================================
+    training_args = TrainingArguments(
+        output_dir=str(OUTPUT_DIR),
+        num_train_epochs=EPOCHS,
+        per_device_train_batch_size=BATCH_SIZE,
+        gradient_accumulation_steps=GRAD_ACCUMULATION,
+        learning_rate=LEARNING_RATE,
+        weight_decay=0.01,
 
-training_args = TrainingArguments(
-    output_dir=OUTPUT_DIR,
+        # Compatibility replacement for warmup_ratio=0.03.
+        warmup_steps=10,
 
-    num_train_epochs=1,
+        lr_scheduler_type="cosine",
+        logging_steps=10,
+        save_strategy="epoch",
+        save_total_limit=2,
+        optim="paged_adamw_8bit",
+        fp16=(compute_dtype == torch.float16),
+        bf16=(compute_dtype == torch.bfloat16),
+        gradient_checkpointing=True,
+        max_grad_norm=0.3,
+        seed=SEED,
+        report_to="none",
+        remove_unused_columns=False,
+        dataloader_pin_memory=True,
+    )
 
-    per_device_train_batch_size=1,
-    gradient_accumulation_steps=4,
+    trainer = WeightedTrainer(
+        model=model,
+        args=training_args,
+        train_dataset=train_dataset,
+        data_collator=WeightedCollator(tokenizer),
+    )
 
-    learning_rate=1e-4,
+    trainer.train()
 
-    logging_steps=10,
+    # Save the final adapter and tokenizer.
+    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    model.save_pretrained(OUTPUT_DIR)
+    tokenizer.save_pretrained(OUTPUT_DIR)
 
-    save_strategy="epoch",
-    save_total_limit=1,
+    print("\nFine-tuning completed.")
+    print(f"Adapter saved to: {OUTPUT_DIR}")
 
-    bf16=True,
-    fp16=False,
 
-    gradient_checkpointing=True,
-
-    optim="paged_adamw_8bit",
-
-    report_to="none",
-
-    remove_unused_columns=False,
-
-    seed=42,
-    data_seed=42,
-)
-
-trainer = PairedConsistencyTrainer(
-    model=model,
-    args=training_args,
-    train_dataset=tokenized_dataset,
-)
-
-print("\nStarting paired consistency QLoRA fine-tuning...\n")
-
-trainer.train()
-
-# ============================================================
-# SAVE LoRA ADAPTER
-# ============================================================
-
-print("\nSaving QLoRA adapter...")
-
-trainer.save_model(OUTPUT_DIR)
-tokenizer.save_pretrained(OUTPUT_DIR)
-
-print("\n" + "=" * 70)
-print("PHI-3 QLoRA FINE-TUNING COMPLETE")
-print("=" * 70)
-print(f"Adapter saved to: {OUTPUT_DIR}")
+if __name__ == "__main__":
+    main()

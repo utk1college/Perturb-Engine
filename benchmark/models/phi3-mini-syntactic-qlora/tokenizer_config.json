@@ -8,7 +8,7 @@
   "local_files_only": false,
   "model_max_length": 4096,
   "pad_token": "<|endoftext|>",
-  "padding_side": "left",
+  "padding_side": "right",
   "sp_model_kwargs": {},
   "tokenizer_class": "TokenizersBackend",
   "unk_token": "<unk>",
