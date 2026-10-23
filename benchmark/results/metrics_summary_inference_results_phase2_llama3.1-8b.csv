@@ -1,0 +1,5 @@
+model,axis,accuracy,flip_rate,prediction_change_rate,churn_rate,robustness_index,stability_score,error_recovery_rate,pairwise_ls,pairwise_lp,pairwise_sp,cross_perturbation_consensus,consistency_rate,absolute_decay,relative_decay,mean_sbert_similarity,std_sbert_similarity,pcs_low_acc,pcs_med_acc,pcs_high_acc
+Meta Llama-3.1-8B Instruct,original,0.62,—,—,—,—,—,—,—,—,—,—,—,—,—,—,—,—,—,—
+Meta Llama-3.1-8B Instruct,lexical,0.592,0.0903,0.122,0.7705,0.7827,0.878,0.0737,0.786,0.856,0.792,0.728,0.878,0.028,0.0452,0.9426,0.0435,0.5794,0.6667,
+Meta Llama-3.1-8B Instruct,syntactic,0.594,0.1226,0.176,0.7159,0.7473,0.824,0.1316,—,—,—,—,0.824,0.026,0.0419,0.9819,0.0165,0.6056,0.5217,
+Meta Llama-3.1-8B Instruct,pragmatic,0.616,0.0516,0.082,0.6585,0.8173,0.918,0.0737,—,—,—,—,0.918,0.004,0.0065,0.9437,0.0524,0.6168,0.6,

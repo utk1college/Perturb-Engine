@@ -814,7 +814,11 @@ def main():
                     reader = csv.DictReader(inf)
                     rows = list(reader)
                     if writer is None:
-                        writer = csv.DictWriter(outf, fieldnames=reader.fieldnames)
+                        writer = csv.DictWriter(
+                            outf,
+                            fieldnames=reader.fieldnames,
+                            extrasaction="ignore",
+                        )
                         writer.writeheader()
                     writer.writerows(rows)
         print(f"   📊 Combined comparison: {combined_path}")

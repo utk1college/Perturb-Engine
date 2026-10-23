@@ -1,0 +1,5 @@
+model,axis,accuracy,flip_rate,prediction_change_rate,churn_rate,robustness_index,stability_score,error_recovery_rate,pairwise_ls,pairwise_lp,pairwise_sp,cross_perturbation_consensus,consistency_rate,absolute_decay,relative_decay,mean_sbert_similarity,std_sbert_similarity,pcs_low_acc,pcs_med_acc,pcs_high_acc
+Qwen2.5-7B-Instruct + All-Perturbations QLoRA v2,original,0.696,—,—,—,—,—,—,—,—,—,—,—,—,—,—,—,—,—,—
+Qwen2.5-7B-Instruct + All-Perturbations QLoRA v2,lexical,0.674,0.0805,0.118,0.7119,0.8127,0.882,0.1118,0.802,0.862,0.82,0.752,0.882,0.022,0.0316,0.9426,0.0435,0.6636,0.7361,
+Qwen2.5-7B-Instruct + All-Perturbations QLoRA v2,syntactic,0.676,0.1092,0.172,0.6744,0.7773,0.828,0.1842,—,—,—,—,0.828,0.02,0.0287,0.9819,0.0165,0.6682,0.7246,
+Qwen2.5-7B-Instruct + All-Perturbations QLoRA v2,pragmatic,0.692,0.0402,0.068,0.6471,0.852,0.932,0.0789,—,—,—,—,0.932,0.004,0.0057,0.9437,0.0524,0.6905,0.72,
