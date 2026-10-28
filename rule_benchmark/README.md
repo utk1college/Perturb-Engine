@@ -2,6 +2,11 @@
 
 **Evaluating and Improving the Reliability of Large Language Models Under Input Perturbation.**
 
+For baseline inference on the lab GPU, follow the [Llama/Qwen lab guide](LAB_GUIDE.md).
+It provides setup, native model prompts, resumable runs and automatic metrics.
+Public release IDs and hashes are in `data/educational/`; copy the supplied private
+dataset ZIP to the lab before running. Full source text is not published here.
+
 Use exactly three sets:
 
 - Training: 4,700 original questions, for fine-tuning.

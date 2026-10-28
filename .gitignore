@@ -86,3 +86,10 @@ Thumbs.db
 
 # Large tokenizer files
 **/tokenizer.json
+
+# Private educational text bundle and lab outputs; public IDs/hashes stay tracked.
+/data/educational/train.jsonl
+/data/educational/validation.jsonl
+/data/educational/test.jsonl
+/data/educational/manifest.json
+/lab-results/
