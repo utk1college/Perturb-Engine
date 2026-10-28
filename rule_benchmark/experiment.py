@@ -59,7 +59,7 @@ def initialize(data, output, model, revision, cap=2048):
     letters = label_ids(tokenizer)
     Path(output).mkdir(parents=True)
     rows, excluded = [], []
-    for role in ("train", "validation", "test", "transfer"):
+    for role in ("train", "validation", "test"):
         for row in read_rows(Path(data) / f"{role}.jsonl"):
             texts = {"original": row["question"], **row["variants"]}
             ids = {view: encode(tokenizer, row, text) for view, text in texts.items()}
@@ -68,8 +68,8 @@ def initialize(data, output, model, revision, cap=2048):
                                  "lengths": {k: len(v) for k, v in ids.items()}})
             else:
                 rows.append({**row, "inputs": ids, "input_hashes": {k: digest(v) for k, v in ids.items()}})
-    for role in ("train", "validation", "test", "transfer"):
-        if role != "transfer" and not any(r["role"] == role for r in rows):
+    for role in ("train", "validation", "test"):
+        if not any(r["role"] == role for r in rows):
             raise ValueError(f"No eligible {role} questions")
         write_rows(Path(output) / f"{role}.jsonl", (r for r in rows if r["role"] == role))
     write_rows(Path(output) / "excluded.jsonl", excluded)
@@ -242,9 +242,9 @@ def evaluate(work, role, output, adapter=None):
     protocol = guard(work)
     if Path(output).exists():
         raise FileExistsError(output)
-    if role in {"test", "transfer"} and not (Path(work) / "final_plan.json").exists():
-        raise ValueError("Freeze the final comparison plan before test/transfer evaluation")
-    if role in {"test", "transfer"}:
+    if role == "test" and not (Path(work) / "final_plan.json").exists():
+        raise ValueError("Freeze the final comparison plan before test evaluation")
+    if role == "test":
         final = read_json(Path(work) / "final_plan.json")
         if final["protocol_sha256"] != file_hash(Path(work) / "protocol.json"):
             raise ValueError("Final plan does not match protocol")
@@ -266,7 +266,6 @@ def evaluate(work, role, output, adapter=None):
             predictions.append({"id": row["id"], "view": view, "answer": row["answer"],
                                 "prediction": "ABCDE"[max(range(len(values)), key=lambda i: values[i])],
                                 "option_count": len(row["choices"]), "subject": row["subject"],
-                                "evaluation_condition": row.get("evaluation_condition", "familiar_rules"),
                                 "letter_log_probabilities": values, "input_hash": row["input_hashes"][view],
                                 "rule": row.get("selected_rules", {}).get(view, "original"),
                                 "source": row["source"]["repo"]})
@@ -311,7 +310,7 @@ if __name__ == "__main__":
     p.add_argument("--cap", type=int, default=2048)
     p.add_argument("--arm", choices=["original", "augmented"])
     p.add_argument("--seed", type=int, default=42)
-    p.add_argument("--role", choices=["validation", "test", "transfer"], default="validation")
+    p.add_argument("--role", choices=["validation", "test"], default="validation")
     p.add_argument("--output")
     p.add_argument("--adapter")
     args = p.parse_args()

@@ -25,7 +25,7 @@ def score(rows):
     for views in grouped.values():
         if set(views) != {"original", "lexical", "syntactic"}:
             raise ValueError("Primary metrics require original + lexical + syntactic")
-        for field in ("option_count", "subject", "source", "evaluation_condition"):
+        for field in ("option_count", "subject", "source"):
             if len({v.get(field) for v in views.values()}) != 1:
                 raise ValueError("Metadata differs across question versions")
         if len({v["answer"] for v in views.values()}) != 1:
@@ -68,7 +68,7 @@ def compare(before, after, draws=10000, seed=42):
 def breakdown(rows):
     """Each stratum contains whole groups, so flip denominators remain paired."""
     result = {"pooled": score(rows)}
-    for field in ("source", "subject", "option_count", "evaluation_condition"):
+    for field in ("source", "subject", "option_count"):
         values = sorted({str(r.get(field, "unspecified")) for r in rows})
         result["by_" + field] = {value: score([r for r in rows if str(r.get(field, "unspecified")) == value]) for value in values}
     keys = ("original_accuracy", "rewrite_accuracy", "flip_rate", "answer_change_rate")
@@ -94,7 +94,7 @@ def compare_seeds(befores, afters, draws=10000, seed=42):
             if set(table) != set(reference):
                 raise ValueError("Comparisons require identical questions and views")
             for key in reference:
-                if any(table[key].get(f) != reference[key].get(f) for f in ("answer", "input_hash", "source", "option_count", "subject", "evaluation_condition")):
+                if any(table[key].get(f) != reference[key].get(f) for f in ("answer", "input_hash", "source", "option_count", "subject")):
                     raise ValueError("Reference, input or source differs")
             pair.append(table)
         tables.append(pair)

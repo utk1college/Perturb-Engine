@@ -4,11 +4,9 @@
   "rewrites": 10278,
   "total_versions": 15417,
   "split_originals": {
-    "rule_development": 575,
-    "test": 210,
-    "train": 4125,
-    "validation": 126,
-    "transfer": 103
+    "train": 4700,
+    "test": 313,
+    "validation": 126
   },
   "source_originals": {
     "allenai/ai2_arc": 155,
@@ -52,15 +50,22 @@
   "source_role_cap": null,
   "build_manifest_sha256": "e197094a2cf0c1ba31499a8bd3a1e7e24aeb2dd2e1f86bfb55a7f20830bc2209",
   "files": {
-    "review.csv": "aaea7cf4ad7f84e7eb2dc8a39f168f90d6b891266dc5fa4736d968c726ba28fe",
-    "rule_development.jsonl": "81d60e8f47484116f368163c9184a64bddcf52514a21893d9eec82c7c34c54da",
-    "test.jsonl": "c80a8547fc3c4e58b7035227c7f787490026b9142e966371d072abfc3ba2e198",
-    "train.jsonl": "62109a6d99f6f7cd241f811ead295a2af72c2179d8d1ae242480cc1c31abbdcc",
-    "transfer.jsonl": "618966436ca049dda266f74559984a42429e11eba99ea74e6dd9206f3bf372b4",
-    "validation.jsonl": "7acd114105fc6b76df61acbf557fa61db482d402c6b88a6e1113489e6831755b"
+    "review.csv": "1c8b957124fc4e480def2a2c3a0b6ee5192cf8c684a0e1401764ae0a8f5907cc",
+    "test.jsonl": "7231414f7533e6dbc4bb9c2c3903d1b7230192bf3eb385ead6941fe0af015e54",
+    "train.jsonl": "18536f09a0aa6693caf05b10fe570214af23e3d93caa991b374a9fb9d4fb6a1e",
+    "validation.jsonl": "0f2cfc08369b604dd6477335db57c0a601d6c781ce01819407a8d5a609431ec8"
   },
   "tests_passed": 42,
   "generation_errors": 0,
   "exact_cross_role_collisions": 0,
-  "pending_duplicate_pairs": 84
+  "pending_duplicate_pairs": 84,
+  "construction_manifest": "scratch\\educational-dataset-20261028\\construction\\manifest.json",
+  "consolidation": {
+    "map": {
+      "rule_development": "train",
+      "transfer": "test"
+    },
+    "question_content_changed": false,
+    "extra_evaluation_conditions": false
+  }
 }

@@ -37,7 +37,7 @@ def external_row(raw, repo, revision, config, split, index):
         raise ValueError("empty_question")
     return {"id": digest([repo, config, split, index]), "question": question,
         "choices": choices, "answer": answer, "context": (raw.get("passage") or "").strip(),
-        "role": "transfer" if repo.endswith("AGIEval") else split,
+        "role": split,
         "subject": "mathematics" if repo.endswith("AQuA") else config,
         "source": {"repo": repo, "revision": revision, "config": config,
                    "split": split, "row": index, "id": str(raw.get("id", ""))}}

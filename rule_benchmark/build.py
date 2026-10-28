@@ -37,6 +37,9 @@ def partition(rows, historical=()):
     regardless of question. This is exact normalized matching, not a claim to
     find every paraphrase. Further possible duplicates are exported separately.
     """
+    rows = [{**r, "role": {"rule_development": "train", "transfer": "test"}.get(r["role"], r["role"])} for r in rows]
+    if any(r["role"] not in {"train", "validation", "test"} for r in rows):
+        raise ValueError("Unknown split")
     index = defaultdict(list)
     for i, row in enumerate(rows):
         index[("question", normalized(row.get("context", "")), normalized(row["question"]))].append(i)
@@ -72,10 +75,6 @@ def partition(rows, historical=()):
         else:
             seen.add(key)
             row = dict(row)
-            # A designated rule-development sample is not model validation/test.
-            group = normalized(row.get("context") or row["question"])
-            if row["role"] == "train" and int(digest(["rule-development-v1", group])[:8], 16) % 10 == 0:
-                row["role"] = "rule_development"
             retained.append(row)
     return retained, rejected, duplicates
 
@@ -100,7 +99,7 @@ def possible_duplicate_clusters(rows):
     return [{"left": a, "right": b, "status": "needs_review"} for a, b in sorted(pairs)]
 
 
-def build(source, output, history, limit=None, development_only=False, per_source_budget=None, holdout_rules=()):
+def build(source, output, history, limit=None, development_only=False, per_source_budget=None):
     source, output = Path(source), Path(output)
     if output.exists():
         raise FileExistsError("Builds are immutable; choose a new output directory")
@@ -119,7 +118,7 @@ def build(source, output, history, limit=None, development_only=False, per_sourc
     retained, excluded, duplicates = partition(eligible, historical)
     excluded = source_excluded + excluded
     if development_only:
-        retained = [r for r in retained if r["role"] == "rule_development"]
+        retained = [r for r in retained if r["role"] == "train"]
     # Smoke builds sample by source/role so they cannot accidentally be presented
     # as a full build. Selection never depends on a model prediction.
     if limit:
@@ -167,14 +166,11 @@ def build(source, output, history, limit=None, development_only=False, per_sourc
     incomplete, shallow = [], []
     for row in groups:
         shallow.append({**row, "variants": [v for v in row["variants"] if v["collection"] == "shallow_control"]})
-        eligible = {**row, "variants": [v for v in row["variants"] if not
-                    (row["role"] == "train" and v["rule"] in holdout_rules)]}
-        versions = selected(eligible)
+        versions = selected(row)
         if not versions:
             incomplete.append({"id": row["id"], "role": row["role"], "reason": "missing_substantive_family"})
             continue
-        record = {**row, "selected_candidates": {k: v["id"] for k, v in versions.items()},
-                  "evaluation_condition": "withheld_rule" if any(v["rule"] in holdout_rules for v in versions.values()) else "familiar_rules"}
+        record = {**row, "selected_candidates": {k: v["id"] for k, v in versions.items()}}
         key = (row["subject"], tuple(v["rule"] for v in versions.values()))
         buckets[(row["source"]["repo"], row["role"])][key].append(record)
     primary = []
@@ -194,7 +190,7 @@ def build(source, output, history, limit=None, development_only=False, per_sourc
     write_rows(output / "incomplete.jsonl", incomplete)
     write_rows(output / "shallow_control.jsonl", (r for r in shallow if r["variants"]))
     write_rows(output / "groups.jsonl", groups)
-    for role in ("train", "validation", "test", "transfer", "rule_development"):
+    for role in ("train", "validation", "test"):
         write_rows(output / f"{role}.jsonl", (r for r in groups if r["role"] == role))
     write_rows(output / "attempts.jsonl", attempts)
     write_rows(output / "generation_errors.jsonl", errors)
@@ -206,7 +202,7 @@ def build(source, output, history, limit=None, development_only=False, per_sourc
     # available for equivalence review, but no model results influence edits.
     sample, sample_counts = [], Counter()
     for row in sorted(groups, key=lambda r: digest(["review-v1", r["id"]])):
-        if row["role"] != "rule_development":
+        if row["role"] != "train":
             continue
         for v in row["variants"]:
             if sample_counts[v["rule"]] < 30:
@@ -229,7 +225,7 @@ def build(source, output, history, limit=None, development_only=False, per_sourc
                "generation_error_count": len(errors),
                "primary_rewrites": 2 * len(primary), "primary_versions": 3 * len(primary),
                "primary_by_source_role": dict(Counter(r["source"]["repo"] + "/" + r["role"] for r in primary)),
-               "selection": {"per_source_role_budget": per_source_budget, "holdout_rules": list(holdout_rules),
+               "selection": {"per_source_role_budget": per_source_budget,
                              "schedule": "hash-order within subject/rule-pair buckets; round robin"},
                "source_manifest_sha256": file_hash(source / "manifest.json"), "code_hash": code_hash(),
                "historical_files": hashes, "historical_question_count": len(historical),
@@ -253,8 +249,7 @@ if __name__ == "__main__":
     parser.add_argument("--limit", type=int)
     parser.add_argument("--development-only", action="store_true")
     parser.add_argument("--per-source-budget", type=int)
-    parser.add_argument("--holdout-rule", action="append", default=[])
     args = parser.parse_args()
     if args.limit is not None and args.limit < 1 or args.per_source_budget is not None and args.per_source_budget < 1:
         parser.error("Sampling budgets must be positive")
-    build(args.source, args.output, args.history, args.limit, args.development_only, args.per_source_budget, args.holdout_rule)
+    build(args.source, args.output, args.history, args.limit, args.development_only, args.per_source_budget)

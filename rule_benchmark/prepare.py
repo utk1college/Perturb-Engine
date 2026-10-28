@@ -120,7 +120,7 @@ def seal(build, review, duplicates, output):
             kept.append({**group, "variants": {k: v["text"] for k, v in versions.items()},
                          "selected_rules": {k: v["rule"] for k, v in versions.items()},
                          "selected_candidates": {k: v["id"] for k, v in versions.items()}})
-    for role in ("train", "validation", "test", "transfer", "rule_development"):
+    for role in ("train", "validation", "test"):
         write_rows(output / f"{role}.jsonl", (r for r in kept if r["role"] == role))
     counts = dict(Counter(r["role"] for r in kept))
     # Delete nothing on failure: the incomplete export remains inspectable.
@@ -144,7 +144,7 @@ def frozen(path):
     for name, expected in seal_record["files"].items():
         if file_hash(path / name) != expected:
             raise ValueError(f"Sealed file changed: {name}")
-    for role in ("train", "validation", "test", "transfer", "rule_development"):
+    for role in ("train", "validation", "test"):
         for row in read_rows(path / f"{role}.jsonl"):
             if set(row["variants"]) != {"lexical", "syntactic"}:
                 raise ValueError("Primary groups require exactly two labelled rewrites")

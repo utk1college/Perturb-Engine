@@ -49,7 +49,7 @@ def normalize(row, repo, config, split, index, revision):
         raise ValueError("requires_nonempty_question_and_four_or_five_distinct_choices")
     if answer not in range(len(choices)):
         raise ValueError("invalid_answer")
-    role = "transfer" if repo.endswith("mmlu") else split
+    role = split
     return {"id": digest([repo, config, split, index]), "question": question,
             "context": context, "choices": choices, "answer": "ABCDE"[answer],
             "role": role, "subject": row.get("subject", config),
