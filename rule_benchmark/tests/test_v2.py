@@ -24,6 +24,18 @@ class RefactorTests(unittest.TestCase):
         self.assertIsNone(selected({"id": "x", "variants": values}))
         self.assertTrue(all(v["collection"] == "shallow_control" for v in values))
 
+    def test_choice_fronting_leaves_predicate_adverb_in_place(self):
+        q = 'Which of the following best explains why lignin is important to land plants?'
+        values, _ = self.engine.generate(q)
+        self.assertIn('Of the following, which best explains why lignin is important to land plants?',
+                      [v['text'] for v in values])
+        self.assertFalse(any('following best,' in v['text'] for v in values))
+
+    def test_choice_fronting_rejects_source_with_extra_subject(self):
+        q = "Which of the following ways did Zhu Hong's argument take place?"
+        values, _ = self.engine.generate(q)
+        self.assertFalse(any(v['rule'] == 'syntactic.choice_fronting' for v in values))
+
     def test_substantive_pair_and_embedded_word_order(self):
         q = "What type of energy is required for this reaction?"
         values, _ = self.engine.generate(q)

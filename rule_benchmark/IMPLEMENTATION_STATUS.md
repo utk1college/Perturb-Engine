@@ -1,48 +1,24 @@
-# Current dataset and experiment
+# Current combined dataset
 
-Only three experimental splits are used.
+The current release is [data/educational-expanded](../data/educational-expanded/README.md):
+4,700 training, 1,000 validation and 1,754 test originals. Each has one lexical
+and one syntactic rewrite: 7,454 originals, 14,908 rewrites, 22,362 versions.
 
-| Split | Original questions | Rewrites | Total versions |
-|---|---:|---:|---:|
-| Training | 4,700 | 9,400 | 14,100 |
-| Validation | 126 | 252 | 378 |
-| Test | 313 | 626 | 939 |
-| Total | 5,139 | 10,278 | 15,417 |
+Training and all previously evaluated records are unchanged. Expansion adds
+2,315 evaluation originals and explicitly includes simpler previously excluded
+rules. No LLM generation or judge is used. Grammar spot checks led to repairing
+choice fronting and rejecting 16 unsupported constructions. This is candidate
+material pending independent equivalence review, not a publication-ready seal.
 
-The former rule-development questions were merged into training; the former
-transfer questions were merged into test. Question text, rewrites, options,
-reference answers and group identities were unchanged. Original benchmark source
-and official split metadata remain for provenance, not extra experimental sets.
-No new generation, model evaluation or training was performed for consolidation.
+The source bank is hash-locked. Exact duplicate, token-multiset, cross-split
+question/version and passage checks run before export. Detailed allocation,
+source counts and limitations are in artifacts/combined-20261029/dataset_audit.json.
 
-Current data: `scratch/educational-dataset-20261028/{train,validation,test}.jsonl`.
-The same directory contains `review.csv`, `manifest.json` and a derived
-`construction/` record compatible with review/sealing. Superseded five-role
-construction logs are historical inputs, not active dataset splits.
+The previous lab baseline completed for both pinned models on 126 validation and
+313 test originals. Those results must be retained. Expanded inference uses a
+new data directory and lab-results-expanded, with smoke checks first. Native chat
+templates, scoring, precision and metrics are unchanged. New production GPU
+results have not yet been obtained. No fine-tuning has run on this dataset.
 
-Every group has exactly original + lexical + syntactic. The data remain
-candidates pending recorded acceptance and duplicate resolution. No independent
-review or GPU efficacy results are claimed. All 47 tests pass, covering the pipeline;
-the consolidation itself checked all question-content fingerprints and exact
-cross-split text and passage overlap. The full dataset count is unchanged.
-
-## Lab inference
-
-`lab_inference.py` now supports pinned Llama-3.1-8B-Instruct and
-Qwen2.5-7B-Instruct with native chat templates, next-token scoring over available
-answer letters, the same eligible question groups, and resumable group writes.
-It reports accuracy, correct-to-wrong flip rate and total changed answers, with
-denominators, by model and split. Smoke predictions cannot enter final summaries.
-Matching PEFT adapters can be evaluated on the same prepared inputs later.
-
-The actual pinned Qwen tokenizer accepts all 15,417 versions within the
-4,096-token budget. The Llama tokenizer requires authorized lab access/cache;
-no production GPU inference has run here. Tiny CPU Llama/Qwen model forwards,
-interruption recovery, metric calculation and bundle validation are tested.
-Both PowerShell scripts parse. The actual private bundle was unpacked and all
-5,139 groups and published hashes revalidated.
-
-Public `data/educational/` files contain IDs, provenance and hashes only. The
-private lab text bundle is `scratch/educational-lab-dataset.zip`; mixed source
-terms do not establish blanket permission for public redistribution. Follow
-[LAB_GUIDE.md](LAB_GUIDE.md) for smoke checks and full validation/test inference.
+Full text: scratch/educational-combined-lab-20261029.zip (private lab transfer).
+Public IDs, provenance and hashes are published under data/educational-expanded.

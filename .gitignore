@@ -93,3 +93,8 @@ Thumbs.db
 /data/educational/test.jsonl
 /data/educational/manifest.json
 /lab-results/
+/lab-results-expanded/
+/data/educational-expanded/train.jsonl
+/data/educational-expanded/validation.jsonl
+/data/educational-expanded/test.jsonl
+/data/educational-expanded/manifest.json

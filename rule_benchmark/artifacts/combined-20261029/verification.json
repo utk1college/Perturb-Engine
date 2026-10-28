@@ -1,0 +1,9 @@
+{
+  "old_records_unchanged": true,
+  "training_byte_identical": true,
+  "normalized_question_context_duplicates": 0,
+  "bundle_round_trip": "passed",
+  "tests": 49,
+  "GPU_run": "pending on lab",
+  "independent_semantic_review": false
+}

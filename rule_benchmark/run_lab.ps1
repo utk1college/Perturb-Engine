@@ -2,6 +2,8 @@ param(
     [Parameter(Mandatory=$true)][string]$DatasetZip,
     [string]$PythonExe = '',
     [string]$CacheRoot = '',
+    [string]$DataDirectory = 'data/educational',
+    [string]$WorkDirectory = 'lab-results',
     [switch]$Offline,
     [switch]$SmokeOnly
 )
@@ -25,10 +27,10 @@ function Invoke-PythonChecked {
     & $PythonExe @CommandArgs
     if ($LASTEXITCODE -ne 0) { throw 'Stage failed. Read the error above; completed groups are preserved. Fix the cause and rerun the same command.' }
 }
-if (-not (Test-Path -LiteralPath 'data/educational/manifest.json')) {
-    Invoke-PythonChecked -CommandArgs @('-m','rule_benchmark.lab_dataset','unpack','--archive',$DatasetZip)
+if (-not (Test-Path -LiteralPath (Join-Path $DataDirectory 'manifest.json'))) {
+    Invoke-PythonChecked -CommandArgs @('-m','rule_benchmark.lab_dataset','unpack','--archive',$DatasetZip,'--output',$DataDirectory)
 }
-Invoke-PythonChecked -CommandArgs @('-m','rule_benchmark.lab_inference','check')
+Invoke-PythonChecked -CommandArgs @('-m','rule_benchmark.lab_inference','check','--data',$DataDirectory)
 $offlineArgs = @()
 if ($Offline) { $offlineArgs = @('--offline') }
 $cacheCheck = @'
@@ -61,16 +63,17 @@ print('Both models have configuration and weight files available.', flush=True)
 $cacheMode = 'online'
 if ($Offline) { $cacheMode = 'offline' }
 Invoke-PythonChecked -CommandArgs @('-c',$cacheCheck,$cacheMode)
-if (-not (Test-Path -LiteralPath 'lab-results/protocol.json')) {
-    Invoke-PythonChecked -CommandArgs (@('-m','rule_benchmark.lab_inference','prepare') + $offlineArgs)
+if (-not (Test-Path -LiteralPath (Join-Path $WorkDirectory 'protocol.json'))) {
+    Invoke-PythonChecked -CommandArgs (@('-m','rule_benchmark.lab_inference','prepare','--data',$DataDirectory,'--work',$WorkDirectory) + $offlineArgs)
 }
+Invoke-PythonChecked -CommandArgs @('-c','import sys; from pathlib import Path; from rule_benchmark.common import read_json,file_hash; w,d=map(Path,sys.argv[1:]); p=read_json(w/"protocol.json"); assert p["dataset_manifest_sha256"]==file_hash(d/"manifest.json"), "Work directory belongs to a different dataset; choose a new WorkDirectory"',$WorkDirectory,$DataDirectory)
 foreach ($modelName in @('llama','qwen')) {
-    Invoke-PythonChecked -CommandArgs (@('-m','rule_benchmark.lab_inference','run','--model',$modelName,'--smoke','--resume') + $offlineArgs)
+    Invoke-PythonChecked -CommandArgs (@('-m','rule_benchmark.lab_inference','run','--work',$WorkDirectory,'--model',$modelName,'--smoke','--resume') + $offlineArgs)
 }
 if ($SmokeOnly) { Write-Output 'Both model smoke runs passed. Rerun without -SmokeOnly for validation and test.'; exit 0 }
 foreach ($modelName in @('llama','qwen')) {
     foreach ($splitName in @('validation','test')) {
-        Invoke-PythonChecked -CommandArgs (@('-m','rule_benchmark.lab_inference','run','--model',$modelName,'--split',$splitName,'--resume') + $offlineArgs)
+        Invoke-PythonChecked -CommandArgs (@('-m','rule_benchmark.lab_inference','run','--work',$WorkDirectory,'--model',$modelName,'--split',$splitName,'--resume') + $offlineArgs)
     }
 }
-Invoke-PythonChecked -CommandArgs @('-m','rule_benchmark.lab_inference','summary')
+Invoke-PythonChecked -CommandArgs @('-m','rule_benchmark.lab_inference','summary','--work',$WorkDirectory)

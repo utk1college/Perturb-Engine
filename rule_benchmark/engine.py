@@ -424,9 +424,16 @@ class Engine:
             if (prep.text == "of" and prep.head.i == start - 1
                     and [t.i for t in tokens] == list(range(start, tokens[-1].i + 1))):
                 end = tokens[-1].i + 1
+                # An adverb such as 'best' belongs to the predicate, even when
+                # the parser incorrectly includes it in the answer-list phrase.
+                following_end = start + 3
+                if following_end < len(doc) and doc[following_end].pos_ == 'ADV':
+                    end = following_end
                 phrase = doc[start:end].text
                 rest = doc[end:].text
-                if rest and any(t.pos_ in {"VERB", "AUX"} for t in doc[end:]):
+                extra_subject = any(t.dep_ == 'nsubj' and t.head == prep.head.head and t != prep.head for t in doc)
+                malformed_do = extra_subject and any(t.dep_ == 'aux' and t.lemma_ == 'do' for t in doc)
+                if rest and not malformed_do and any(t.pos_ in {"VERB", "AUX"} for t in doc[end:]):
                     proposals.append(("syntactic.choice_fronting",
                                       f"{phrase[0].upper() + phrase[1:]}, which{match.group(1) or ''} {rest}"))
         # Preserve introductory facts verbatim; transform only the final question.

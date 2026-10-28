@@ -2,20 +2,22 @@
 
 **Evaluating and Improving the Reliability of Large Language Models Under Input Perturbation.**
 
-For baseline inference on the lab GPU, follow the [Llama/Qwen lab guide](LAB_GUIDE.md).
+For the current combined release and exact lab commands, follow the
+[expanded release guide](../data/educational-expanded/README.md).
+The [Llama/Qwen lab guide](LAB_GUIDE.md) documents the scorer and environment.
 It provides setup, native model prompts, resumable runs and automatic metrics.
-Public release IDs and hashes are in `data/educational/`; copy the supplied private
+Public release IDs and hashes are in `data/educational-expanded/`; copy the supplied private
 dataset ZIP to the lab before running. Full source text is not published here.
 
 Use exactly three sets:
 
 - Training: 4,700 original questions, for fine-tuning.
-- Validation: 126 original questions, for choosing training settings.
-- Test: 313 original questions, for the final before/after comparison.
+- Validation: 1,000 original questions, for choosing training settings.
+- Test: 1,754 original questions, for the final before/after comparison.
 
-Each original has one lexical and one syntactic rewrite. Overall: 5,139 originals,
-10,278 rewrites and 15,417 versions. Current files are in
-`scratch/educational-dataset-20261028/`. The two former extra roles have been
+Each original has one lexical and one syntactic rewrite. Overall: 7,454 originals,
+14,908 rewrites and 22,362 versions. Current files are in
+`scratch/educational-combined-final-20261029/`. The two former extra roles have been
 merged into training/test; they are not separate current evaluation conditions.
 Original source identities remain so results can also be inspected by dataset.
 
@@ -34,20 +36,19 @@ before final sealing. The v1 candidate collection has been removed.
 4. Fine-tune on training data and use validation for settings.
 5. Freeze the final run choice, then compare on the same test questions.
 
-Current review/sealing construction directory:
-`scratch/educational-dataset-20261028/construction/`.
-
-```powershell
-python -m rule_benchmark.prepare seal --build scratch/educational-dataset-20261028/construction --review REVIEWED.csv --duplicate-decisions DUPLICATE_DECISIONS.jsonl --output SEALED_DIRECTORY
-python -m rule_benchmark.experiment initialize --data SEALED_DIRECTORY --work EXPERIMENT_DIRECTORY --model MODEL_REPO --revision MODEL_COMMIT_SHA
-```
+Current additions review table:
+`scratch/educational-combined-final-20261029/review_additions.csv`.
+Expansion allows the existing simpler lexical and syntactic rules; their counts
+and the allocation history are disclosed in the expanded release guide. It does
+not establish broader linguistic novelty. Recorded review and sealing are still
+required for a claim of independently validated rewrite equivalence.
 
 Compare the unchanged model, original-only fine-tuning and fine-tuning with
 originals plus both rewrites. The original-only control repeats each original
 three times, matching presentation counts. Use the same scorer, loading precision
 and source questions for every arm. Record actual token totals and independent
 training seeds. Model prompts retain all four/five choices without truncating
-individual versions. No training or test run has been performed yet.
+individual versions. The earlier baseline completed; expanded inference is pending and fine-tuning has not started.
 
 Metrics: original/rewrite accuracy, correct-to-wrong flip rate and total changed
 answers, with denominators. Summaries by source or subject do not create new

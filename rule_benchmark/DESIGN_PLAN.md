@@ -10,7 +10,7 @@ metadata, but use only train, validation and test in our experiment. No official
 test question is moved into training. All versions and shared passages stay
 together. Historical question exclusions and duplicate checks still apply.
 
-Current originals: train 4,700; validation 126; test 313. Total 5,139. Former
+Current originals: train 4,700; validation 1,000; test 1,754. Total 7,454. Former
 rule-development questions join training; former transfer questions join test.
 The original sources/rewrites have not been regenerated or changed to do this.
 
@@ -49,3 +49,15 @@ three sets and perform a real GPU smoke test before full fine-tuning. The data
 are not claimed independently expert-reviewed, and no full GPU results exist.
 The old v1 candidate collection has been removed. Original benchmark sources and
 completed earlier model experiments are separate project evidence.
+
+## Combined evaluation expansion — 29 October 2026
+
+The user requested four-digit counts in every split. The combined release adds
+2,315 evaluation originals from the existing hash-locked source bank. It now
+includes simpler rules previously retained only as shallow controls, explicitly
+identified in records and counts. No LLM generation/judging or new sources were
+used. All old records and training bytes are preserved. 615 newly selected
+source-test questions were assigned to validation before new model inference,
+with passages kept together. This does not add experimental splits. The earlier
+baseline has been inspected, so expanded evaluation must disclose that history.
+See data/educational-expanded/README.md and the dataset audit for exact counts.
