@@ -66,7 +66,11 @@ Invoke-PythonChecked -CommandArgs @('-c',$cacheCheck,$cacheMode)
 if (-not (Test-Path -LiteralPath (Join-Path $WorkDirectory 'protocol.json'))) {
     Invoke-PythonChecked -CommandArgs (@('-m','rule_benchmark.lab_inference','prepare','--data',$DataDirectory,'--work',$WorkDirectory) + $offlineArgs)
 }
-Invoke-PythonChecked -CommandArgs @('-c','import sys; from pathlib import Path; from rule_benchmark.common import read_json,file_hash; w,d=map(Path,sys.argv[1:]); p=read_json(w/"protocol.json"); assert p["dataset_manifest_sha256"]==file_hash(d/"manifest.json"), "Work directory belongs to a different dataset; choose a new WorkDirectory"',$WorkDirectory,$DataDirectory)
+$preparedProtocol = Get-Content -LiteralPath (Join-Path $WorkDirectory 'protocol.json') -Raw | ConvertFrom-Json
+$datasetHash = (Get-FileHash -LiteralPath (Join-Path $DataDirectory 'manifest.json') -Algorithm SHA256).Hash.ToLowerInvariant()
+if ($preparedProtocol.dataset_manifest_sha256 -ne $datasetHash) {
+    throw 'Work directory belongs to a different dataset; choose a new WorkDirectory.'
+}
 foreach ($modelName in @('llama','qwen')) {
     Invoke-PythonChecked -CommandArgs (@('-m','rule_benchmark.lab_inference','run','--work',$WorkDirectory,'--model',$modelName,'--smoke','--resume') + $offlineArgs)
 }
