@@ -1,5 +1,10 @@
 # Rule-based question benchmark
 
+Start with the [updated design plan](DESIGN_PLAN.md) for the next refactor and
+broader educational dataset. It specifies exactly two rewrites per primary
+question. The implementation described below is the existing version; the new
+plan has not yet been implemented.
+
 This is a separate follow-up to the completed science experiment. It creates
 question variants with explicit lexical and syntactic rules. No generative model,
 LLM judge, embedding score or entailment cutoff is used. spaCy supplies grammatical
