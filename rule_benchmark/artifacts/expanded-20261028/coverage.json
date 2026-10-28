@@ -1,8 +1,45 @@
 {
   "status": "unreviewed_candidates",
   "smoke_limit_per_source_role": null,
-  "source_manifest_sha256": "f05dbd9cd1fadea0606dbe53c18db4ac0faac99290b148349b0517945d3b2b0f",
-  "code_hash": "a1cc4dbb2e0ecffd7c8ce05ffed1131fb6ae78b407c4d1be257bc1e2ea11b9f6",
+  "schema_version": 2,
+  "development_only": false,
+  "primary_groups": 5139,
+  "generation_error_count": 0,
+  "primary_rewrites": 10278,
+  "primary_versions": 15417,
+  "primary_by_source_role": {
+    "allenai/ai2_arc/rule_development": 7,
+    "allenai/ai2_arc/test": 85,
+    "allenai/ai2_arc/train": 50,
+    "allenai/ai2_arc/validation": 13,
+    "allenai/openbookqa/rule_development": 3,
+    "allenai/openbookqa/test": 4,
+    "allenai/openbookqa/train": 24,
+    "allenai/openbookqa/validation": 2,
+    "allenai/sciq/rule_development": 34,
+    "allenai/sciq/test": 18,
+    "allenai/sciq/train": 381,
+    "allenai/sciq/validation": 26,
+    "cais/mmlu/transfer": 95,
+    "ehovy/race/rule_development": 130,
+    "ehovy/race/test": 82,
+    "ehovy/race/train": 1213,
+    "ehovy/race/validation": 68,
+    "google-deepmind/AQuA/rule_development": 401,
+    "google-deepmind/AQuA/test": 21,
+    "google-deepmind/AQuA/train": 2457,
+    "google-deepmind/AQuA/validation": 17,
+    "ruixiangcui/AGIEval/transfer": 8
+  },
+  "selection": {
+    "per_source_role_budget": null,
+    "holdout_rules": [
+      "syntactic.condition_last"
+    ],
+    "schedule": "hash-order within subject/rule-pair buckets; round robin"
+  },
+  "source_manifest_sha256": "031a8824c8a714d40f310447de0e946bdcff65ac6578639c7d272f8750db6500",
+  "code_hash": "b8aca4977a8eee15acd5fb6b69915e9a2ea4a7fc578e0349149555f6303ceab6",
   "historical_files": {
     "benchmark\\data\\test_suite_v2.json": "48bba6fc675b7c3eb7539bac968b552c0e6a0e351311ccb69c5bb9e2e6baf73c",
     "benchmark\\data\\phase2_test_suite.json": "cdad5c184b2c1b4597e25fd5dfcf8b954f7064903399fe33d882e83952743aca",
@@ -12,10 +49,10 @@
     "scratch\\preservation-20261016\\bank-inputs\\transfer.bank.json": "77ab28f73ac773aa17065356db5a54aabd2c3b33eaba5eea8e981cb795033146"
   },
   "historical_question_count": 5663,
-  "raw_questions": 139004,
-  "excluded": 5512,
-  "attempted": 133496,
-  "retained_after_variant_collision_check": 133492,
+  "raw_questions": 237246,
+  "excluded": 26451,
+  "attempted": 210799,
+  "retained_after_variant_collision_check": 210795,
   "variant_collision_exclusions": 4,
   "coverage": [
     {
@@ -23,237 +60,362 @@
       "config": "ARC-Challenge",
       "role": "rule_development",
       "attempted": 82,
-      "with_any": 10,
-      "with_lexical": 10,
-      "with_syntactic": 3,
-      "with_both": 3
+      "with_any": 37,
+      "with_lexical": 4,
+      "with_syntactic": 30,
+      "with_both": 4
     },
     {
       "source": "allenai/ai2_arc",
       "config": "ARC-Challenge",
       "role": "test",
       "attempted": 931,
-      "with_any": 109,
-      "with_lexical": 109,
-      "with_syntactic": 37,
-      "with_both": 37
+      "with_any": 421,
+      "with_lexical": 43,
+      "with_syntactic": 318,
+      "with_both": 23
     },
     {
       "source": "allenai/ai2_arc",
       "config": "ARC-Challenge",
       "role": "train",
-      "attempted": 861,
-      "with_any": 115,
-      "with_lexical": 115,
-      "with_syntactic": 43,
-      "with_both": 43
+      "attempted": 862,
+      "with_any": 410,
+      "with_lexical": 27,
+      "with_syntactic": 298,
+      "with_both": 14
     },
     {
       "source": "allenai/ai2_arc",
       "config": "ARC-Challenge",
       "role": "validation",
-      "attempted": 219,
-      "with_any": 30,
-      "with_lexical": 30,
-      "with_syntactic": 8,
-      "with_both": 8
+      "attempted": 220,
+      "with_any": 96,
+      "with_lexical": 9,
+      "with_syntactic": 66,
+      "with_both": 4
     },
     {
       "source": "allenai/ai2_arc",
       "config": "ARC-Easy",
       "role": "rule_development",
-      "attempted": 165,
-      "with_any": 20,
-      "with_lexical": 19,
-      "with_syntactic": 13,
-      "with_both": 12
+      "attempted": 164,
+      "with_any": 76,
+      "with_lexical": 5,
+      "with_syntactic": 57,
+      "with_both": 3
     },
     {
       "source": "allenai/ai2_arc",
       "config": "ARC-Easy",
       "role": "test",
-      "attempted": 2059,
-      "with_any": 227,
-      "with_lexical": 223,
-      "with_syntactic": 85,
-      "with_both": 81
+      "attempted": 2062,
+      "with_any": 921,
+      "with_lexical": 110,
+      "with_syntactic": 731,
+      "with_both": 62
     },
     {
       "source": "allenai/ai2_arc",
       "config": "ARC-Easy",
       "role": "train",
-      "attempted": 1586,
-      "with_any": 199,
-      "with_lexical": 195,
-      "with_syntactic": 83,
-      "with_both": 79
+      "attempted": 1585,
+      "with_any": 694,
+      "with_lexical": 74,
+      "with_syntactic": 514,
+      "with_both": 37
     },
     {
       "source": "allenai/ai2_arc",
       "config": "ARC-Easy",
       "role": "validation",
-      "attempted": 450,
-      "with_any": 47,
-      "with_lexical": 47,
-      "with_syntactic": 13,
-      "with_both": 13
+      "attempted": 452,
+      "with_any": 196,
+      "with_lexical": 18,
+      "with_syntactic": 153,
+      "with_both": 9
     },
     {
       "source": "allenai/openbookqa",
       "config": "main",
       "role": "rule_development",
       "attempted": 440,
-      "with_any": 14,
-      "with_lexical": 13,
-      "with_syntactic": 11,
-      "with_both": 10
+      "with_any": 53,
+      "with_lexical": 7,
+      "with_syntactic": 38,
+      "with_both": 3
     },
     {
       "source": "allenai/openbookqa",
       "config": "main",
       "role": "test",
       "attempted": 416,
-      "with_any": 5,
-      "with_lexical": 5,
-      "with_syntactic": 2,
-      "with_both": 2
+      "with_any": 45,
+      "with_lexical": 7,
+      "with_syntactic": 40,
+      "with_both": 4
     },
     {
       "source": "allenai/openbookqa",
       "config": "main",
       "role": "train",
       "attempted": 4065,
-      "with_any": 96,
-      "with_lexical": 88,
-      "with_syntactic": 62,
-      "with_both": 54
+      "with_any": 468,
+      "with_lexical": 50,
+      "with_syntactic": 373,
+      "with_both": 24
     },
     {
       "source": "allenai/openbookqa",
       "config": "main",
       "role": "validation",
       "attempted": 443,
-      "with_any": 2,
-      "with_lexical": 1,
-      "with_syntactic": 1,
-      "with_both": 0
+      "with_any": 43,
+      "with_lexical": 3,
+      "with_syntactic": 42,
+      "with_both": 2
     },
     {
       "source": "allenai/sciq",
       "config": "data",
       "role": "rule_development",
       "attempted": 1030,
-      "with_any": 82,
-      "with_lexical": 82,
-      "with_syntactic": 0,
-      "with_both": 0
+      "with_any": 411,
+      "with_lexical": 104,
+      "with_syntactic": 341,
+      "with_both": 34
     },
     {
       "source": "allenai/sciq",
       "config": "data",
       "role": "test",
       "attempted": 536,
-      "with_any": 53,
-      "with_lexical": 52,
-      "with_syntactic": 1,
-      "with_both": 0
+      "with_any": 227,
+      "with_lexical": 64,
+      "with_syntactic": 181,
+      "with_both": 18
     },
     {
       "source": "allenai/sciq",
       "config": "data",
       "role": "train",
       "attempted": 9351,
-      "with_any": 847,
-      "with_lexical": 838,
-      "with_syntactic": 9,
-      "with_both": 0
+      "with_any": 3890,
+      "with_lexical": 1012,
+      "with_syntactic": 3259,
+      "with_both": 381
     },
     {
       "source": "allenai/sciq",
       "config": "data",
       "role": "validation",
       "attempted": 801,
-      "with_any": 67,
-      "with_lexical": 67,
-      "with_syntactic": 0,
-      "with_both": 0
+      "with_any": 298,
+      "with_lexical": 79,
+      "with_syntactic": 245,
+      "with_both": 26
     },
     {
       "source": "cais/mmlu",
       "config": "all",
       "role": "transfer",
       "attempted": 12652,
-      "with_any": 2501,
-      "with_lexical": 2489,
-      "with_syntactic": 1182,
-      "with_both": 1170
+      "with_any": 3742,
+      "with_lexical": 419,
+      "with_syntactic": 1169,
+      "with_both": 95
     },
     {
       "source": "ehovy/race",
       "config": "all",
       "role": "rule_development",
-      "attempted": 8658,
-      "with_any": 852,
-      "with_lexical": 842,
-      "with_syntactic": 744,
-      "with_both": 734
+      "attempted": 8655,
+      "with_any": 1882,
+      "with_lexical": 224,
+      "with_syntactic": 962,
+      "with_both": 130
     },
     {
       "source": "ehovy/race",
       "config": "all",
       "role": "test",
       "attempted": 4915,
-      "with_any": 503,
-      "with_lexical": 497,
-      "with_syntactic": 445,
-      "with_both": 439
+      "with_any": 1088,
+      "with_lexical": 133,
+      "with_syntactic": 551,
+      "with_both": 82
     },
     {
       "source": "ehovy/race",
       "config": "all",
       "role": "train",
-      "attempted": 78974,
-      "with_any": 7892,
-      "with_lexical": 7798,
-      "with_syntactic": 7012,
-      "with_both": 6918
+      "attempted": 78961,
+      "with_any": 17642,
+      "with_lexical": 2030,
+      "with_syntactic": 9185,
+      "with_both": 1215
     },
     {
       "source": "ehovy/race",
       "config": "all",
       "role": "validation",
-      "attempted": 4862,
-      "with_any": 444,
-      "with_lexical": 440,
-      "with_syntactic": 396,
-      "with_both": 392
+      "attempted": 4858,
+      "with_any": 1058,
+      "with_lexical": 115,
+      "with_syntactic": 577,
+      "with_both": 68
+    },
+    {
+      "source": "google-deepmind/AQuA",
+      "config": "mathematics",
+      "role": "rule_development",
+      "attempted": 7555,
+      "with_any": 2822,
+      "with_lexical": 1246,
+      "with_syntactic": 1635,
+      "with_both": 401
+    },
+    {
+      "source": "google-deepmind/AQuA",
+      "config": "mathematics",
+      "role": "test",
+      "attempted": 234,
+      "with_any": 109,
+      "with_lexical": 57,
+      "with_syntactic": 65,
+      "with_both": 21
+    },
+    {
+      "source": "google-deepmind/AQuA",
+      "config": "mathematics",
+      "role": "train",
+      "attempted": 67256,
+      "with_any": 24478,
+      "with_lexical": 10557,
+      "with_syntactic": 14170,
+      "with_both": 3270
+    },
+    {
+      "source": "google-deepmind/AQuA",
+      "config": "mathematics",
+      "role": "validation",
+      "attempted": 238,
+      "with_any": 100,
+      "with_lexical": 52,
+      "with_syntactic": 61,
+      "with_both": 17
+    },
+    {
+      "source": "ruixiangcui/AGIEval",
+      "config": "logiqa-en",
+      "role": "transfer",
+      "attempted": 621,
+      "with_any": 473,
+      "with_lexical": 6,
+      "with_syntactic": 73,
+      "with_both": 4
+    },
+    {
+      "source": "ruixiangcui/AGIEval",
+      "config": "lsat-ar",
+      "role": "transfer",
+      "attempted": 221,
+      "with_any": 186,
+      "with_lexical": 0,
+      "with_syntactic": 11,
+      "with_both": 0
+    },
+    {
+      "source": "ruixiangcui/AGIEval",
+      "config": "lsat-lr",
+      "role": "transfer",
+      "attempted": 509,
+      "with_any": 408,
+      "with_lexical": 18,
+      "with_syntactic": 18,
+      "with_both": 0
+    },
+    {
+      "source": "ruixiangcui/AGIEval",
+      "config": "lsat-rc",
+      "role": "transfer",
+      "attempted": 262,
+      "with_any": 162,
+      "with_lexical": 28,
+      "with_syntactic": 0,
+      "with_both": 0
+    },
+    {
+      "source": "ruixiangcui/AGIEval",
+      "config": "sat-en",
+      "role": "transfer",
+      "attempted": 204,
+      "with_any": 42,
+      "with_lexical": 5,
+      "with_syntactic": 32,
+      "with_both": 1
+    },
+    {
+      "source": "ruixiangcui/AGIEval",
+      "config": "sat-math",
+      "role": "transfer",
+      "attempted": 218,
+      "with_any": 122,
+      "with_lexical": 12,
+      "with_syntactic": 24,
+      "with_both": 3
     }
   ],
   "rules": {
-    "lexical.following": 12594,
-    "syntactic.choice_fronting": 9995,
-    "lexical.type": 967,
-    "syntactic.subject_passive": 7,
-    "lexical.called": 226,
-    "syntactic.condition_last": 41,
-    "syntactic.function_question": 100,
+    "syntactic.embedded_object": 5781,
+    "lexical.following": 17349,
+    "syntactic.choice_fronting": 11022,
+    "syntactic.embedded_copular": 12830,
+    "syntactic.embedded_subject": 12389,
+    "lexical.count_initial": 4525,
+    "lexical.type": 971,
+    "lexical.percent": 1124,
+    "lexical.necessity": 256,
+    "syntactic.condition_last": 3516,
+    "lexical.count": 5405,
+    "lexical.increase_noun": 47,
+    "lexical.author_aim": 151,
+    "lexical.central_idea": 768,
+    "lexical.purpose": 491,
+    "syntactic.embedded_existential": 703,
+    "lexical.cause_phrase": 215,
+    "lexical.necessity_present": 184,
+    "lexical.amount_initial": 696,
+    "lexical.called": 238,
+    "lexical.amount": 760,
+    "lexical.text_aim": 208,
+    "lexical.main_relation": 312,
+    "lexical.simultaneous": 315,
+    "lexical.necessity_base": 129,
+    "lexical.composition": 61,
+    "syntactic.function_question": 101,
     "lexical.occurrence": 43,
-    "lexical.purpose": 109,
-    "lexical.approximately": 20,
-    "lexical.composition": 43,
-    "syntactic.passive_to_active": 5,
-    "syntactic.object_passive": 2
+    "lexical.approximately": 141,
+    "lexical.central_point": 43,
+    "lexical.before": 43,
+    "syntactic.passive_to_active": 2,
+    "syntactic.object_passive": 3,
+    "lexical.after": 1
   },
   "rejection_reasons": {
-    "requires_complete_question": 12044,
-    "no_applicable_accepted_rule": 119381,
-    "quoted_blank_or_multiple_question": 54496,
-    "missing_interrogative_structure": 622,
-    "malformed_spacing": 212,
+    "requires_complete_question": 29414,
+    "no_applicable_accepted_rule": 148199,
+    "quoted_blank_or_multiple_question": 55714,
+    "missing_interrogative_structure": 8093,
+    "malformed_source_question_construction": 124,
+    "malformed_source_start_or_replacement_character": 502,
+    "voice_structure_unresolved": 10,
+    "malformed_spacing": 445,
     "awkward_naming_question": 18,
-    "source_do_auxiliary_with_inflected_verb": 2
+    "source_do_auxiliary_with_inflected_verb": 2,
+    "awkward_adjacent_adverbs": 8
   },
-  "possible_duplicate_pairs_to_review": 4,
+  "possible_duplicate_pairs_to_review": 84,
   "environment": {
     "spacy": "3.8.14",
     "parser": {
@@ -807,6 +969,96 @@
       "\\btakes place\\b(?! of)",
       "occurs",
       "Replace the finite event-occurrence phrase, not 'takes the place of'."
+    ],
+    "lexical.count": [
+      "\\bhow many (?=[A-Za-z])",
+      "what number of ",
+      "Count question followed by a plural count noun; parse checked."
+    ],
+    "lexical.count_initial": [
+      "\\bHow many (?=[A-Za-z])",
+      "What number of ",
+      "Count question followed by a plural count noun; parse checked."
+    ],
+    "lexical.amount": [
+      "\\bhow much (?=[A-Za-z])",
+      "what amount of ",
+      "Amount question with an explicit noun; parse checked."
+    ],
+    "lexical.amount_initial": [
+      "\\bHow much (?=[A-Za-z])",
+      "What amount of ",
+      "Amount question with an explicit noun; parse checked."
+    ],
+    "lexical.central_idea": [
+      "\\bmain idea\\b",
+      "central idea",
+      "Reading-comprehension topic phrase; no topic supplied."
+    ],
+    "lexical.central_point": [
+      "\\bmain point\\b",
+      "central point",
+      "Preserve the requested central point."
+    ],
+    "lexical.author_aim": [
+      "\\bauthor(['’]s) purpose\\b",
+      "author\\1 aim",
+      "Preserve authorial intent, not the function of a physical object."
+    ],
+    "lexical.text_aim": [
+      "\\bpurpose of the (passage|text|article)\\b",
+      "aim of the \\1",
+      "Preserve the text's rhetorical purpose."
+    ],
+    "lexical.percent": [
+      "\\b([Ww]hat) percent of\\b",
+      "\\1 percentage of",
+      "Equivalent percentage question; quantities and population unchanged."
+    ],
+    "lexical.necessity": [
+      "\\b(is|are|was|were) required\\b",
+      "\\1 needed",
+      "Preserve an explicit necessity construction."
+    ],
+    "lexical.before": [
+      "\\bprior to\\b",
+      "before",
+      "Preserve temporal precedence without adding a definition."
+    ],
+    "lexical.after": [
+      "\\bsubsequent to\\b",
+      "after",
+      "Preserve temporal succession."
+    ],
+    "lexical.simultaneous": [
+      "\\bat the same time\\b(?! as)",
+      "simultaneously",
+      "Preserve simultaneous timing; not an as-complement."
+    ],
+    "lexical.cause_phrase": [
+      "\\bbecause of\\b",
+      "as a result of",
+      "Preserve an explicit causal preposition and its complement."
+    ],
+    "lexical.increase_noun": [
+      "\\ban increase in\\b",
+      "a rise in",
+      "Preserve the noun construction and unchanged measured property."
+    ],
+    "lexical.necessity_present": [
+      "\\brequires\\b",
+      "needs",
+      "Present-tense necessity verb only; checked against the parse."
+    ],
+    "lexical.necessity_base": [
+      "\\brequire\\b",
+      "need",
+      "Base-form necessity verb only; checked against the parse."
+    ],
+    "lexical.main_relation": [
+      "\\bmain (?=(?:function|purpose|cause|reason)\\b)",
+      "primary ",
+      "Restricted academic relation phrase, not arbitrary main/primary replacement."
     ]
   },
   "limitations": [

@@ -25,6 +25,15 @@ RULES = {
                            "Replace the finite event-occurrence phrase, not 'takes the place of'."),
 }
 RULES.update({
+    "lexical.count": (r"\bhow many (?=[A-Za-z])", "what number of ", "Count question followed by a plural count noun; parse checked."),
+    "lexical.count_initial": (r"\bHow many (?=[A-Za-z])", "What number of ", "Count question followed by a plural count noun; parse checked."),
+    "lexical.amount": (r"\bhow much (?=[A-Za-z])", "what amount of ", "Amount question with an explicit noun; parse checked."),
+    "lexical.amount_initial": (r"\bHow much (?=[A-Za-z])", "What amount of ", "Amount question with an explicit noun; parse checked."),
+    "lexical.central_idea": (r"\bmain idea\b", "central idea", "Reading-comprehension topic phrase; no topic supplied."),
+    "lexical.central_point": (r"\bmain point\b", "central point", "Preserve the requested central point."),
+    "lexical.author_aim": (r"\bauthor(['’]s) purpose\b", r"author\1 aim", "Preserve authorial intent, not the function of a physical object."),
+    "lexical.text_aim": (r"\bpurpose of the (passage|text|article)\b", r"aim of the \1", "Preserve the text's rhetorical purpose."),
+    "lexical.percent": (r"\b([Ww]hat) percent of\b", r"\1 percentage of", "Equivalent percentage question; quantities and population unchanged."),
     "lexical.necessity": (r"\b(is|are|was|were) required\b", r"\1 needed", "Preserve an explicit necessity construction."),
     "lexical.before": (r"\bprior to\b", "before", "Preserve temporal precedence without adding a definition."),
     "lexical.after": (r"\bsubsequent to\b", "after", "Preserve temporal succession."),
@@ -269,6 +278,24 @@ class Engine:
             head = head.head
         if any(t.dep_ in {"ccomp", "csubj", "parataxis"} for t in doc):
             return None
+        root = next(t for t in doc if t.head == t)
+        subjects = [t for t in root.children if t.dep_ == "nsubj"]
+        if root.text in {"is", "are", "was", "were"} and root.i + 1 < len(doc) and doc[root.i + 1].text == "there":
+            wh_tokens = list(head.subtree)
+            if [t.i for t in wh_tokens] == list(range(root.i)):
+                w = doc[:root.i].text
+                rest = doc[root.i + 2:-1].text
+                return "syntactic.embedded_existential", f"Identify {w[0].lower() + w[1:]} there {root.text}{' ' + rest if rest else ''}."
+            return None
+        if root.text in {"is", "are", "was", "were"} and head.dep_ == "attr" and len(subjects) == 1:
+            s = list(subjects[0].subtree)
+            w = list(head.subtree)
+            if [t.i for t in w] == list(range(root.i)) and [t.i for t in s] == list(range(root.i + 1, len(doc) - 1)):
+                what = doc[:root.i].text
+                noun = doc[root.i + 1:-1].text
+                if s[0].text in {"A", "An", "The"}:
+                    noun = noun[0].lower() + noun[1:]
+                return "syntactic.embedded_copular", f"Identify {what[0].lower() + what[1:]} {noun} {root.text}."
         if head.dep_ in {"nsubj", "nsubjpass"} and head.head.head == head.head:
             if head == wh and head.head.lemma_ == "be":
                 return None  # ambiguous copular WH assignment in the small parser
@@ -343,6 +370,8 @@ class Engine:
         proposals, rejected = [], []
         if not question or question[0] in ".,;:!?" or "\ufffd" in question:
             return [], [{"rule": "all", "reason": "malformed_source_start_or_replacement_character"}]
+        if re.search(r"\bhow much (?:percent|percentage)\b|\b(?:is|was) author's purpose\b", question, re.I):
+            return [], [{"rule": "all", "reason": "malformed_source_question_construction"}]
         # Quoted text, blanks and multiple questions need dedicated rules.
         if any(c in question for c in '\"“”_') or question.count("?") > 1:
             return [], [{"rule": "all", "reason": "quoted_blank_or_multiple_question"}]
@@ -352,6 +381,18 @@ class Engine:
                 or re.match(r"^(?:Is|Are|Was|Were|Do|Does|Did|Can|Could|Would|Will|Should|Has|Have|Had|May|Must)\b", question)):
             return [], [{"rule": "all", "reason": "missing_interrogative_structure"}]
         for rule, (pattern, replacement, _) in RULES.items():
+            if rule.startswith(("lexical.count", "lexical.amount")):
+                match = re.search(pattern, question)
+                if not match:
+                    continue
+                doc = self.nlp(question)
+                next_word = next((t for t in doc if t.idx == match.end()), None)
+                if next_word is None or next_word.pos_ != "NOUN":
+                    continue
+                if next_word.text.casefold() in {"percent", "percentage"}:
+                    continue
+                if rule.startswith("lexical.count") and "Plur" not in next_word.morph.get("Number"):
+                    continue
             if rule.startswith("lexical.necessity_") and re.search(pattern, question):
                 doc = self.nlp(question)
                 if not any(t.pos_ == "VERB" and t.lemma_ == "require" and t.text in {"require", "requires"} for t in doc):

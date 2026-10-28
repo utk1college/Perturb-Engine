@@ -23,8 +23,9 @@ publication readiness merely because the generator has no LLM.
 
 ## 2. Current work and what this plan supersedes
 
-Keep the existing build, owner acceptance record, source manifests and old model
-experiments intact. The current rule build has 14,113 candidate-bearing originals,
+Update: the owner subsequently requested removal of the old v1 candidate
+collection and its reports. Those files are removed from the current checkout.
+Keep original benchmark source snapshots and completed model experiments intact. The removed v1 build had 14,113 candidate-bearing originals,
 24,149 candidate rewrites and 24,107 deterministically selected rewrites. Of the
 originals, 9,994 have two selected families and 4,119 have one. About 94% of selected
 rewrites are answer-list wording/fronting changes; RACE dominates source coverage.

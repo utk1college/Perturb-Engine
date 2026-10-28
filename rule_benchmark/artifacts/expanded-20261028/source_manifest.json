@@ -1,0 +1,385 @@
+{
+  "schema_version": 2,
+  "files": [
+    {
+      "repo": "allenai/ai2_arc",
+      "revision": "210d026faf9955653af8916fad021475a3f00453",
+      "path": "raw\\allenai\\ai2_arc\\README.md",
+      "sha256": "4a293e352253d771604725c978adcea71ee6504e89ed40e1cb0024ecafa9b37e",
+      "license": [
+        "cc-by-sa-4.0"
+      ],
+      "cached_path": "E:\\Projects\\Major_Project\\scratch\\rules-sources-20261028\\raw\\allenai\\ai2_arc\\README.md"
+    },
+    {
+      "repo": "allenai/ai2_arc",
+      "revision": "210d026faf9955653af8916fad021475a3f00453",
+      "path": "raw\\allenai\\ai2_arc\\ARC-Challenge\\test-00000-of-00001.parquet",
+      "sha256": "62f03257e737aed263f55c6abf87c7bb0028a44a6bdd2a26eb1279eb42c1d1e9",
+      "rows": 1172,
+      "cached_path": "E:\\Projects\\Major_Project\\scratch\\rules-sources-20261028\\raw\\allenai\\ai2_arc\\ARC-Challenge\\test-00000-of-00001.parquet"
+    },
+    {
+      "repo": "allenai/ai2_arc",
+      "revision": "210d026faf9955653af8916fad021475a3f00453",
+      "path": "raw\\allenai\\ai2_arc\\ARC-Challenge\\train-00000-of-00001.parquet",
+      "sha256": "e488c1587ffdcfc8443f916c53488a95cd471c5790e0746c6bfe4cecf20962cb",
+      "rows": 1119,
+      "cached_path": "E:\\Projects\\Major_Project\\scratch\\rules-sources-20261028\\raw\\allenai\\ai2_arc\\ARC-Challenge\\train-00000-of-00001.parquet"
+    },
+    {
+      "repo": "allenai/ai2_arc",
+      "revision": "210d026faf9955653af8916fad021475a3f00453",
+      "path": "raw\\allenai\\ai2_arc\\ARC-Challenge\\validation-00000-of-00001.parquet",
+      "sha256": "395a5c88d1580d69855fbaee9450270578df1ad5af6259771cd0a42c20e99f05",
+      "rows": 299,
+      "cached_path": "E:\\Projects\\Major_Project\\scratch\\rules-sources-20261028\\raw\\allenai\\ai2_arc\\ARC-Challenge\\validation-00000-of-00001.parquet"
+    },
+    {
+      "repo": "allenai/ai2_arc",
+      "revision": "210d026faf9955653af8916fad021475a3f00453",
+      "path": "raw\\allenai\\ai2_arc\\ARC-Easy\\test-00000-of-00001.parquet",
+      "sha256": "4160597d618ae851c7eb04e281574f3f654776216ac6b6641588d64527b47177",
+      "rows": 2376,
+      "cached_path": "E:\\Projects\\Major_Project\\scratch\\rules-sources-20261028\\raw\\allenai\\ai2_arc\\ARC-Easy\\test-00000-of-00001.parquet"
+    },
+    {
+      "repo": "allenai/ai2_arc",
+      "revision": "210d026faf9955653af8916fad021475a3f00453",
+      "path": "raw\\allenai\\ai2_arc\\ARC-Easy\\train-00000-of-00001.parquet",
+      "sha256": "b315db8a4be597dc7daa50a4e70d48dd7c990c32085629e6ccd8c926beaa80b5",
+      "rows": 2251,
+      "cached_path": "E:\\Projects\\Major_Project\\scratch\\rules-sources-20261028\\raw\\allenai\\ai2_arc\\ARC-Easy\\train-00000-of-00001.parquet"
+    },
+    {
+      "repo": "allenai/ai2_arc",
+      "revision": "210d026faf9955653af8916fad021475a3f00453",
+      "path": "raw\\allenai\\ai2_arc\\ARC-Easy\\validation-00000-of-00001.parquet",
+      "sha256": "ed890ff1e4cef7a7140d3a30dcea3ed2c9d467c6458f447ad9ef0176d8dcbb74",
+      "rows": 570,
+      "cached_path": "E:\\Projects\\Major_Project\\scratch\\rules-sources-20261028\\raw\\allenai\\ai2_arc\\ARC-Easy\\validation-00000-of-00001.parquet"
+    },
+    {
+      "repo": "allenai/openbookqa",
+      "revision": "388097ea7776314e93a529163e0fea805b8a6454",
+      "path": "raw\\allenai\\openbookqa\\README.md",
+      "sha256": "a58e68a31e20e7cbac02f80f44f3282ffbb8a40aeb20488670e5ffa975687960",
+      "license": [
+        "unknown"
+      ],
+      "cached_path": "E:\\Projects\\Major_Project\\scratch\\rules-sources-20261028\\raw\\allenai\\openbookqa\\README.md"
+    },
+    {
+      "repo": "allenai/openbookqa",
+      "revision": "388097ea7776314e93a529163e0fea805b8a6454",
+      "path": "raw\\allenai\\openbookqa\\main\\test-00000-of-00001.parquet",
+      "sha256": "cd5483e366daa230c1c87bbdc512d8b7229f14f6dd04d19fc8b1a3855aaaa8a3",
+      "rows": 500,
+      "cached_path": "E:\\Projects\\Major_Project\\scratch\\rules-sources-20261028\\raw\\allenai\\openbookqa\\main\\test-00000-of-00001.parquet"
+    },
+    {
+      "repo": "allenai/openbookqa",
+      "revision": "388097ea7776314e93a529163e0fea805b8a6454",
+      "path": "raw\\allenai\\openbookqa\\main\\train-00000-of-00001.parquet",
+      "sha256": "98148f8a54e62eb862346a75192d5fb824d6cbb68f2f59aecd793d39ecb5cd8b",
+      "rows": 4957,
+      "cached_path": "E:\\Projects\\Major_Project\\scratch\\rules-sources-20261028\\raw\\allenai\\openbookqa\\main\\train-00000-of-00001.parquet"
+    },
+    {
+      "repo": "allenai/openbookqa",
+      "revision": "388097ea7776314e93a529163e0fea805b8a6454",
+      "path": "raw\\allenai\\openbookqa\\main\\validation-00000-of-00001.parquet",
+      "sha256": "35370b9cfee8c1ff325ccc74adc434d12c47ca0ac3244aa87f3fa77069285206",
+      "rows": 500,
+      "cached_path": "E:\\Projects\\Major_Project\\scratch\\rules-sources-20261028\\raw\\allenai\\openbookqa\\main\\validation-00000-of-00001.parquet"
+    },
+    {
+      "repo": "allenai/sciq",
+      "revision": "2c94ad3e1aafab77146f384e23536f97a4849815",
+      "path": "raw\\allenai\\sciq\\README.md",
+      "sha256": "f16f71b220a0e205672f6f0c8afb40e37f7a158541f759593745fe52162f8ad8",
+      "license": [
+        "cc-by-nc-3.0"
+      ],
+      "cached_path": "E:\\Projects\\Major_Project\\scratch\\rules-sources-20261028\\raw\\allenai\\sciq\\README.md"
+    },
+    {
+      "repo": "allenai/sciq",
+      "revision": "2c94ad3e1aafab77146f384e23536f97a4849815",
+      "path": "raw\\allenai\\sciq\\data\\test-00000-of-00001.parquet",
+      "sha256": "3a719356a29b127fc54ef3c7f51a034db4bd105d5717215e8c85d2aa58d60667",
+      "rows": 1000,
+      "cached_path": "E:\\Projects\\Major_Project\\scratch\\rules-sources-20261028\\raw\\allenai\\sciq\\data\\test-00000-of-00001.parquet"
+    },
+    {
+      "repo": "allenai/sciq",
+      "revision": "2c94ad3e1aafab77146f384e23536f97a4849815",
+      "path": "raw\\allenai\\sciq\\data\\train-00000-of-00001.parquet",
+      "sha256": "19644360954006d06e9ad3df07bddb34f8535c081b831d48f604603c713ac167",
+      "rows": 11679,
+      "cached_path": "E:\\Projects\\Major_Project\\scratch\\rules-sources-20261028\\raw\\allenai\\sciq\\data\\train-00000-of-00001.parquet"
+    },
+    {
+      "repo": "allenai/sciq",
+      "revision": "2c94ad3e1aafab77146f384e23536f97a4849815",
+      "path": "raw\\allenai\\sciq\\data\\validation-00000-of-00001.parquet",
+      "sha256": "455dd9f1d725cd3ecbce369799a2fbbdbbfecf51ab84a86d56ba3370dc847b8a",
+      "rows": 1000,
+      "cached_path": "E:\\Projects\\Major_Project\\scratch\\rules-sources-20261028\\raw\\allenai\\sciq\\data\\validation-00000-of-00001.parquet"
+    },
+    {
+      "repo": "ehovy/race",
+      "revision": "2fec9fd81f1dc971569a9b729c43f2f0e6436637",
+      "path": "raw\\ehovy\\race\\README.md",
+      "sha256": "85af31bd82cc5738676e189be1f83b86a31d74c9870ed31516c4966b560af41b",
+      "license": [
+        "other"
+      ],
+      "cached_path": "E:\\Projects\\Major_Project\\scratch\\rules-sources-20261028\\raw\\ehovy\\race\\README.md"
+    },
+    {
+      "repo": "ehovy/race",
+      "revision": "2fec9fd81f1dc971569a9b729c43f2f0e6436637",
+      "path": "raw\\ehovy\\race\\all\\test-00000-of-00001.parquet",
+      "sha256": "442e6b5f22f525811544016552b2ee7d8d1b8ef31e989132edc86e7925f94136",
+      "rows": 4934,
+      "cached_path": "E:\\Projects\\Major_Project\\scratch\\rules-sources-20261028\\raw\\ehovy\\race\\all\\test-00000-of-00001.parquet"
+    },
+    {
+      "repo": "ehovy/race",
+      "revision": "2fec9fd81f1dc971569a9b729c43f2f0e6436637",
+      "path": "raw\\ehovy\\race\\all\\train-00000-of-00001.parquet",
+      "sha256": "d9986432dc7b5ced3d3e9372573eafdcfa599920bb5e65bbbdc245df3abfd09e",
+      "rows": 87866,
+      "cached_path": "E:\\Projects\\Major_Project\\scratch\\rules-sources-20261028\\raw\\ehovy\\race\\all\\train-00000-of-00001.parquet"
+    },
+    {
+      "repo": "ehovy/race",
+      "revision": "2fec9fd81f1dc971569a9b729c43f2f0e6436637",
+      "path": "raw\\ehovy\\race\\all\\validation-00000-of-00001.parquet",
+      "sha256": "2b3668ef8556831d174fab9cf9a7557e565a312034bce715a28e116903fa6a53",
+      "rows": 4887,
+      "cached_path": "E:\\Projects\\Major_Project\\scratch\\rules-sources-20261028\\raw\\ehovy\\race\\all\\validation-00000-of-00001.parquet"
+    },
+    {
+      "repo": "cais/mmlu",
+      "revision": "c30699e8356da336a370243923dbaf21066bb9fe",
+      "path": "raw\\cais\\mmlu\\README.md",
+      "sha256": "665eef35ecd8a89037c1e4f1e1a0d7fd4c154edc04c81cea5634ace2d3e96953",
+      "license": [
+        "mit"
+      ],
+      "cached_path": "E:\\Projects\\Major_Project\\scratch\\rules-sources-20261028\\raw\\cais\\mmlu\\README.md"
+    },
+    {
+      "repo": "cais/mmlu",
+      "revision": "c30699e8356da336a370243923dbaf21066bb9fe",
+      "path": "raw\\cais\\mmlu\\all\\test-00000-of-00001.parquet",
+      "sha256": "74a41822ce7d3def56e1682f958469c04642a5336a5ce912fa375fdb90fb25d7",
+      "rows": 14042,
+      "cached_path": "E:\\Projects\\Major_Project\\scratch\\rules-sources-20261028\\raw\\cais\\mmlu\\all\\test-00000-of-00001.parquet"
+    },
+    {
+      "repo": "google-deepmind/AQuA",
+      "revision": "26b64ed1f22208c6742f47df547dfd65088ec30d",
+      "path": "raw\\google-deepmind\\AQuA\\README.md",
+      "sha256": "4270cf923e3cdee73e5a9ce049f30b9b13dd7a02c014f9832cc4947168fea1be",
+      "url": "https://raw.githubusercontent.com/google-deepmind/AQuA/26b64ed1f22208c6742f47df547dfd65088ec30d/README.md"
+    },
+    {
+      "repo": "google-deepmind/AQuA",
+      "revision": "26b64ed1f22208c6742f47df547dfd65088ec30d",
+      "path": "raw\\google-deepmind\\AQuA\\LICENSE",
+      "sha256": "189bff4f09eccdbc1790f7a9085ddd031ddf050f27929608fa4ba8a57e14a7c3",
+      "url": "https://raw.githubusercontent.com/google-deepmind/AQuA/26b64ed1f22208c6742f47df547dfd65088ec30d/LICENSE"
+    },
+    {
+      "repo": "google-deepmind/AQuA",
+      "revision": "26b64ed1f22208c6742f47df547dfd65088ec30d",
+      "path": "raw\\google-deepmind\\AQuA\\train.json",
+      "sha256": "35b70c7cb1660c34d302bb932dfd3656ce3d05e8c982c797767fec31d7d1e0ba",
+      "url": "https://raw.githubusercontent.com/google-deepmind/AQuA/26b64ed1f22208c6742f47df547dfd65088ec30d/train.json"
+    },
+    {
+      "repo": "google-deepmind/AQuA",
+      "revision": "26b64ed1f22208c6742f47df547dfd65088ec30d",
+      "path": "raw\\google-deepmind\\AQuA\\dev.json",
+      "sha256": "4a52301d8a49ae0b286f8e697f9c5da1b109b247b825b47b4c6de34312dceec5",
+      "url": "https://raw.githubusercontent.com/google-deepmind/AQuA/26b64ed1f22208c6742f47df547dfd65088ec30d/dev.json"
+    },
+    {
+      "repo": "google-deepmind/AQuA",
+      "revision": "26b64ed1f22208c6742f47df547dfd65088ec30d",
+      "path": "raw\\google-deepmind\\AQuA\\test.json",
+      "sha256": "de41581881ef95c5588c44ddc701c77fd480839241dd422a0d181262af24520c",
+      "url": "https://raw.githubusercontent.com/google-deepmind/AQuA/26b64ed1f22208c6742f47df547dfd65088ec30d/test.json"
+    },
+    {
+      "repo": "ruixiangcui/AGIEval",
+      "revision": "84ab72d94318290aad2e4ec820d535a95a1f7552",
+      "path": "raw\\ruixiangcui\\AGIEval\\README.md",
+      "sha256": "eb30fc6be5dc9e4554876f74aa4b68768235163b5d465329908af99251a52236",
+      "url": "https://raw.githubusercontent.com/ruixiangcui/AGIEval/84ab72d94318290aad2e4ec820d535a95a1f7552/README.md"
+    },
+    {
+      "repo": "ruixiangcui/AGIEval",
+      "revision": "84ab72d94318290aad2e4ec820d535a95a1f7552",
+      "path": "raw\\ruixiangcui\\AGIEval\\LICENSE",
+      "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383",
+      "url": "https://raw.githubusercontent.com/ruixiangcui/AGIEval/84ab72d94318290aad2e4ec820d535a95a1f7552/LICENSE"
+    },
+    {
+      "repo": "ruixiangcui/AGIEval",
+      "revision": "84ab72d94318290aad2e4ec820d535a95a1f7552",
+      "path": "raw\\ruixiangcui\\AGIEval\\data\\v1_1\\logiqa-en.jsonl",
+      "sha256": "63d0e8efaca1944e7eac5037903650f92ca9c036155a66b4e95bf2aa06da1702",
+      "url": "https://raw.githubusercontent.com/ruixiangcui/AGIEval/84ab72d94318290aad2e4ec820d535a95a1f7552/data/v1_1/logiqa-en.jsonl"
+    },
+    {
+      "repo": "ruixiangcui/AGIEval",
+      "revision": "84ab72d94318290aad2e4ec820d535a95a1f7552",
+      "path": "raw\\ruixiangcui\\AGIEval\\data\\v1_1\\lsat-ar.jsonl",
+      "sha256": "3b3e3fe09a07c695326adb82f38da0d67d5bbaadab41551f198c3102f1ea9dc8",
+      "url": "https://raw.githubusercontent.com/ruixiangcui/AGIEval/84ab72d94318290aad2e4ec820d535a95a1f7552/data/v1_1/lsat-ar.jsonl"
+    },
+    {
+      "repo": "ruixiangcui/AGIEval",
+      "revision": "84ab72d94318290aad2e4ec820d535a95a1f7552",
+      "path": "raw\\ruixiangcui\\AGIEval\\data\\v1_1\\lsat-lr.jsonl",
+      "sha256": "c6acb4d843db7b515da4d853e52bb8e6e5f776910f2e35a1805634db24bf94ea",
+      "url": "https://raw.githubusercontent.com/ruixiangcui/AGIEval/84ab72d94318290aad2e4ec820d535a95a1f7552/data/v1_1/lsat-lr.jsonl"
+    },
+    {
+      "repo": "ruixiangcui/AGIEval",
+      "revision": "84ab72d94318290aad2e4ec820d535a95a1f7552",
+      "path": "raw\\ruixiangcui\\AGIEval\\data\\v1_1\\lsat-rc.jsonl",
+      "sha256": "0eed491b3099d66b8110d4fabb98ce43285a6ac61ea5643285eec11b8abce202",
+      "url": "https://raw.githubusercontent.com/ruixiangcui/AGIEval/84ab72d94318290aad2e4ec820d535a95a1f7552/data/v1_1/lsat-rc.jsonl"
+    },
+    {
+      "repo": "ruixiangcui/AGIEval",
+      "revision": "84ab72d94318290aad2e4ec820d535a95a1f7552",
+      "path": "raw\\ruixiangcui\\AGIEval\\data\\v1_1\\sat-en.jsonl",
+      "sha256": "33fe87b32ff16ae7ba52b27bb398190b082253b3617a3eb9737005262ba12dd4",
+      "url": "https://raw.githubusercontent.com/ruixiangcui/AGIEval/84ab72d94318290aad2e4ec820d535a95a1f7552/data/v1_1/sat-en.jsonl"
+    },
+    {
+      "repo": "ruixiangcui/AGIEval",
+      "revision": "84ab72d94318290aad2e4ec820d535a95a1f7552",
+      "path": "raw\\ruixiangcui\\AGIEval\\data\\v1_1\\sat-math.jsonl",
+      "sha256": "9cde4c0522b6196852a5562db6e72bf8817b4802822db0fc10013d1becdab3c3",
+      "url": "https://raw.githubusercontent.com/ruixiangcui/AGIEval/84ab72d94318290aad2e4ec820d535a95a1f7552/data/v1_1/sat-math.jsonl"
+    }
+  ],
+  "questions_sha256": "88bd304da34c297fd47ab89d8b7cf366f5bc897097c0c8df13e528313f312db6",
+  "rejected": 1967,
+  "counts": {
+    "test": 10206,
+    "train": 203451,
+    "validation": 7499,
+    "transfer": 16090
+  },
+  "source_role_counts": {
+    "allenai/ai2_arc/test": 3537,
+    "allenai/ai2_arc/train": 3363,
+    "allenai/ai2_arc/validation": 865,
+    "allenai/openbookqa/test": 500,
+    "allenai/openbookqa/train": 4954,
+    "allenai/openbookqa/validation": 500,
+    "allenai/sciq/test": 991,
+    "allenai/sciq/train": 11646,
+    "allenai/sciq/validation": 998,
+    "ehovy/race/test": 4931,
+    "ehovy/race/train": 87818,
+    "ehovy/race/validation": 4883,
+    "cais/mmlu/transfer": 14033,
+    "google-deepmind/AQuA/train": 95670,
+    "google-deepmind/AQuA/validation": 253,
+    "google-deepmind/AQuA/test": 247,
+    "ruixiangcui/AGIEval/transfer": 2057
+  },
+  "subject_counts": {
+    "ARC-Challenge": 2582,
+    "ARC-Easy": 5183,
+    "main": 5954,
+    "data": 13635,
+    "all": 97632,
+    "abstract_algebra": 100,
+    "anatomy": 135,
+    "astronomy": 152,
+    "business_ethics": 99,
+    "clinical_knowledge": 265,
+    "college_biology": 144,
+    "college_chemistry": 100,
+    "college_computer_science": 100,
+    "college_mathematics": 100,
+    "college_medicine": 173,
+    "college_physics": 102,
+    "computer_security": 100,
+    "conceptual_physics": 235,
+    "econometrics": 114,
+    "electrical_engineering": 144,
+    "elementary_mathematics": 377,
+    "formal_logic": 126,
+    "global_facts": 100,
+    "high_school_biology": 310,
+    "high_school_chemistry": 202,
+    "high_school_computer_science": 100,
+    "high_school_european_history": 165,
+    "high_school_geography": 198,
+    "high_school_government_and_politics": 193,
+    "high_school_macroeconomics": 389,
+    "high_school_mathematics": 270,
+    "high_school_microeconomics": 238,
+    "high_school_physics": 150,
+    "high_school_psychology": 545,
+    "high_school_statistics": 216,
+    "high_school_us_history": 204,
+    "high_school_world_history": 237,
+    "human_aging": 223,
+    "human_sexuality": 131,
+    "international_law": 120,
+    "jurisprudence": 108,
+    "logical_fallacies": 163,
+    "machine_learning": 112,
+    "management": 103,
+    "marketing": 234,
+    "medical_genetics": 100,
+    "miscellaneous": 783,
+    "moral_disputes": 346,
+    "moral_scenarios": 895,
+    "nutrition": 306,
+    "philosophy": 311,
+    "prehistory": 324,
+    "professional_accounting": 282,
+    "professional_law": 1534,
+    "professional_medicine": 272,
+    "professional_psychology": 612,
+    "public_relations": 109,
+    "security_studies": 245,
+    "sociology": 200,
+    "us_foreign_policy": 100,
+    "virology": 166,
+    "world_religions": 171,
+    "mathematics": 96170,
+    "logiqa-en": 623,
+    "lsat-ar": 230,
+    "lsat-lr": 510,
+    "lsat-rc": 268,
+    "sat-en": 206,
+    "sat-math": 220
+  },
+  "option_counts": {
+    "4": 140053,
+    "5": 97193
+  },
+  "excluded_AGIEval_subsets": "AQuA duplicate, without-passage duplicate, non-English and free-response subsets",
+  "deferred": [
+    {
+      "source": "MedQA",
+      "reason": "Inspected distribution has no explicit validation split; canonical source/split audit incomplete"
+    }
+  ],
+  "inputs": "Original questions/options/passages only; rationales, solutions and explanation fields omitted",
+  "redistribution": "Raw text retained locally pending source-term review; scripts and manifests can be published"
+}

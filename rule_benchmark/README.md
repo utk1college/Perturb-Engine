@@ -56,15 +56,14 @@ files. The current acquisition is `scratch/rules-v2-sources-20261028`.
 python -m rule_benchmark.extended_sources --cached scratch/rules-sources-20261028 --output scratch/NEW-source-directory
 ```
 
-The [pilot configuration](pilot_config.json) declares source/history paths,
-a budget of 100 complete groups per source/role and a withheld conditional rule.
-The budget bounds review workload; it is not an optimized sample size or a
-validity threshold. Run it under a new output identity:
+The [build configuration](build_config.json) declares source/history paths,
+no source/role size cap and a withheld conditional rule.
+All eligible complete groups are retained; coverage failures remain counted. Run it under a new output identity:
 
 ```python
 from rule_benchmark.build import build
 from rule_benchmark.common import read_json
-c = read_json('rule_benchmark/pilot_config.json')
+c = read_json('rule_benchmark/build_config.json')
 build(c['source_directory'], c['output_directory'], c['history'],
       per_source_budget=c['per_source_role_budget'], holdout_rules=c['holdout_rules'])
 ```
@@ -131,6 +130,8 @@ five-option references/loss, complete group counts, metadata integrity, role
 reversal, grammatical refusal cases, splits and sealing/tamper checks. There are
 no new full-model robustness results or production CUDA results.
 
-[BUILD_REPORT.md](BUILD_REPORT.md) and `artifacts/20261028/` describe v1. New v2
-manifests and coverage records are published separately. Raw questions, review
+Superseded v1 candidate builds, review exports and reports have been removed
+at the owner's request. Original benchmark source snapshots and completed model
+experiments are separate and remain available. Current manifests and coverage
+records are published separately. Raw questions, review
 records and weights stay local pending appropriate review and source-term checks.

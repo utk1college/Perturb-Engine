@@ -1,0 +1,28 @@
+{
+  "identity": "educational-rules-expanded-20261028",
+  "status": "uncapped candidate construction; not yet a final efficacy experiment",
+  "source_directory": "scratch/rules-v2-sources-20261028",
+  "output_directory": "scratch/rules-expanded-20261028-final",
+  "per_source_role_budget": null,
+  "budget_reason": "User requested the full eligible collection; no source/role size cap. Coverage failures remain excluded and counted.",
+  "selection": "deterministic subject/rule-pair round robin, hash order within buckets",
+  "primary_versions": [
+    "original",
+    "lexical",
+    "syntactic"
+  ],
+  "holdout_rules": [
+    "syntactic.condition_last"
+  ],
+  "holdout_meaning": "Absent from selected training rewrites; allowed in rule-development and evaluation groups.",
+  "history": [
+    "benchmark/data/test_suite_v2.json",
+    "benchmark/data/phase2_test_suite.json",
+    "scratch/preservation-20261016/bank-inputs/train.bank.json",
+    "scratch/preservation-20261016/bank-inputs/dev.bank.json",
+    "scratch/preservation-20261016/bank-inputs/test.bank.json",
+    "scratch/preservation-20261016/bank-inputs/transfer.bank.json"
+  ],
+  "model_predictions_used_for_selection": false,
+  "notes": "Uncapped construction requested by owner. Old v1 candidates are removed; benchmark source snapshots remain because they are inputs, not a retained v1 dataset."
+}

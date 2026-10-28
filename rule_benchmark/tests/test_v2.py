@@ -46,6 +46,19 @@ class RefactorTests(unittest.TestCase):
         self.assertEqual(values, [])
         self.assertEqual(rejected[0]["reason"], "participant_or_requested_role_changed")
 
+    def test_content_count_and_copular_rewrites(self):
+        values, _ = self.engine.generate("What is the main idea of the passage?")
+        pair = selected({"id": "reading", "variants": values})
+        self.assertEqual(pair["lexical"]["text"], "What is the central idea of the passage?")
+        self.assertEqual(pair["syntactic"]["text"], "Identify what the main idea of the passage is.")
+        values, _ = self.engine.generate("How many pencils does the student require?")
+        self.assertIn("What number of pencils does the student require?", [v["text"] for v in values])
+        for q in ["How many more pencils are required?", "How much does a pencil cost?", "How many of the pencils are blue?"]:
+            self.assertFalse(any(v["rule"].startswith(("lexical.count", "lexical.amount")) for v in self.engine.generate(q)[0]))
+        values, _ = self.engine.generate("How many students are there in my class?")
+        self.assertIn("Identify how many students there are in my class.", [v["text"] for v in values])
+        self.assertFalse(self.engine.generate("How much percent does he lose?")[0])
+
     def test_comparison_reverses_arguments_and_relation(self):
         q = "Block A is heavier than block B. Which block has more mass?"
         variants, _ = self.engine.generate(q)
