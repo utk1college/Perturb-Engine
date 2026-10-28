@@ -6,6 +6,8 @@ from pathlib import Path
 
 from .common import code_hash, digest, file_hash, normalized, read_json, read_rows, write_json, write_rows
 from .engine import Engine, RULES
+from .prepare import selected
+from .sources import source_issue
 
 
 def history_questions(paths):
@@ -48,7 +50,7 @@ def partition(rows, historical=()):
                 blocked[i] = "question_or_passage_crosses_splits"
         if key[0] == "question" and len(positions) > 1:
             duplicates.append({"key": digest(key), "ids": [rows[i]["id"] for i in positions], "roles": sorted(roles)})
-            gold_texts = {normalized(rows[i]["choices"]["ABCD".index(rows[i]["answer"])]) for i in positions}
+            gold_texts = {normalized(rows[i]["choices"]["ABCDE".index(rows[i]["answer"])]) for i in positions}
             if len(gold_texts) > 1:
                 for i in positions:
                     blocked[i] = "conflicting_reference_answers"
@@ -98,7 +100,7 @@ def possible_duplicate_clusters(rows):
     return [{"left": a, "right": b, "status": "needs_review"} for a, b in sorted(pairs)]
 
 
-def build(source, output, history, limit=None):
+def build(source, output, history, limit=None, development_only=False, per_source_budget=None, holdout_rules=()):
     source, output = Path(source), Path(output)
     if output.exists():
         raise FileExistsError("Builds are immutable; choose a new output directory")
@@ -107,7 +109,17 @@ def build(source, output, history, limit=None):
         raise ValueError("Source hash mismatch")
     originals = read_rows(source / "questions.jsonl")
     historical, hashes = history_questions(history)
-    retained, excluded, duplicates = partition(originals, historical)
+    eligible, source_excluded = [], []
+    for row in originals:
+        issue = source_issue(row)
+        if issue:
+            source_excluded.append({"id": row["id"], "role": row["role"], "reason": issue})
+        else:
+            eligible.append(row)
+    retained, excluded, duplicates = partition(eligible, historical)
+    excluded = source_excluded + excluded
+    if development_only:
+        retained = [r for r in retained if r["role"] == "rule_development"]
     # Smoke builds sample by source/role so they cannot accidentally be presented
     # as a full build. Selection never depends on a model prediction.
     if limit:
@@ -119,12 +131,16 @@ def build(source, output, history, limit=None):
                 counts[key] += 1
         retained = sample
     output.mkdir(parents=True)
-    engine, groups, attempts = Engine(), [], []
+    engine, groups, attempts, errors = Engine(), [], [], []
     counts, rules, reasons = Counter(), Counter(), Counter()
     for i, row in enumerate(retained, 1):
-        variants, rejected = engine.generate(row["question"], row["choices"])
+        try:
+            variants, rejected = engine.generate(row["question"], row["choices"])
+        except (ValueError, IndexError, StopIteration) as error:
+            errors.append({"id": row["id"], "question": row["question"], "error": repr(error)})
+            variants, rejected = [], [{"rule": "all", "reason": "generation_error_requires_resolution"}]
         groups.append({**row, "variants": variants})
-        families = {v["family"] for v in variants}
+        families = {v["family"] for v in variants if v["collection"] == "primary_candidate"}
         counts[(row["source"]["repo"], row["source"]["config"], row["role"], "attempted")] += 1
         for name, value in (("with_any", bool(variants)), ("with_lexical", "lexical" in families),
                             ("with_syntactic", "syntactic" in families), ("with_both", len(families) == 2)):
@@ -145,10 +161,43 @@ def build(source, output, history, limit=None):
         if row["id"] in collisions:
             excluded.append({"id": row["id"], "role": row["role"], "reason": "original_or_variant_crosses_splits"})
     groups = [r for r in groups if r["id"] not in collisions]
+    # Fixed hash order inside source/role/subject/rule-pair buckets; round-robin
+    # selection prevents alphabetical rules and larger subject buckets dominating.
+    buckets = defaultdict(lambda: defaultdict(list))
+    incomplete, shallow = [], []
+    for row in groups:
+        shallow.append({**row, "variants": [v for v in row["variants"] if v["collection"] == "shallow_control"]})
+        eligible = {**row, "variants": [v for v in row["variants"] if not
+                    (row["role"] == "train" and v["rule"] in holdout_rules)]}
+        versions = selected(eligible)
+        if not versions:
+            incomplete.append({"id": row["id"], "role": row["role"], "reason": "missing_substantive_family"})
+            continue
+        record = {**row, "selected_candidates": {k: v["id"] for k, v in versions.items()},
+                  "evaluation_condition": "withheld_rule" if any(v["rule"] in holdout_rules for v in versions.values()) else "familiar_rules"}
+        key = (row["subject"], tuple(v["rule"] for v in versions.values()))
+        buckets[(row["source"]["repo"], row["role"])][key].append(record)
+    primary = []
+    for source_role, subjects in sorted(buckets.items()):
+        for values in subjects.values():
+            values.sort(key=lambda r: digest(["sample-v2", r["id"]]), reverse=True)
+        used = 0
+        while subjects and (per_source_budget is None or used < per_source_budget):
+            for key in sorted(list(subjects)):
+                if per_source_budget is not None and used >= per_source_budget:
+                    break
+                primary.append(subjects[key].pop())
+                used += 1
+                if not subjects[key]:
+                    del subjects[key]
+    write_rows(output / "primary_candidates.jsonl", primary)
+    write_rows(output / "incomplete.jsonl", incomplete)
+    write_rows(output / "shallow_control.jsonl", (r for r in shallow if r["variants"]))
     write_rows(output / "groups.jsonl", groups)
     for role in ("train", "validation", "test", "transfer", "rule_development"):
         write_rows(output / f"{role}.jsonl", (r for r in groups if r["role"] == role))
     write_rows(output / "attempts.jsonl", attempts)
+    write_rows(output / "generation_errors.jsonl", errors)
     write_rows(output / "excluded.jsonl", excluded)
     write_rows(output / "exact_duplicates.jsonl", duplicates)
     suspects = possible_duplicate_clusters(groups)
@@ -176,6 +225,12 @@ def build(source, output, history, limit=None):
                  **{metric: counts[(repo, config, role, metric)] for metric in ("attempted", "with_any", "with_lexical", "with_syntactic", "with_both")}}
                 for repo, config, role in sorted({key[:3] for key in counts})]
     write_json(output / "report.json", {"status": "unreviewed_candidates", "smoke_limit_per_source_role": limit,
+               "schema_version": 2, "development_only": development_only, "primary_groups": len(primary),
+               "generation_error_count": len(errors),
+               "primary_rewrites": 2 * len(primary), "primary_versions": 3 * len(primary),
+               "primary_by_source_role": dict(Counter(r["source"]["repo"] + "/" + r["role"] for r in primary)),
+               "selection": {"per_source_role_budget": per_source_budget, "holdout_rules": list(holdout_rules),
+                             "schedule": "hash-order within subject/rule-pair buckets; round robin"},
                "source_manifest_sha256": file_hash(source / "manifest.json"), "code_hash": code_hash(),
                "historical_files": hashes, "historical_question_count": len(historical),
                "raw_questions": len(originals), "excluded": len(excluded), "attempted": len(retained),
@@ -196,5 +251,10 @@ if __name__ == "__main__":
     parser.add_argument("--output", required=True)
     parser.add_argument("--history", action="append", default=[])
     parser.add_argument("--limit", type=int)
+    parser.add_argument("--development-only", action="store_true")
+    parser.add_argument("--per-source-budget", type=int)
+    parser.add_argument("--holdout-rule", action="append", default=[])
     args = parser.parse_args()
-    build(args.source, args.output, args.history, args.limit)
+    if args.limit is not None and args.limit < 1 or args.per_source_budget is not None and args.per_source_budget < 1:
+        parser.error("Sampling budgets must be positive")
+    build(args.source, args.output, args.history, args.limit, args.development_only, args.per_source_budget, args.holdout_rule)

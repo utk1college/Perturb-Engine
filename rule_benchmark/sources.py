@@ -1,5 +1,6 @@
 """Pin and normalize published sources; no generated questions or answer hints."""
 import argparse
+import re
 from collections import Counter
 from pathlib import Path
 
@@ -14,6 +15,15 @@ SOURCES = [
     ("ehovy/race", "2fec9fd81f1dc971569a9b729c43f2f0e6436637", ["all"]),
     ("cais/mmlu", "c30699e8356da336a370243923dbaf21066bb9fe", ["all"]),
 ]
+
+
+def source_issue(row):
+    if len(row["choices"]) not in {4, 5} or row["answer"] not in "ABCDE"[:len(row["choices"])]:
+        return "unsupported_options_or_reference"
+    if re.search(r"<img|!\[|\b(?:figure|diagram|picture)\s+(?:above|below|shown)\b|\b(?:shown|illustrated)\s+(?:above|below)\b",
+                 row["question"] + " " + row.get("context", ""), re.I):
+        return "unresolved_visual_reference"
+    return None
 
 
 def normalize(row, repo, config, split, index, revision):
@@ -35,13 +45,13 @@ def normalize(row, repo, config, split, index, revision):
     else:
         question, choices, answer = row["question"], list(row["choices"]), int(row["answer"])
     question, choices = question.strip(), [str(c).strip() for c in choices]
-    if not question or len(choices) != 4 or len(set(choices)) != 4 or not all(choices):
-        raise ValueError("requires_nonempty_question_and_four_distinct_choices")
-    if answer not in range(4):
+    if not question or len(choices) not in {4, 5} or len(set(choices)) != len(choices) or not all(choices):
+        raise ValueError("requires_nonempty_question_and_four_or_five_distinct_choices")
+    if answer not in range(len(choices)):
         raise ValueError("invalid_answer")
     role = "transfer" if repo.endswith("mmlu") else split
     return {"id": digest([repo, config, split, index]), "question": question,
-            "context": context, "choices": choices, "answer": "ABCD"[answer],
+            "context": context, "choices": choices, "answer": "ABCDE"[answer],
             "role": role, "subject": row.get("subject", config),
             "source": {"repo": repo, "revision": revision, "config": config,
                        "split": split, "row": index, "id": str(row.get("id", ""))}}

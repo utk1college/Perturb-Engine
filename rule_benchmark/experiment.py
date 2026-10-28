@@ -18,18 +18,21 @@ def environment():
 
 def prompt(row, question):
     context = f"Passage:\n{row['context']}\n\n" if row.get("context") else ""
-    options = "\n".join(f"{letter}. {choice}" for letter, choice in zip("ABCD", row["choices"]))
-    return [{"role": "user", "content": f"{context}{question}\n\n{options}\n\nAnswer with one letter: A, B, C, or D."}]
+    labels = "ABCDE"[:len(row["choices"])]
+    if len(row["choices"]) not in {4, 5}:
+        raise ValueError("Only four/five-option tasks are supported")
+    options = "\n".join(f"{letter}. {choice}" for letter, choice in zip(labels, row["choices"]))
+    return [{"role": "user", "content": f"{context}{question}\n\n{options}\n\nAnswer with one letter: {', '.join(labels)}."}]
 
 
 def encode(tokenizer, row, question):
     return tokenizer.apply_chat_template(prompt(row, question), tokenize=True, add_generation_prompt=True)
 
 
-def label_ids(tokenizer):
-    ids = [tokenizer.encode(c, add_special_tokens=False) for c in "ABCD"]
-    if any(len(v) != 1 for v in ids) or len({v[0] for v in ids}) != 4:
-        raise ValueError("Scorer requires four distinct single-token answer letters")
+def label_ids(tokenizer, count=5):
+    ids = [tokenizer.encode(c, add_special_tokens=False) for c in "ABCDE"[:count]]
+    if count not in {4, 5} or any(len(v) != 1 for v in ids) or len({v[0] for v in ids}) != count:
+        raise ValueError("Scorer requires distinct single-token answer letters")
     if tokenizer.eos_token_id is None:
         raise ValueError("Tokenizer must define EOS")
     return [v[0] for v in ids]
@@ -38,7 +41,7 @@ def label_ids(tokenizer):
 def encode_training(examples, labels, eos):
     result = []
     for row in examples:
-        answer = [labels["ABCD".index(row["answer"])] , eos]
+        answer = [labels["ABCDE".index(row["answer"])] , eos]
         inputs = row["input_ids"]
         result.append({"input_ids": inputs + answer, "labels": [-100] * len(inputs) + answer})
     return result
@@ -71,6 +74,7 @@ def initialize(data, output, model, revision, cap=2048):
         write_rows(Path(output) / f"{role}.jsonl", (r for r in rows if r["role"] == role))
     write_rows(Path(output) / "excluded.jsonl", excluded)
     protocol = {"model": model, "revision": revision, "data_seal_sha256": file_hash(Path(data) / "seal.json"),
+                "schema_version": 2,
                 "code_hash": code_hash(), "cap": cap, "label_ids": letters, "eos_id": tokenizer.eos_token_id,
                 "environment": versions,
                 "chat_template_sha256": digest(tokenizer.chat_template),
@@ -78,7 +82,7 @@ def initialize(data, output, model, revision, cap=2048):
                     "micro_batch": 1, "gradient_accumulation": 16, "warmup_ratio": 0.05,
                     "weight_decay": 0.01, "max_grad_norm": 1.0, "lr_scheduler": "linear"},
                 "final_seeds": [42, 123, 2026],
-                "scorer": "conditional single-token A/B/C/D log probabilities; ties choose first letter",
+                "scorer": "conditional single-token scores over the actual four/five options; ties choose first letter",
                 "precision": "4-bit NF4, double quantization, float16 compute; base and adapters identical loading",
                 "selection": "Fixed initial settings; no parameter sweep. Final epochs fixed before test access.",
                 "files": {p.name: file_hash(p) for p in sorted(Path(output).glob("*.jsonl"))}}
@@ -100,7 +104,9 @@ def training_views(rows, arm):
         raise ValueError("Unknown arm")
     examples = []
     for row in rows:
-        for view in ("original",) + tuple(k for k in ("lexical", "syntactic") if k in row["inputs"]):
+        if set(row["inputs"]) != {"original", "lexical", "syntactic"}:
+            raise ValueError("Primary training requires exactly three versions per question")
+        for view in ("original", "lexical", "syntactic"):
             used = "original" if arm == "original" else view
             examples.append({"id": row["id"], "view": used, "input_ids": row["inputs"][used], "answer": row["answer"]})
     return examples
@@ -114,7 +120,7 @@ def load_model(protocol):
     if environment() != protocol["environment"]:
         raise ValueError("Experiment dependency versions changed")
     tokenizer = AutoTokenizer.from_pretrained(protocol["model"], revision=protocol["revision"])
-    if label_ids(tokenizer) != protocol["label_ids"] or digest(tokenizer.chat_template) != protocol["chat_template_sha256"]:
+    if label_ids(tokenizer, len(protocol["label_ids"])) != protocol["label_ids"] or digest(tokenizer.chat_template) != protocol["chat_template_sha256"]:
         raise ValueError("Tokenizer changed")
     model = AutoModelForCausalLM.from_pretrained(protocol["model"], revision=protocol["revision"],
         device_map={"": 0}, torch_dtype=torch.float16,
@@ -223,7 +229,7 @@ def checked_adapter(work, adapter, model):
     scores = [probabilities(model, p, protocol["label_ids"]) for p in probe["inputs"]]
     # Quantized reloads may have small numeric differences: record full scores;
     # require EXACT predicted-letter parity, without an invented score tolerance.
-    if [max(range(4), key=lambda i: s[i]) for s in scores] != [max(range(4), key=lambda i: s[i]) for s in probe["scores"]]:
+    if [max(range(len(s)), key=lambda i: s[i]) for s in scores] != [max(range(len(s)), key=lambda i: s[i]) for s in probe["scores"]]:
         raise ValueError("Adapter reload changed probe predictions")
     if run["status"] != "complete":
         run.update(status="complete", reload_scores=scores, reload_prediction_parity=True)
@@ -232,7 +238,7 @@ def checked_adapter(work, adapter, model):
 
 
 def evaluate(work, role, output, adapter=None):
-    from .metrics import score
+    from .metrics import score, breakdown
     protocol = guard(work)
     if Path(output).exists():
         raise FileExistsError(output)
@@ -255,10 +261,12 @@ def evaluate(work, role, output, adapter=None):
     model.eval()
     predictions = []
     for row in read_rows(Path(work) / f"{role}.jsonl"):
-        for view in ("original",) + tuple(k for k in ("lexical", "syntactic") if k in row["inputs"]):
-            values = probabilities(model, row["inputs"][view], protocol["label_ids"])
+        for view in ("original", "lexical", "syntactic"):
+            values = probabilities(model, row["inputs"][view], protocol["label_ids"][:len(row["choices"])])
             predictions.append({"id": row["id"], "view": view, "answer": row["answer"],
-                                "prediction": "ABCD"[max(range(4), key=lambda i: values[i])],
+                                "prediction": "ABCDE"[max(range(len(values)), key=lambda i: values[i])],
+                                "option_count": len(row["choices"]), "subject": row["subject"],
+                                "evaluation_condition": row.get("evaluation_condition", "familiar_rules"),
                                 "letter_log_probabilities": values, "input_hash": row["input_hashes"][view],
                                 "rule": row.get("selected_rules", {}).get(view, "original"),
                                 "source": row["source"]["repo"]})
@@ -266,6 +274,7 @@ def evaluate(work, role, output, adapter=None):
         raise ValueError("No evaluation questions")
     write_rows(output, predictions)
     write_json(str(output) + ".metrics.json", {"metrics": score(predictions),
+        "breakdown": breakdown(predictions),
         "by_source": {repo: score([r for r in predictions if r["source"] == repo]) for repo in sorted({r["source"] for r in predictions})},
         "torch_version": __import__('torch').__version__,
         "protocol_sha256": file_hash(Path(work) / "protocol.json"), "adapter": str(adapter) if adapter else None,
@@ -283,6 +292,8 @@ def freeze_final(work):
         for seed in protocol["final_seeds"]:
             run = Path(work) / f"{arm}-seed{seed}" / "run.json"
             record = read_json(run)
+            if record.get("arm") != arm or record.get("seed") != seed:
+                raise ValueError("Final run identity differs from its arm/seed path")
             if record["status"] != "complete" or record["protocol_sha256"] != file_hash(Path(work) / "protocol.json"):
                 raise ValueError("Finish training and reload checks for both arms and all seeds first")
             required[str(run.relative_to(work))] = file_hash(run)

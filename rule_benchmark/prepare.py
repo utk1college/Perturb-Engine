@@ -4,7 +4,7 @@ import csv
 from collections import Counter
 from pathlib import Path
 
-from .common import code_hash, digest, file_hash, read_json, read_rows, write_json, write_rows
+from .common import code_hash, digest, file_hash, normalized, read_json, read_rows, write_json, write_rows
 
 
 def verify_build(build):
@@ -19,13 +19,18 @@ def verify_build(build):
 
 
 def selected(row):
+    if "selected_candidates" in row:
+        chosen = {v["family"]: v for v in row["variants"] if v["id"] in row["selected_candidates"].values()}
+        return chosen if set(chosen) == {"lexical", "syntactic"} else None
     values = {}
     for family in ("lexical", "syntactic"):
-        candidates = sorted((v for v in row["variants"] if v["family"] == family), key=lambda v: (v["rule"], v["id"]))
+        candidates = sorted((v for v in row["variants"] if v["family"] == family and
+                            v.get("collection", "primary_candidate") == "primary_candidate"),
+                            key=lambda v: digest(["selection-v2", row["id"], v["rule"], v["id"]]))
         if not candidates:
             continue
         values[family] = candidates[0]
-    return values or None
+    return values if set(values) == {"lexical", "syntactic"} else None
 
 
 def export_review(build, output):
@@ -33,7 +38,7 @@ def export_review(build, output):
     if Path(output).exists():
         raise FileExistsError(output)
     rows = []
-    for group in read_rows(Path(build) / "groups.jsonl"):
+    for group in read_rows(Path(build) / "primary_candidates.jsonl"):
         versions = selected(group)
         if not versions:
             continue
@@ -55,7 +60,9 @@ def seal(build, review, duplicates, output):
     build, output = Path(build), Path(output)
     verify_build(build)
     report = read_json(build / "report.json")
-    if report["smoke_limit_per_source_role"]:
+    if report.get("generation_error_count", 0):
+        raise ValueError("Resolve all recorded generation errors before sealing")
+    if report["smoke_limit_per_source_role"] or report.get("development_only"):
         raise ValueError("A smoke build cannot become the final benchmark")
     if not report["historical_files"]:
         raise ValueError("Supply previous project collections during construction before sealing")
@@ -80,7 +87,7 @@ def seal(build, review, duplicates, output):
     with Path(review).open(encoding="utf-8-sig", newline="") as stream:
         reviews = list(csv.DictReader(stream))
     approvals = {}
-    groups = read_rows(build / "groups.jsonl")
+    groups = read_rows(build / "primary_candidates.jsonl")
     candidates = {v["id"]: (r, v) for r in groups for v in r["variants"]}
     for row in reviews:
         cid = row["candidate_id"]
@@ -104,7 +111,7 @@ def seal(build, review, duplicates, output):
         if group["id"] in excluded_ids:
             reason = "duplicate_review_exclusion"
         elif not versions:
-            reason = "no_accepted_rule_candidate"
+            reason = "requires_exactly_one_lexical_and_one_syntactic"
         elif not all(approvals.get(v["id"], False) for v in versions.values()):
             reason = "selected_variants_not_all_approved"
         if reason:
@@ -127,7 +134,7 @@ def seal(build, review, duplicates, output):
                "by_source_role": dict(Counter(r["source"]["repo"] + "/" + r["role"] for r in kept)),
                "answer_distribution": dict(Counter(r["role"] + "/" + r["answer"] for r in kept)),
                "rule_counts": dict(Counter(rule for r in kept for rule in r["selected_rules"].values())),
-               "selection": "first candidate by rule/id within each family, fixed before reviews",
+               "selection": "v2 fixed hash schedule, one substantive lexical and one syntactic before review",
                "note": "Approval provenance is recorded; reviewer identity is not independently authenticated."})
 
 
@@ -137,6 +144,12 @@ def frozen(path):
     for name, expected in seal_record["files"].items():
         if file_hash(path / name) != expected:
             raise ValueError(f"Sealed file changed: {name}")
+    for role in ("train", "validation", "test", "transfer", "rule_development"):
+        for row in read_rows(path / f"{role}.jsonl"):
+            if set(row["variants"]) != {"lexical", "syntactic"}:
+                raise ValueError("Primary groups require exactly two labelled rewrites")
+            if len({normalized(t) for t in [row["question"], *row["variants"].values()]}) != 3:
+                raise ValueError("Primary versions must be distinct")
     return seal_record
 
 

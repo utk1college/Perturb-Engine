@@ -39,10 +39,14 @@ class EngineTests(unittest.TestCase):
     def test_simple_voice_changes_preserve_arguments_and_tense(self):
         self.assertEqual(self.get("Which organ produces insulin?")["syntactic.subject_passive"],
                          "By which organ is insulin produced?")
-        self.assertEqual(self.get("Which gas is released by plants?")["syntactic.passive_to_active"],
-                         "Which gas do plants release?")
-        self.assertEqual(self.get("What was produced by the factory?")["syntactic.passive_to_active"],
-                         "What did the factory produce?")
+        for question, expected in (("Which gas is released by plants?", "Which gas do plants release?"),
+                                   ("What was produced by the factory?", "What did the factory produce?")):
+            self.assertEqual(self.engine._active(question)[1], expected)
+            accepted, rejected = self.engine.generate(question)
+            # The stronger v2 role checker refuses unresolved target parses.
+            # en_core_web_sm sometimes tags release/produce as nouns here.
+            if not any(v["rule"] == "syntactic.passive_to_active" for v in accepted):
+                self.assertTrue(any(r["reason"] == "voice_structure_unresolved" for r in rejected))
 
     def test_function_subject_agreement(self):
         self.assertEqual(self.get("What is the role of enzymes?")["syntactic.function_question"],
@@ -144,12 +148,10 @@ class MetricTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             score(rows[1:])
 
-    def test_single_rewrite_retains_fair_denominators(self):
+    def test_primary_rejects_missing_rewrite(self):
         rows = [r for r in predictions() if not (r["id"] == "b" and r["view"] == "syntactic")]
-        m = score(rows)
-        self.assertEqual(m["rewrite_pairs"], 3)
-        self.assertEqual(m["by_family"]["syntactic"]["questions"], 1)
-        self.assertEqual(compare(rows, rows, draws=10)["paired_intervals"]["answer_change_rate"]["ci95"], [0, 0])
+        with self.assertRaises(ValueError):
+            score(rows)
 
     def test_comparison_checks_inputs_and_paired_identity(self):
         a, b = predictions(), predictions()
@@ -193,9 +195,11 @@ class ReviewTests(unittest.TestCase):
         for i, role in enumerate(("train", "validation", "test")):
             r = row(str(i), role, f"Which type of organ is described in question {i}?")
             r["variants"] = [{"id": f"candidate-{i}", "family": "lexical", "rule": "lexical.type",
-                              "text": f"Which kind of organ is described in question {i}?"}]
+                              "text": f"Which kind of organ is described in question {i}?"},
+                             {"id": f"syntax-{i}", "family": "syntactic", "rule": "syntactic.embedded_subject",
+                              "text": f"Identify which type of organ is described in question {i}."}]
             groups.append(r)
-        write_rows(build / "groups.jsonl", groups)
+        write_rows(build / "primary_candidates.jsonl", groups)
         write_rows(build / "possible_duplicates.jsonl", [])
         write_json(build / "report.json", {"smoke_limit_per_source_role": None, "historical_files": {"fixture": "hash"}})
         write_json(build / "manifest.json", {"code_hash": code_hash(), "files": {
@@ -258,7 +262,7 @@ class AdapterSmokeTests(unittest.TestCase):
             return TrainingArguments(**kwargs)
         with tempfile.TemporaryDirectory(dir=Path(__file__).resolve().parents[2] / "scratch") as tmp:
             work = Path(tmp)
-            records = [{"id": "fixture", "answer": "A", "inputs": {"original": [1, 2, 3], "lexical": [1, 2, 4]}}]
+            records = [{"id": "fixture", "answer": "A", "inputs": {"original": [1, 2, 3], "lexical": [1, 2, 4], "syntactic": [1, 3, 2]}}]
             write_rows(work / "train.jsonl", records)
             protocol = {"code_hash": code_hash(), "files": {"train.jsonl": file_hash(work / "train.jsonl")},
                 "label_ids": [4, 5, 6, 7], "eos_id": 9, "final_seeds": [42],

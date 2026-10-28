@@ -24,6 +24,18 @@ RULES = {
     "lexical.occurrence": (r"\btakes place\b(?! of)", "occurs",
                            "Replace the finite event-occurrence phrase, not 'takes the place of'."),
 }
+RULES.update({
+    "lexical.necessity": (r"\b(is|are|was|were) required\b", r"\1 needed", "Preserve an explicit necessity construction."),
+    "lexical.before": (r"\bprior to\b", "before", "Preserve temporal precedence without adding a definition."),
+    "lexical.after": (r"\bsubsequent to\b", "after", "Preserve temporal succession."),
+    "lexical.simultaneous": (r"\bat the same time\b(?! as)", "simultaneously", "Preserve simultaneous timing; not an as-complement."),
+    "lexical.cause_phrase": (r"\bbecause of\b", "as a result of", "Preserve an explicit causal preposition and its complement."),
+    "lexical.increase_noun": (r"\ban increase in\b", "a rise in", "Preserve the noun construction and unchanged measured property."),
+    "lexical.necessity_present": (r"\brequires\b", "needs", "Present-tense necessity verb only; checked against the parse."),
+    "lexical.necessity_base": (r"\brequire\b", "need", "Base-form necessity verb only; checked against the parse."),
+    "lexical.main_relation": (r"\bmain (?=(?:function|purpose|cause|reason)\b)", "primary ", "Restricted academic relation phrase, not arbitrary main/primary replacement."),
+})
+SHALLOW_RULES = {"lexical.following", "syntactic.choice_fronting"}
 VOICE_VERBS = frozenset("absorb carry cause control form measure produce release transport".split())
 SCOPE = frozenset("not n't never no none neither nor except only all every each any some both either most least more less fewer few many much several little enough always sometimes usually may might can could would should must will shall".split())
 PRONOUNS = frozenset("he she it they him her them his its their this that these those we you i us our your".split())
@@ -65,6 +77,33 @@ class Engine:
                             for forms in lemminflect.getAllInflections(verb).values() for form in forms}
         self.environment = {"spacy": spacy.__version__, "parser": self.nlp.meta,
                             "lemminflect": getattr(lemminflect, "__version__", "unknown")}
+
+    def _roles(self, question):
+        """Recognize the restricted two-participant voice construction."""
+        doc = self.nlp(question)
+        if len(list(doc.sents)) != 1:
+            return None
+        root = next(t for t in doc if t.head == t)
+        subjects = [t for t in root.children if t.dep_ in {"nsubj", "nsubjpass"}]
+        if len(subjects) != 1:
+            return None
+        passive = any(t.dep_ == "auxpass" for t in root.children)
+        if passive:
+            by = [t for t in root.children if t.text.lower() == "by" and t.dep_ in {"agent", "prep"}]
+            actors = [t for prep in by for t in prep.children if t.dep_ in {"pobj", "pcomp"}]
+            patients = subjects
+        else:
+            actors = subjects
+            patients = [t for t in root.children if t.dep_ == "dobj"]
+        if len(actors) != 1 or len(patients) != 1:
+            return None
+        def phrase(token):
+            values = list(token.subtree)
+            return normalized(doc[values[0].i:values[-1].i + 1].text)
+        actor, patient = phrase(actors[0]), phrase(patients[0])
+        return {"predicate": root.lemma_, "actor": actor, "patient": patient,
+                "requested_role": "actor" if actor.startswith(("what", "which")) else "patient" if patient.startswith(("what", "which")) else None,
+                "tense": "past" if root.tag_ == "VBD" or any(t.text in {"did", "was", "were"} for t in root.children) else "present"}
 
     def _voice(self, question):
         if not re.match(r"^(What|Which)\b", question) or not question.endswith("?"):
@@ -202,7 +241,9 @@ class Engine:
         if set(normalized(question).split()) & PRONOUNS or any(c in question for c in ';:\"()'):
             return None
         doc = self.nlp(question)
-        comma = next(t.i for t in doc if t.text == ",")
+        comma = next((t.i for t in doc if t.text == ","), None)
+        if comma is None:
+            return None
         clauses = [t for t in doc if t.dep_ == "advcl" and any(c.dep_ == "mark" and c.i == 0 for c in t.children)]
         if len(list(doc.sents)) != 1 or len(clauses) != 1:
             return None
@@ -211,8 +252,97 @@ class Engine:
             return None
         return "syntactic.condition_last", f"{main[0].upper() + main[1:]} {condition[0].lower() + condition[1:]}?"
 
-    def generate(self, question, choices=()):
+    def _embedded(self, question):
+        """Embed a subject WH question with unchanged argument order.
+
+        Object questions use explicitly checked do/modal auxiliary inversion.
+        No filler is returned for an unsupported parse.
+        """
+        if not question.startswith(("What ", "Which ", "How many ", "How much ")) or "of the following" in question:
+            return None
+        doc = self.nlp(question)
+        if len(list(doc.sents)) != 1:
+            return None
+        wh = doc[0]
+        head = wh
+        while head.dep_ in {"det", "advmod", "amod"} and head.head != head:
+            head = head.head
+        if any(t.dep_ in {"ccomp", "csubj", "parataxis"} for t in doc):
+            return None
+        if head.dep_ in {"nsubj", "nsubjpass"} and head.head.head == head.head:
+            if head == wh and head.head.lemma_ == "be":
+                return None  # ambiguous copular WH assignment in the small parser
+            # WH-subject word order is identical in direct/embedded questions.
+            return "syntactic.embedded_subject", "Identify " + question[0].lower() + question[1:-1].rstrip() + "."
+        root = next(t for t in doc if t.head == t)
+        subjects = [t for t in root.children if t.dep_ == "nsubj"]
+        auxiliaries = [t for t in root.children if t.dep_ == "aux"]
+        allowed_aux = {"do", "does", "did", "will", "would", "can", "could", "may", "might", "should", "must"}
+        if (head.dep_ != "dobj" or len(subjects) != 1 or len(auxiliaries) != 1
+                or auxiliaries[0].text not in allowed_aux or root.tag_ != "VB"):
+            return None
+        if any(t.dep_ in {"neg", "conj", "advcl", "relcl"} for t in doc):
+            return None
+        subject, wh_phrase = list(subjects[0].subtree), list(head.subtree)
+        if ([t.i for t in wh_phrase] != list(range(auxiliaries[0].i))
+                or [t.i for t in subject] != list(range(auxiliaries[0].i + 1, root.i))):
+            return None
+        aux_text = auxiliaries[0].text
+        verb = root._.inflect({"do": "VBP", "does": "VBZ", "did": "VBD"}.get(aux_text, "VB"))
+        if aux_text not in {"do", "does", "did"}:
+            verb = aux_text + " " + verb if verb else None
+        if not verb:
+            return None
+        wh_text = doc[:auxiliaries[0].i].text
+        subj_text = doc[subject[0].i:root.i].text
+        if subject[0].text in {"A", "An", "The"}:
+            subj_text = subj_text[0].lower() + subj_text[1:]
+        rest = doc[root.i + 1:-1].text
+        return "syntactic.embedded_object", f"Identify {wh_text[0].lower() + wh_text[1:]} {subj_text} {verb}{' ' + rest if rest else ''}."
+
+    def _comparison(self, question):
+        inverse = {"heavier": "lighter", "lighter": "heavier", "older": "younger", "younger": "older",
+                   "larger": "smaller", "smaller": "larger", "denser": "less dense"}
+        noun = r"(?:[Bb]lock|[Oo]bject|[Ss]ample|[Rr]od|[Pp]lanet) [A-Z]|[A-Z][a-z]+"
+        match = re.fullmatch(rf"({noun}) is (heavier|lighter|older|younger|larger|smaller|denser) than ({noun})\. (.+\?)", question)
+        if not match:
+            return None
+        a, adjective, b, rest = match.groups()
+        if normalized(a) == normalized(b) or not rest.startswith(("Which ", "What ", "How ")):
+            return None
+        # Explicit named participants only; the asserted strict relation is
+        # reversed together with its arguments, not merely its adjective.
+        if a.startswith(("Block ", "Object ", "Sample ", "Rod ", "Planet ")):
+            a = a[0].lower() + a[1:]
+        return "syntactic.comparison_inverse", f"{b[0].upper() + b[1:]} is {inverse[adjective]} than {a}. {rest}"
+
+    def _fact_order(self, question):
+        # Keep this restricted to independent static properties of explicit
+        # labels; event sequences and cross-references are not interchangeable.
+        pieces = question.split(". ")
+        if len(pieces) != 3 or not pieces[2].startswith(("Which ", "What ", "How ")):
+            return None
+        facts = []
+        for text in pieces[:2]:
+            match = re.fullmatch(r"((?:Block|Object|Sample|Rod|Planet) [A-Z]) (has|is) (.+)", text)
+            if not match:
+                return None
+            if set(normalized(match[3]).split()) & (PRONOUNS | SCOPE | {"before", "after", "then", "because", "causes"}):
+                return None
+            doc = self.nlp(text)
+            roots = [t for t in doc if t.head == t]
+            if len(roots) != 1 or roots[0].lemma_ not in {"be", "have"} or any(t.dep_ in {"advcl", "ccomp", "relcl", "conj", "xcomp"} for t in doc):
+                return None
+            facts.append(match.groups())
+        if facts[0][0] == facts[1][0] or any(label.lower() in predicate.lower() for _, _, predicate in facts for label, _, _ in facts):
+            return None
+        return "syntactic.independent_fact_order", ". ".join([pieces[1], pieces[0], pieces[2]])
+
+    def propose(self, question):
+        """Construct text using the stem alone: no options, gold or model outputs."""
         proposals, rejected = [], []
+        if not question or question[0] in ".,;:!?" or "\ufffd" in question:
+            return [], [{"rule": "all", "reason": "malformed_source_start_or_replacement_character"}]
         # Quoted text, blanks and multiple questions need dedicated rules.
         if any(c in question for c in '\"“”_') or question.count("?") > 1:
             return [], [{"rule": "all", "reason": "quoted_blank_or_multiple_question"}]
@@ -222,6 +352,13 @@ class Engine:
                 or re.match(r"^(?:Is|Are|Was|Were|Do|Does|Did|Can|Could|Would|Will|Should|Has|Have|Had|May|Must)\b", question)):
             return [], [{"rule": "all", "reason": "missing_interrogative_structure"}]
         for rule, (pattern, replacement, _) in RULES.items():
+            if rule.startswith("lexical.necessity_") and re.search(pattern, question):
+                doc = self.nlp(question)
+                if not any(t.pos_ == "VERB" and t.lemma_ == "require" and t.text in {"require", "requires"} for t in doc):
+                    continue
+            if rule == "lexical.simultaneous" and "respectively at the same time" in question:
+                rejected.append({"rule": rule, "reason": "awkward_adjacent_adverbs"})
+                continue
             if rule == "lexical.called" and re.search(r"\b(?:he|she|they|you|we|I)\b", question):
                 continue
             if rule == "lexical.called" and re.search(r"\bcalled (?:for|on|upon|into|to)\b", question):
@@ -251,20 +388,53 @@ class Engine:
                 if rest and any(t.pos_ in {"VERB", "AUX"} for t in doc[end:]):
                     proposals.append(("syntactic.choice_fronting",
                                       f"{phrase[0].upper() + phrase[1:]}, which{match.group(1) or ''} {rest}"))
-        voice = self._voice(question)
+        # Preserve introductory facts verbatim; transform only the final question.
+        boundaries = list(re.finditer(r"(?<=[.!])\s+(?=(?:What|Which|How|If|When)\b)", question))
+        start = boundaries[-1].end() if boundaries else 0
+        prefix, tail = question[:start], question[start:]
+        voice = self._voice(tail)
         if voice:
-            proposals.append(voice)
-        for transformed in (self._active(question), self._function(question), self._condition(question)):
+            proposals.append((voice[0], prefix + voice[1]))
+        for transformed in (self._active(tail), self._function(tail), self._condition(tail), self._embedded(tail)):
+            if transformed:
+                proposals.append((transformed[0], prefix + transformed[1]))
+        for transformed in (self._comparison(question), self._fact_order(question)):
             if transformed:
                 proposals.append(transformed)
+        return proposals, rejected
+
+    def check(self, question, proposals, choices=()):
+        """Separate symmetric option/literal validation; never receives gold."""
+        rejected = []
         accepted, seen = [], set()
         for rule, text in proposals:
-            reason = candidate_guard(question, text, choices)
+            guard_text = text[:-1] + "?" if rule.startswith("syntactic.embedded_") else text
+            reason = candidate_guard(question, guard_text, choices)
+            structure = None
+            if not reason and rule in {"syntactic.subject_passive", "syntactic.object_passive", "syntactic.passive_to_active"}:
+                boundaries = list(re.finditer(r"(?<=[.!])\s+(?=(?:What|Which|How|If|When)\b)", question))
+                start = boundaries[-1].end() if boundaries else 0
+                structure = self._roles(question[start:])
+                target_structure = self._roles(text[start:])
+                if structure is None or target_structure is None:
+                    reason = "voice_structure_unresolved"
+                elif structure != target_structure:
+                    reason = "participant_or_requested_role_changed"
             if reason:
                 rejected.append({"rule": rule, "reason": reason})
             elif normalized(text) not in seen:
                 seen.add(normalized(text))
-                accepted.append({"id": digest([question, rule, text]), "family": rule.split(".")[0],
+                accepted.append({"id": digest(["v2", question, rule, text]), "family": rule.split(".")[0],
                                  "rule": rule, "text": text, "edits": edits(question, text),
+                                 "collection": "shallow_control" if rule in SHALLOW_RULES else "primary_candidate",
+                                 "preservation": {"rule_preconditions": rule,
+                                    "recognized_voice_structure": structure,
+                                    "requested_information": "unchanged by supported construction",
+                                    "scope_and_arguments": "retained; parser checks are not a semantic proof"},
                                  "status": "candidate", "checks": "explicit_rule_and_literal_checks"})
         return accepted, rejected
+
+    def generate(self, question, choices=()):
+        proposals, rejected = self.propose(question)
+        accepted, checked = self.check(question, proposals, choices)
+        return accepted, rejected + checked
