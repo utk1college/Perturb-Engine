@@ -47,6 +47,13 @@ and test, writes metrics automatically and ends with `lab-results/summary.csv`.
 It does not evaluate the training set. Rerun the same command after an interruption:
 completed groups are reused, and an incomplete final group is recomputed.
 
+When CacheRoot is supplied, the script clears an inherited TRANSFORMERS_CACHE
+override so every loader uses that cache. Before inference it checks both pinned
+model configurations and every safetensors weight shard. Without `-Offline`,
+missing files are downloaded before loading the models. A tokenizer cache alone
+is not enough to run a model. Updating this PowerShell-only check does not change
+prepared token IDs or invalidate an existing Python inference protocol.
+
 ## Fresh environment if the fast path is unavailable
 
 Python 3.11 and a working NVIDIA driver compatible with CUDA 12.6 are required.

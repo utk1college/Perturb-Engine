@@ -14,6 +14,8 @@ if ($CacheRoot) {
     $env:HF_HOME = $CacheRoot
     $env:HF_HUB_CACHE = Join-Path $CacheRoot 'hub'
     $env:HUGGINGFACE_HUB_CACHE = $env:HF_HUB_CACHE
+    # Transformers can otherwise prefer a stale inherited cache over HF_HOME.
+    Remove-Item Env:TRANSFORMERS_CACHE -ErrorAction SilentlyContinue
 }
 $env:PYTHONUTF8 = '1'
 $env:TOKENIZERS_PARALLELISM = 'false'
@@ -29,6 +31,36 @@ if (-not (Test-Path -LiteralPath 'data/educational/manifest.json')) {
 Invoke-PythonChecked -CommandArgs @('-m','rule_benchmark.lab_inference','check')
 $offlineArgs = @()
 if ($Offline) { $offlineArgs = @('--offline') }
+$cacheCheck = @'
+import json, os, sys
+from pathlib import Path
+from huggingface_hub import hf_hub_download
+from huggingface_hub.utils import LocalEntryNotFoundError, EntryNotFoundError
+from rule_benchmark.lab_inference import MODELS
+offline = sys.argv[1] == 'offline'
+for name, spec in MODELS.items():
+    def fetch(filename):
+        return hf_hub_download(spec['repo'], filename, revision=spec['revision'],
+            cache_dir=os.environ.get('HF_HUB_CACHE'), local_files_only=offline)
+    print('Checking complete model files: ' + name, flush=True)
+    try:
+        fetch('config.json')
+        try:
+            index = json.loads(Path(fetch('model.safetensors.index.json')).read_text())
+        except (LocalEntryNotFoundError, EntryNotFoundError):
+            fetch('model.safetensors')
+        else:
+            for shard in sorted(set(index['weight_map'].values())):
+                fetch(shard)
+    except Exception as error:
+        print('Model files unavailable for ' + name + ': ' + str(error), flush=True)
+        print('If this cache is incomplete, rerun without -Offline to download the pinned files. Llama needs an authorized Hugging Face login.', flush=True)
+        sys.exit(1)
+print('Both models have configuration and weight files available.', flush=True)
+'@
+$cacheMode = 'online'
+if ($Offline) { $cacheMode = 'offline' }
+Invoke-PythonChecked -CommandArgs @('-c',$cacheCheck,$cacheMode)
 if (-not (Test-Path -LiteralPath 'lab-results/protocol.json')) {
     Invoke-PythonChecked -CommandArgs (@('-m','rule_benchmark.lab_inference','prepare') + $offlineArgs)
 }
