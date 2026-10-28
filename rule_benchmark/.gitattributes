@@ -1,0 +1,4 @@
+# Keep source hashes stable across Windows and Linux checkouts.
+*.py text eol=lf
+*.json text eol=lf
+*.md text eol=lf

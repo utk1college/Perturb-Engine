@@ -1,0 +1,818 @@
+{
+  "status": "unreviewed_candidates",
+  "smoke_limit_per_source_role": null,
+  "source_manifest_sha256": "f05dbd9cd1fadea0606dbe53c18db4ac0faac99290b148349b0517945d3b2b0f",
+  "code_hash": "a1cc4dbb2e0ecffd7c8ce05ffed1131fb6ae78b407c4d1be257bc1e2ea11b9f6",
+  "historical_files": {
+    "benchmark\\data\\test_suite_v2.json": "48bba6fc675b7c3eb7539bac968b552c0e6a0e351311ccb69c5bb9e2e6baf73c",
+    "benchmark\\data\\phase2_test_suite.json": "cdad5c184b2c1b4597e25fd5dfcf8b954f7064903399fe33d882e83952743aca",
+    "scratch\\preservation-20261016\\bank-inputs\\train.bank.json": "1e9db5571ef29b7792687f8603d568eaa2f51d46d4f4934057acf93b6326166f",
+    "scratch\\preservation-20261016\\bank-inputs\\dev.bank.json": "89d093f5635bdd43f3bb9cef8fcd46412513cb78a10202c08c2d7e2ad42b8ca0",
+    "scratch\\preservation-20261016\\bank-inputs\\test.bank.json": "5adde86c7eb357d56241f2450da004a1c19e6b24431fcf3fc2f8cd9897d1c6d7",
+    "scratch\\preservation-20261016\\bank-inputs\\transfer.bank.json": "77ab28f73ac773aa17065356db5a54aabd2c3b33eaba5eea8e981cb795033146"
+  },
+  "historical_question_count": 5663,
+  "raw_questions": 139004,
+  "excluded": 5512,
+  "attempted": 133496,
+  "retained_after_variant_collision_check": 133492,
+  "variant_collision_exclusions": 4,
+  "coverage": [
+    {
+      "source": "allenai/ai2_arc",
+      "config": "ARC-Challenge",
+      "role": "rule_development",
+      "attempted": 82,
+      "with_any": 10,
+      "with_lexical": 10,
+      "with_syntactic": 3,
+      "with_both": 3
+    },
+    {
+      "source": "allenai/ai2_arc",
+      "config": "ARC-Challenge",
+      "role": "test",
+      "attempted": 931,
+      "with_any": 109,
+      "with_lexical": 109,
+      "with_syntactic": 37,
+      "with_both": 37
+    },
+    {
+      "source": "allenai/ai2_arc",
+      "config": "ARC-Challenge",
+      "role": "train",
+      "attempted": 861,
+      "with_any": 115,
+      "with_lexical": 115,
+      "with_syntactic": 43,
+      "with_both": 43
+    },
+    {
+      "source": "allenai/ai2_arc",
+      "config": "ARC-Challenge",
+      "role": "validation",
+      "attempted": 219,
+      "with_any": 30,
+      "with_lexical": 30,
+      "with_syntactic": 8,
+      "with_both": 8
+    },
+    {
+      "source": "allenai/ai2_arc",
+      "config": "ARC-Easy",
+      "role": "rule_development",
+      "attempted": 165,
+      "with_any": 20,
+      "with_lexical": 19,
+      "with_syntactic": 13,
+      "with_both": 12
+    },
+    {
+      "source": "allenai/ai2_arc",
+      "config": "ARC-Easy",
+      "role": "test",
+      "attempted": 2059,
+      "with_any": 227,
+      "with_lexical": 223,
+      "with_syntactic": 85,
+      "with_both": 81
+    },
+    {
+      "source": "allenai/ai2_arc",
+      "config": "ARC-Easy",
+      "role": "train",
+      "attempted": 1586,
+      "with_any": 199,
+      "with_lexical": 195,
+      "with_syntactic": 83,
+      "with_both": 79
+    },
+    {
+      "source": "allenai/ai2_arc",
+      "config": "ARC-Easy",
+      "role": "validation",
+      "attempted": 450,
+      "with_any": 47,
+      "with_lexical": 47,
+      "with_syntactic": 13,
+      "with_both": 13
+    },
+    {
+      "source": "allenai/openbookqa",
+      "config": "main",
+      "role": "rule_development",
+      "attempted": 440,
+      "with_any": 14,
+      "with_lexical": 13,
+      "with_syntactic": 11,
+      "with_both": 10
+    },
+    {
+      "source": "allenai/openbookqa",
+      "config": "main",
+      "role": "test",
+      "attempted": 416,
+      "with_any": 5,
+      "with_lexical": 5,
+      "with_syntactic": 2,
+      "with_both": 2
+    },
+    {
+      "source": "allenai/openbookqa",
+      "config": "main",
+      "role": "train",
+      "attempted": 4065,
+      "with_any": 96,
+      "with_lexical": 88,
+      "with_syntactic": 62,
+      "with_both": 54
+    },
+    {
+      "source": "allenai/openbookqa",
+      "config": "main",
+      "role": "validation",
+      "attempted": 443,
+      "with_any": 2,
+      "with_lexical": 1,
+      "with_syntactic": 1,
+      "with_both": 0
+    },
+    {
+      "source": "allenai/sciq",
+      "config": "data",
+      "role": "rule_development",
+      "attempted": 1030,
+      "with_any": 82,
+      "with_lexical": 82,
+      "with_syntactic": 0,
+      "with_both": 0
+    },
+    {
+      "source": "allenai/sciq",
+      "config": "data",
+      "role": "test",
+      "attempted": 536,
+      "with_any": 53,
+      "with_lexical": 52,
+      "with_syntactic": 1,
+      "with_both": 0
+    },
+    {
+      "source": "allenai/sciq",
+      "config": "data",
+      "role": "train",
+      "attempted": 9351,
+      "with_any": 847,
+      "with_lexical": 838,
+      "with_syntactic": 9,
+      "with_both": 0
+    },
+    {
+      "source": "allenai/sciq",
+      "config": "data",
+      "role": "validation",
+      "attempted": 801,
+      "with_any": 67,
+      "with_lexical": 67,
+      "with_syntactic": 0,
+      "with_both": 0
+    },
+    {
+      "source": "cais/mmlu",
+      "config": "all",
+      "role": "transfer",
+      "attempted": 12652,
+      "with_any": 2501,
+      "with_lexical": 2489,
+      "with_syntactic": 1182,
+      "with_both": 1170
+    },
+    {
+      "source": "ehovy/race",
+      "config": "all",
+      "role": "rule_development",
+      "attempted": 8658,
+      "with_any": 852,
+      "with_lexical": 842,
+      "with_syntactic": 744,
+      "with_both": 734
+    },
+    {
+      "source": "ehovy/race",
+      "config": "all",
+      "role": "test",
+      "attempted": 4915,
+      "with_any": 503,
+      "with_lexical": 497,
+      "with_syntactic": 445,
+      "with_both": 439
+    },
+    {
+      "source": "ehovy/race",
+      "config": "all",
+      "role": "train",
+      "attempted": 78974,
+      "with_any": 7892,
+      "with_lexical": 7798,
+      "with_syntactic": 7012,
+      "with_both": 6918
+    },
+    {
+      "source": "ehovy/race",
+      "config": "all",
+      "role": "validation",
+      "attempted": 4862,
+      "with_any": 444,
+      "with_lexical": 440,
+      "with_syntactic": 396,
+      "with_both": 392
+    }
+  ],
+  "rules": {
+    "lexical.following": 12594,
+    "syntactic.choice_fronting": 9995,
+    "lexical.type": 967,
+    "syntactic.subject_passive": 7,
+    "lexical.called": 226,
+    "syntactic.condition_last": 41,
+    "syntactic.function_question": 100,
+    "lexical.occurrence": 43,
+    "lexical.purpose": 109,
+    "lexical.approximately": 20,
+    "lexical.composition": 43,
+    "syntactic.passive_to_active": 5,
+    "syntactic.object_passive": 2
+  },
+  "rejection_reasons": {
+    "requires_complete_question": 12044,
+    "no_applicable_accepted_rule": 119381,
+    "quoted_blank_or_multiple_question": 54496,
+    "missing_interrogative_structure": 622,
+    "malformed_spacing": 212,
+    "awkward_naming_question": 18,
+    "source_do_auxiliary_with_inflected_verb": 2
+  },
+  "possible_duplicate_pairs_to_review": 4,
+  "environment": {
+    "spacy": "3.8.14",
+    "parser": {
+      "lang": "en",
+      "name": "core_web_sm",
+      "version": "3.8.0",
+      "description": "English pipeline optimized for CPU. Components: tok2vec, tagger, parser, senter, ner, attribute_ruler, lemmatizer.",
+      "author": "Explosion",
+      "email": "contact@explosion.ai",
+      "url": "https://explosion.ai",
+      "license": "MIT",
+      "spacy_version": ">=3.8.0,<3.9.0",
+      "spacy_git_version": "5010fcbd3",
+      "vectors": {
+        "width": 0,
+        "vectors": 0,
+        "keys": 0,
+        "name": null,
+        "mode": "default"
+      },
+      "labels": {
+        "tok2vec": [],
+        "tagger": [
+          "$",
+          "''",
+          ",",
+          "-LRB-",
+          "-RRB-",
+          ".",
+          ":",
+          "ADD",
+          "AFX",
+          "CC",
+          "CD",
+          "DT",
+          "EX",
+          "FW",
+          "HYPH",
+          "IN",
+          "JJ",
+          "JJR",
+          "JJS",
+          "LS",
+          "MD",
+          "NFP",
+          "NN",
+          "NNP",
+          "NNPS",
+          "NNS",
+          "PDT",
+          "POS",
+          "PRP",
+          "PRP$",
+          "RB",
+          "RBR",
+          "RBS",
+          "RP",
+          "SYM",
+          "TO",
+          "UH",
+          "VB",
+          "VBD",
+          "VBG",
+          "VBN",
+          "VBP",
+          "VBZ",
+          "WDT",
+          "WP",
+          "WP$",
+          "WRB",
+          "XX",
+          "_SP",
+          "``"
+        ],
+        "parser": [
+          "ROOT",
+          "acl",
+          "acomp",
+          "advcl",
+          "advmod",
+          "agent",
+          "amod",
+          "appos",
+          "attr",
+          "aux",
+          "auxpass",
+          "case",
+          "cc",
+          "ccomp",
+          "compound",
+          "conj",
+          "csubj",
+          "csubjpass",
+          "dative",
+          "dep",
+          "det",
+          "dobj",
+          "expl",
+          "intj",
+          "mark",
+          "meta",
+          "neg",
+          "nmod",
+          "npadvmod",
+          "nsubj",
+          "nsubjpass",
+          "nummod",
+          "oprd",
+          "parataxis",
+          "pcomp",
+          "pobj",
+          "poss",
+          "preconj",
+          "predet",
+          "prep",
+          "prt",
+          "punct",
+          "quantmod",
+          "relcl",
+          "xcomp"
+        ],
+        "attribute_ruler": [],
+        "lemmatizer": [],
+        "ner": [
+          "CARDINAL",
+          "DATE",
+          "EVENT",
+          "FAC",
+          "GPE",
+          "LANGUAGE",
+          "LAW",
+          "LOC",
+          "MONEY",
+          "NORP",
+          "ORDINAL",
+          "ORG",
+          "PERCENT",
+          "PERSON",
+          "PRODUCT",
+          "QUANTITY",
+          "TIME",
+          "WORK_OF_ART"
+        ]
+      },
+      "pipeline": [
+        "tok2vec",
+        "tagger",
+        "parser",
+        "attribute_ruler",
+        "lemmatizer"
+      ],
+      "components": [
+        "tok2vec",
+        "tagger",
+        "parser",
+        "senter",
+        "attribute_ruler",
+        "lemmatizer",
+        "ner"
+      ],
+      "disabled": [
+        "senter",
+        "ner"
+      ],
+      "performance": {
+        "token_acc": 0.9986194413,
+        "token_p": 0.9956819193,
+        "token_r": 0.9957659295000001,
+        "token_f": 0.9957239226000001,
+        "tag_acc": 0.9729372620000001,
+        "sents_p": 0.9200841934,
+        "sents_r": 0.8939244013000001,
+        "sents_f": 0.9068156724,
+        "dep_uas": 0.9176955214,
+        "dep_las": 0.8991533598,
+        "dep_las_per_type": {
+          "prep": {
+            "p": 0.8541604085000001,
+            "r": 0.8631379245,
+            "f": 0.8586257006
+          },
+          "det": {
+            "p": 0.9768729642,
+            "r": 0.9782271875,
+            "f": 0.9775496068
+          },
+          "pobj": {
+            "p": 0.9620664033,
+            "r": 0.966071078,
+            "f": 0.9640645819
+          },
+          "nsubj": {
+            "p": 0.9573684677000001,
+            "r": 0.9454983571000001,
+            "f": 0.9513963894
+          },
+          "aux": {
+            "p": 0.9792295402000001,
+            "r": 0.982106294,
+            "f": 0.9806658074000001
+          },
+          "advmod": {
+            "p": 0.8525198045,
+            "r": 0.8510853104,
+            "f": 0.8518019535
+          },
+          "relcl": {
+            "p": 0.7660107335,
+            "r": 0.776850508,
+            "f": 0.7713925419000001
+          },
+          "root": {
+            "p": 0.9179682195000001,
+            "r": 0.8917474767,
+            "f": 0.9046678936
+          },
+          "xcomp": {
+            "p": 0.8814035088000001,
+            "r": 0.9016511127,
+            "f": 0.8914123492
+          },
+          "amod": {
+            "p": 0.9161996611000001,
+            "r": 0.9109167477000001,
+            "f": 0.9135505669
+          },
+          "compound": {
+            "p": 0.916113822,
+            "r": 0.9305524616,
+            "f": 0.9232766957
+          },
+          "poss": {
+            "p": 0.9741586538,
+            "r": 0.9788647343,
+            "f": 0.9765060241
+          },
+          "ccomp": {
+            "p": 0.7786216062,
+            "r": 0.8352342159,
+            "f": 0.8059349514
+          },
+          "attr": {
+            "p": 0.8972491909,
+            "r": 0.9327165685000001,
+            "f": 0.9146391753
+          },
+          "case": {
+            "p": 0.9782608696,
+            "r": 0.9909909910000001,
+            "f": 0.9845847837
+          },
+          "mark": {
+            "p": 0.9028511088000001,
+            "r": 0.906200318,
+            "f": 0.9045226131
+          },
+          "intj": {
+            "p": 0.6679841897000001,
+            "r": 0.619047619,
+            "f": 0.6425855513000001
+          },
+          "advcl": {
+            "p": 0.6656519533,
+            "r": 0.6607907328,
+            "f": 0.6632124352000001
+          },
+          "cc": {
+            "p": 0.8345964153000001,
+            "r": 0.8298050472,
+            "f": 0.8321938347000001
+          },
+          "neg": {
+            "p": 0.9475786321,
+            "r": 0.9523331661000001,
+            "f": 0.9499499499
+          },
+          "conj": {
+            "p": 0.7649689441,
+            "r": 0.7751762336,
+            "f": 0.7700387645
+          },
+          "nsubjpass": {
+            "p": 0.9159021407,
+            "r": 0.9215384615000001,
+            "f": 0.9187116564000001
+          },
+          "auxpass": {
+            "p": 0.9494232476000001,
+            "r": 0.9749430524,
+            "f": 0.9620139357
+          },
+          "dobj": {
+            "p": 0.9231431478000001,
+            "r": 0.9399155311,
+            "f": 0.9314538419
+          },
+          "nummod": {
+            "p": 0.9353284301,
+            "r": 0.9313131313,
+            "f": 0.9333164621000001
+          },
+          "npadvmod": {
+            "p": 0.7748267898000001,
+            "r": 0.7150976909,
+            "f": 0.7437650102000001
+          },
+          "prt": {
+            "p": 0.8148760331,
+            "r": 0.8835125448000001,
+            "f": 0.8478073947
+          },
+          "pcomp": {
+            "p": 0.8693820225000001,
+            "r": 0.8669467787,
+            "f": 0.8681626928
+          },
+          "expl": {
+            "p": 0.9789029536,
+            "r": 0.9935760171,
+            "f": 0.9861849097000001
+          },
+          "acl": {
+            "p": 0.7417295415,
+            "r": 0.6972176759000001,
+            "f": 0.7187851519
+          },
+          "agent": {
+            "p": 0.8994889267,
+            "r": 0.9462365591,
+            "f": 0.9222707424000001
+          },
+          "dative": {
+            "p": 0.7669172932,
+            "r": 0.7018348624,
+            "f": 0.7329341317
+          },
+          "acomp": {
+            "p": 0.9132441163,
+            "r": 0.8975056689,
+            "f": 0.9053064959
+          },
+          "dep": {
+            "p": 0.3686006826,
+            "r": 0.1753246753,
+            "f": 0.23762376240000002
+          },
+          "csubj": {
+            "p": 0.7039106145,
+            "r": 0.7455621302000001,
+            "f": 0.724137931
+          },
+          "quantmod": {
+            "p": 0.8625336927,
+            "r": 0.7798537774000001,
+            "f": 0.8191126280000001
+          },
+          "nmod": {
+            "p": 0.7528868360000001,
+            "r": 0.5959780622,
+            "f": 0.6653061224
+          },
+          "appos": {
+            "p": 0.6866606983,
+            "r": 0.6655097614000001,
+            "f": 0.6759198061
+          },
+          "predet": {
+            "p": 0.8406374502,
+            "r": 0.9055793991000001,
+            "f": 0.8719008264
+          },
+          "preconj": {
+            "p": 0.5591397849,
+            "r": 0.6046511628,
+            "f": 0.5810055866
+          },
+          "oprd": {
+            "p": 0.8287671233,
+            "r": 0.7223880597,
+            "f": 0.7719298246
+          },
+          "parataxis": {
+            "p": 0.5860215054,
+            "r": 0.4728850325,
+            "f": 0.5234093637
+          },
+          "meta": {
+            "p": 0.8,
+            "r": 0.4615384615,
+            "f": 0.5853658537
+          },
+          "csubjpass": {
+            "p": 0.625,
+            "r": 0.8333333333,
+            "f": 0.7142857143
+          }
+        },
+        "ents_p": 0.8429743795,
+        "ents_r": 0.8436498397000001,
+        "ents_f": 0.8433119744,
+        "ents_per_type": {
+          "DATE": {
+            "p": 0.8531038722000001,
+            "r": 0.8812698413000001,
+            "f": 0.8669581512000001
+          },
+          "GPE": {
+            "p": 0.9142205757,
+            "r": 0.8948396095000001,
+            "f": 0.9044262757
+          },
+          "ORDINAL": {
+            "p": 0.7741046832,
+            "r": 0.8726708075,
+            "f": 0.8204379562
+          },
+          "ORG": {
+            "p": 0.7904834996000001,
+            "r": 0.8191940615000001,
+            "f": 0.8045827366
+          },
+          "CARDINAL": {
+            "p": 0.8149386845000001,
+            "r": 0.8692033294,
+            "f": 0.8411967779
+          },
+          "FAC": {
+            "p": 0.3904761905,
+            "r": 0.3153846154,
+            "f": 0.3489361702
+          },
+          "PERSON": {
+            "p": 0.8574969021000001,
+            "r": 0.9033942559,
+            "f": 0.8798474253
+          },
+          "NORP": {
+            "p": 0.9031224980000001,
+            "r": 0.9024000000000001,
+            "f": 0.9027611044
+          },
+          "TIME": {
+            "p": 0.7454545455,
+            "r": 0.7192982456,
+            "f": 0.7321428571
+          },
+          "LOC": {
+            "p": 0.7356321839000001,
+            "r": 0.6114649682000001,
+            "f": 0.667826087
+          },
+          "MONEY": {
+            "p": 0.915274463,
+            "r": 0.9055489965,
+            "f": 0.9103857567
+          },
+          "QUANTITY": {
+            "p": 0.8153846154000001,
+            "r": 0.5824175824,
+            "f": 0.6794871795
+          },
+          "WORK_OF_ART": {
+            "p": 0.47445255470000003,
+            "r": 0.3350515464,
+            "f": 0.3927492447
+          },
+          "EVENT": {
+            "p": 0.6341463415,
+            "r": 0.29885057470000004,
+            "f": 0.40625000000000006
+          },
+          "LAW": {
+            "p": 0.44642857140000003,
+            "r": 0.390625,
+            "f": 0.4166666667
+          },
+          "PERCENT": {
+            "p": 0.9153354633,
+            "r": 0.8774885145,
+            "f": 0.8960125098
+          },
+          "LANGUAGE": {
+            "p": 0.7692307692,
+            "r": 0.625,
+            "f": 0.6896551724000001
+          },
+          "PRODUCT": {
+            "p": 0.5287356322,
+            "r": 0.2180094787,
+            "f": 0.3087248322
+          }
+        },
+        "speed": 9426.1029865937
+      },
+      "sources": [
+        {
+          "name": "OntoNotes 5",
+          "url": "https://catalog.ldc.upenn.edu/LDC2013T19",
+          "license": "commercial (licensed by Explosion)",
+          "author": "Ralph Weischedel, Martha Palmer, Mitchell Marcus, Eduard Hovy, Sameer Pradhan, Lance Ramshaw, Nianwen Xue, Ann Taylor, Jeff Kaufman, Michelle Franchini, Mohammed El-Bachouti, Robert Belvin, Ann Houston"
+        },
+        {
+          "name": "ClearNLP Constituent-to-Dependency Conversion",
+          "url": "https://github.com/clir/clearnlp-guidelines/blob/master/md/components/dependency_conversion.md",
+          "license": "Citation provided for reference, no code packaged with model",
+          "author": "Emory University"
+        },
+        {
+          "name": "WordNet 3.0",
+          "url": "https://wordnet.princeton.edu/",
+          "author": "Princeton University",
+          "license": "WordNet 3.0 License"
+        }
+      ],
+      "requirements": []
+    },
+    "lemminflect": "0.2.3"
+  },
+  "lexical_rule_definitions": {
+    "lexical.following": [
+      "\\b([Ww]hich|[Ww]hat)( one)? of the following\\b",
+      "\\1\\2 of these",
+      "Replace the answer-list reference; following must refer to the supplied choices."
+    ],
+    "lexical.type": [
+      "\\b([Ww]hat|[Ww]hich) type of\\b",
+      "\\1 kind of",
+      "Change the question's category phrase, leaving the category and predicate intact."
+    ],
+    "lexical.called": [
+      "\\b(is|are|was|were) called\\b",
+      "\\1 referred to as",
+      "Naming construction only; quoted and context-dependent questions are skipped."
+    ],
+    "lexical.purpose": [
+      "\\bin order to (?=[a-z])",
+      "to ",
+      "Shorten an explicit purpose marker without changing its verb phrase."
+    ],
+    "lexical.approximately": [
+      "\\bapproximately (?=\\d)",
+      "about ",
+      "Preserve the approximation and its unchanged numerical value."
+    ],
+    "lexical.composition": [
+      "\\b(is|are|was|were) made up of\\b",
+      "\\1 composed of",
+      "Composition construction; do not change the constituents."
+    ],
+    "lexical.occurrence": [
+      "\\btakes place\\b(?! of)",
+      "occurs",
+      "Replace the finite event-occurrence phrase, not 'takes the place of'."
+    ]
+  },
+  "limitations": [
+    "No independent human review yet",
+    "Exact checks do not detect all semantic duplicates",
+    "Parser checks cannot establish equivalence",
+    "Source errors can survive automatic checks"
+  ]
+}

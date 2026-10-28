@@ -1,0 +1,170 @@
+{
+  "files": [
+    {
+      "repo": "allenai/ai2_arc",
+      "revision": "210d026faf9955653af8916fad021475a3f00453",
+      "path": "raw\\allenai\\ai2_arc\\README.md",
+      "sha256": "4a293e352253d771604725c978adcea71ee6504e89ed40e1cb0024ecafa9b37e",
+      "license": [
+        "cc-by-sa-4.0"
+      ]
+    },
+    {
+      "repo": "allenai/ai2_arc",
+      "revision": "210d026faf9955653af8916fad021475a3f00453",
+      "path": "raw\\allenai\\ai2_arc\\ARC-Challenge\\test-00000-of-00001.parquet",
+      "sha256": "62f03257e737aed263f55c6abf87c7bb0028a44a6bdd2a26eb1279eb42c1d1e9",
+      "rows": 1172
+    },
+    {
+      "repo": "allenai/ai2_arc",
+      "revision": "210d026faf9955653af8916fad021475a3f00453",
+      "path": "raw\\allenai\\ai2_arc\\ARC-Challenge\\train-00000-of-00001.parquet",
+      "sha256": "e488c1587ffdcfc8443f916c53488a95cd471c5790e0746c6bfe4cecf20962cb",
+      "rows": 1119
+    },
+    {
+      "repo": "allenai/ai2_arc",
+      "revision": "210d026faf9955653af8916fad021475a3f00453",
+      "path": "raw\\allenai\\ai2_arc\\ARC-Challenge\\validation-00000-of-00001.parquet",
+      "sha256": "395a5c88d1580d69855fbaee9450270578df1ad5af6259771cd0a42c20e99f05",
+      "rows": 299
+    },
+    {
+      "repo": "allenai/ai2_arc",
+      "revision": "210d026faf9955653af8916fad021475a3f00453",
+      "path": "raw\\allenai\\ai2_arc\\ARC-Easy\\test-00000-of-00001.parquet",
+      "sha256": "4160597d618ae851c7eb04e281574f3f654776216ac6b6641588d64527b47177",
+      "rows": 2376
+    },
+    {
+      "repo": "allenai/ai2_arc",
+      "revision": "210d026faf9955653af8916fad021475a3f00453",
+      "path": "raw\\allenai\\ai2_arc\\ARC-Easy\\train-00000-of-00001.parquet",
+      "sha256": "b315db8a4be597dc7daa50a4e70d48dd7c990c32085629e6ccd8c926beaa80b5",
+      "rows": 2251
+    },
+    {
+      "repo": "allenai/ai2_arc",
+      "revision": "210d026faf9955653af8916fad021475a3f00453",
+      "path": "raw\\allenai\\ai2_arc\\ARC-Easy\\validation-00000-of-00001.parquet",
+      "sha256": "ed890ff1e4cef7a7140d3a30dcea3ed2c9d467c6458f447ad9ef0176d8dcbb74",
+      "rows": 570
+    },
+    {
+      "repo": "allenai/openbookqa",
+      "revision": "388097ea7776314e93a529163e0fea805b8a6454",
+      "path": "raw\\allenai\\openbookqa\\README.md",
+      "sha256": "a58e68a31e20e7cbac02f80f44f3282ffbb8a40aeb20488670e5ffa975687960",
+      "license": [
+        "unknown"
+      ]
+    },
+    {
+      "repo": "allenai/openbookqa",
+      "revision": "388097ea7776314e93a529163e0fea805b8a6454",
+      "path": "raw\\allenai\\openbookqa\\main\\test-00000-of-00001.parquet",
+      "sha256": "cd5483e366daa230c1c87bbdc512d8b7229f14f6dd04d19fc8b1a3855aaaa8a3",
+      "rows": 500
+    },
+    {
+      "repo": "allenai/openbookqa",
+      "revision": "388097ea7776314e93a529163e0fea805b8a6454",
+      "path": "raw\\allenai\\openbookqa\\main\\train-00000-of-00001.parquet",
+      "sha256": "98148f8a54e62eb862346a75192d5fb824d6cbb68f2f59aecd793d39ecb5cd8b",
+      "rows": 4957
+    },
+    {
+      "repo": "allenai/openbookqa",
+      "revision": "388097ea7776314e93a529163e0fea805b8a6454",
+      "path": "raw\\allenai\\openbookqa\\main\\validation-00000-of-00001.parquet",
+      "sha256": "35370b9cfee8c1ff325ccc74adc434d12c47ca0ac3244aa87f3fa77069285206",
+      "rows": 500
+    },
+    {
+      "repo": "allenai/sciq",
+      "revision": "2c94ad3e1aafab77146f384e23536f97a4849815",
+      "path": "raw\\allenai\\sciq\\README.md",
+      "sha256": "f16f71b220a0e205672f6f0c8afb40e37f7a158541f759593745fe52162f8ad8",
+      "license": [
+        "cc-by-nc-3.0"
+      ]
+    },
+    {
+      "repo": "allenai/sciq",
+      "revision": "2c94ad3e1aafab77146f384e23536f97a4849815",
+      "path": "raw\\allenai\\sciq\\data\\test-00000-of-00001.parquet",
+      "sha256": "3a719356a29b127fc54ef3c7f51a034db4bd105d5717215e8c85d2aa58d60667",
+      "rows": 1000
+    },
+    {
+      "repo": "allenai/sciq",
+      "revision": "2c94ad3e1aafab77146f384e23536f97a4849815",
+      "path": "raw\\allenai\\sciq\\data\\train-00000-of-00001.parquet",
+      "sha256": "19644360954006d06e9ad3df07bddb34f8535c081b831d48f604603c713ac167",
+      "rows": 11679
+    },
+    {
+      "repo": "allenai/sciq",
+      "revision": "2c94ad3e1aafab77146f384e23536f97a4849815",
+      "path": "raw\\allenai\\sciq\\data\\validation-00000-of-00001.parquet",
+      "sha256": "455dd9f1d725cd3ecbce369799a2fbbdbbfecf51ab84a86d56ba3370dc847b8a",
+      "rows": 1000
+    },
+    {
+      "repo": "ehovy/race",
+      "revision": "2fec9fd81f1dc971569a9b729c43f2f0e6436637",
+      "path": "raw\\ehovy\\race\\README.md",
+      "sha256": "85af31bd82cc5738676e189be1f83b86a31d74c9870ed31516c4966b560af41b",
+      "license": [
+        "other"
+      ]
+    },
+    {
+      "repo": "ehovy/race",
+      "revision": "2fec9fd81f1dc971569a9b729c43f2f0e6436637",
+      "path": "raw\\ehovy\\race\\all\\test-00000-of-00001.parquet",
+      "sha256": "442e6b5f22f525811544016552b2ee7d8d1b8ef31e989132edc86e7925f94136",
+      "rows": 4934
+    },
+    {
+      "repo": "ehovy/race",
+      "revision": "2fec9fd81f1dc971569a9b729c43f2f0e6436637",
+      "path": "raw\\ehovy\\race\\all\\train-00000-of-00001.parquet",
+      "sha256": "d9986432dc7b5ced3d3e9372573eafdcfa599920bb5e65bbbdc245df3abfd09e",
+      "rows": 87866
+    },
+    {
+      "repo": "ehovy/race",
+      "revision": "2fec9fd81f1dc971569a9b729c43f2f0e6436637",
+      "path": "raw\\ehovy\\race\\all\\validation-00000-of-00001.parquet",
+      "sha256": "2b3668ef8556831d174fab9cf9a7557e565a312034bce715a28e116903fa6a53",
+      "rows": 4887
+    },
+    {
+      "repo": "cais/mmlu",
+      "revision": "c30699e8356da336a370243923dbaf21066bb9fe",
+      "path": "raw\\cais\\mmlu\\README.md",
+      "sha256": "665eef35ecd8a89037c1e4f1e1a0d7fd4c154edc04c81cea5634ace2d3e96953",
+      "license": [
+        "mit"
+      ]
+    },
+    {
+      "repo": "cais/mmlu",
+      "revision": "c30699e8356da336a370243923dbaf21066bb9fe",
+      "path": "raw\\cais\\mmlu\\all\\test-00000-of-00001.parquet",
+      "sha256": "74a41822ce7d3def56e1682f958469c04642a5336a5ce912fa375fdb90fb25d7",
+      "rows": 14042
+    }
+  ],
+  "questions_sha256": "df8e568221688013341b0d853ecd48f3e47c0a0f57006d89d3ade43de4d0d927",
+  "counts": {
+    "test": 9952,
+    "train": 107776,
+    "validation": 7243,
+    "transfer": 14033
+  },
+  "rejected": 148,
+  "note": "Dataset cards retained. Check source redistribution terms before publishing derived text."
+}

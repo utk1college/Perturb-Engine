@@ -6,6 +6,11 @@ A language model can answer a question correctly and then choose the wrong optio
 
 **The central question: does the model preserve the correct answer across different wordings?**
 
+The new [rule-based benchmark pipeline](rule_benchmark/README.md) constructs
+lexical and syntactic candidates from pinned educational benchmarks without
+generative models. Its data are candidates pending review; it has no new
+before/after model results yet. Previous experiments below remain separate.
+
 [Results on main](#mmlu-fine-tuning-results) · [Science-question experiment](#science-question-experiment) · [Run locally](#run-locally) · [Limitations](#limitations)
 
 ## Project at a glance
