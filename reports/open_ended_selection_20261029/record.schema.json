@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Human-origin educational constructed-response collection record v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "source", "subject", "language", "question", "context", "subquestions", "reference_answers", "rubric", "group_ids", "rights", "review", "status"],
+  "properties": {
+    "id": {"type": "string", "minLength": 1},
+    "subject": {"type": "string", "minLength": 1},
+    "language": {"const": "en"},
+    "question": {"type": "string", "minLength": 1},
+    "context": {"type": "string"},
+    "subquestions": {"type": "array", "items": {"type": "object", "required": ["id", "text", "alternative_group"], "properties": {"id": {"type": "string"}, "text": {"type": "string"}, "alternative_group": {"type": ["string", "null"]}}}},
+    "source": {
+      "type": "object",
+      "required": ["name", "original_id", "original_split", "version", "paper_id", "year", "session", "jurisdiction", "documents", "question_locator", "answer_locator"],
+      "properties": {
+        "name": {"enum": ["cbse", "sciex", "lexam"]},
+        "original_id": {"type": "string", "minLength": 1},
+        "original_split": {"type": ["string", "null"]},
+        "version": {"type": "string", "minLength": 1},
+        "paper_id": {"type": "string", "minLength": 1},
+        "year": {"type": "integer"},
+        "session": {"type": "string"},
+        "jurisdiction": {"type": ["string", "null"]},
+        "documents": {
+          "type": "array", "minItems": 1,
+          "items": {"type": "object", "required": ["url", "sha256", "kind"], "properties": {
+            "url": {"type": "string", "format": "uri"},
+            "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+            "kind": {"enum": ["question_paper", "marking_scheme", "dataset_snapshot", "license"]}
+          }}
+        },
+        "question_locator": {"type": "string", "minLength": 1},
+        "answer_locator": {"type": "string", "minLength": 1}
+      }
+    },
+    "reference_answers": {
+      "type": "array", "items": {"type": "object", "required": ["text", "origin", "locator"], "properties": {
+        "text": {"type": "string", "minLength": 1},
+        "origin": {"enum": ["official_human", "expert_human", "unknown"]},
+        "locator": {"type": "string", "minLength": 1}
+      }}
+    },
+    "rubric": {
+      "type": "object", "required": ["source_text", "mode", "max_points", "criteria", "selection_groups"],
+      "properties": {
+        "source_text": {"type": "string"},
+        "mode": {"enum": ["official_points", "human_checklist", "holistic", "unresolved"]},
+        "max_points": {"type": ["number", "null"], "exclusiveMinimum": 0},
+        "criteria": {
+          "type": "array", "items": {"type": "object", "required": ["id", "description", "points", "origin", "locator"], "properties": {
+            "id": {"type": "string", "minLength": 1},
+            "description": {"type": "string", "minLength": 1},
+            "points": {"type": ["number", "null"], "minimum": 0},
+            "origin": {"enum": ["official", "human_from_reference"]},
+            "locator": {"type": "string", "minLength": 1},
+            "acceptable_alternatives": {"type": "array", "items": {"type": "string"}}
+          }}
+        },
+        "selection_groups": {
+          "type": "array", "items": {"type": "object", "required": ["id", "member_ids", "mode", "k", "cap_points", "source_instruction"], "properties": {
+            "id": {"type": "string"}, "member_ids": {"type": "array", "items": {"type": "string"}},
+            "mode": {"enum": ["all", "any_k", "one_alternative", "source_defined"]},
+            "k": {"type": ["integer", "null"], "minimum": 1},
+            "cap_points": {"type": ["number", "null"], "minimum": 0},
+            "source_instruction": {"type": "string", "minLength": 1}
+          }}
+        }
+      }
+    },
+    "group_ids": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+    "rights": {"type": "object", "required": ["status", "license", "evidence_url", "notes"], "properties": {
+      "status": {"enum": ["unresolved", "approved_for_intended_use", "restricted"]},
+      "license": {"type": ["string", "null"]},
+      "evidence_url": {"type": "string", "format": "uri"},
+      "notes": {"type": "string"}
+    }},
+    "review": {"type": "object", "required": ["collector", "reviewer", "source_checked", "reference_checked", "context_complete", "paragraph_response", "rewrite_scope_notes", "flags"], "properties": {
+      "collector": {"type": "string", "minLength": 1}, "reviewer": {"type": ["string", "null"]},
+      "source_checked": {"type": "boolean"}, "reference_checked": {"type": "boolean"}, "context_complete": {"type": "boolean"},
+      "paragraph_response": {"type": "boolean"}, "rewrite_scope_notes": {"type": "string"},
+      "flags": {"type": "array", "items": {"type": "string"}}
+    }},
+    "status": {"enum": ["draft", "eligible", "rejected"]}
+  },
+  "allOf": [{
+    "if": {"properties": {"status": {"const": "eligible"}}},
+    "then": {"properties": {
+      "reference_answers": {"minItems": 1, "items": {"properties": {"origin": {"enum": ["official_human", "expert_human"]}}}},
+      "rights": {"properties": {"status": {"const": "approved_for_intended_use"}}},
+      "review": {"properties": {"reviewer": {"type": "string", "minLength": 1}, "source_checked": {"const": true}, "reference_checked": {"const": true}, "context_complete": {"const": true}, "paragraph_response": {"const": true}, "rewrite_scope_notes": {"minLength": 1}}},
+      "rubric": {"properties": {"mode": {"enum": ["official_points", "human_checklist", "holistic"]}}, "anyOf": [{"properties": {"source_text": {"minLength": 1}}}, {"properties": {"criteria": {"minItems": 1}}}]}
+    }}
+  }]
+}

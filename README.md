@@ -6,10 +6,16 @@ A language model can answer a question correctly and then choose the wrong optio
 
 **The central question: does the model preserve the correct answer across different wordings?**
 
-The new [rule-based benchmark pipeline](rule_benchmark/README.md) constructs
-lexical and syntactic candidates from pinned educational benchmarks without
-generative models. Its data are candidates pending review; it has no new
-before/after model results yet. Previous experiments below remain separate.
+Current work is on `codex/rule-based-benchmark`. The latest MCQ experiment
+showed little overall accuracy change under the implemented rewrites. Its code,
+release metadata and reported lab results are retained for comparison.
+
+The next experiment will collect educational questions with written answers and
+marking schemes. Start with [the single-person collection task](DATASET_COLLECTION_TASK.md).
+The [source audit](reports/open_ended_selection_20261029/AUDIT.md) records the source checks;
+the [benchmark guide](rule_benchmark/README.md) explains the completed MCQ work.
+Collection and grader development are pending; no written-answer dataset or
+fine-tuning result is claimed. Earlier experiments below remain historical.
 
 [Results on main](#mmlu-fine-tuning-results) · [Science-question experiment](#science-question-experiment) · [Run locally](#run-locally) · [Limitations](#limitations)
 

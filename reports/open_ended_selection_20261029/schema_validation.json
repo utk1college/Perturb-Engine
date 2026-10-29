@@ -1,0 +1,10 @@
+{
+  "schema_meta_validation": true,
+  "well_formed_structural_fixture": true,
+  "rejects_unresolved_rights": true,
+  "rejects_missing_references": true,
+  "rejects_missing_context_review": true,
+  "rejects_unknown_answer_origin": true,
+  "rejects_missing_reviewer": true,
+  "scope": "Schema structure/conditional checks only. No item-level review, rights judgment or semantic verification is implied."
+}

@@ -1,0 +1,9 @@
+{
+  "dataset_zip": "scratch\\educational-document-20261029-lab.zip",
+  "dataset_sha256": "1a37932c9132d916fb6d57ed677dd00370b9e4607c0ed2ea2a7d6a89fd02e587",
+  "code_zip": "scratch\\educational-document-20261029-code.zip",
+  "code_sha256": "c590149f05ccf1fdf6f7521f229efae1fc154dd4bf83190cb14ee06fb58c8d59",
+  "code_hash": "fa023e440fe341d43bf855d396fc43069343e9be0d59530f0fb80292340a586d",
+  "zip_verification": "CRC and all split SHA-256 hashes passed",
+  "fresh_install_verification": "Passed unpack with published release hashes and all three split schemas"
+}

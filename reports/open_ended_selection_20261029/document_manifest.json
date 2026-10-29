@@ -1,0 +1,190 @@
+{
+  "qasper_urls": [
+    "http://www.apache.org/licenses/LICENSE-2.0",
+    "https://allenai.org/data/qasper",
+    "https://qasper-dataset.s3.us-west-2.amazonaws.com/qasper-train-dev-v0.3.tgz",
+    "https://qasper-dataset.s3.us-west-2.amazonaws.com/qasper-test-and-evaluator-v0.3.tgz"
+  ],
+  "cbse": [
+    {
+      "path": "scratch\\openended-audit-20261029\\official\\cbse\\Biology-SQP.pdf",
+      "sha256": "df59f48bc0ba106e06b20f58e96f6bfdefea57cd4cbb7de9718b8bd42c8d89b2",
+      "bytes": 740744,
+      "url": "https://cbseacademic.nic.in/web_material/SQP/ClassXII_2025_26/Biology-SQP.pdf"
+    },
+    {
+      "path": "scratch\\openended-audit-20261029\\official\\cbse\\Biology-MS.pdf",
+      "sha256": "da7feb63b88e07afb34601e407f2abe0a2cc71e4a10100290235f5d9224fda9d",
+      "bytes": 521691,
+      "url": "https://cbseacademic.nic.in/web_material/SQP/ClassXII_2025_26/Biology-MS.pdf"
+    },
+    {
+      "path": "scratch\\openended-audit-20261029\\official\\cbse\\Chemistry-SQP.pdf",
+      "sha256": "6ce3076301d2fcd95a7fedc40efbf08c46f840b1c4d088a303d54a13dc738478",
+      "bytes": 693168,
+      "url": "https://cbseacademic.nic.in/web_material/SQP/ClassXII_2025_26/Chemistry-SQP.pdf"
+    },
+    {
+      "path": "scratch\\openended-audit-20261029\\official\\cbse\\Chemistry-MS.pdf",
+      "sha256": "8fcac0e42fb6692f03a23c9c9f16969b3f803ac91d8632d51a6be0b390dec864",
+      "bytes": 864493,
+      "url": "https://cbseacademic.nic.in/web_material/SQP/ClassXII_2025_26/Chemistry-MS.pdf"
+    },
+    {
+      "path": "scratch\\openended-audit-20261029\\official\\cbse\\History-SQP.pdf",
+      "sha256": "1081bf411721348ea01964262137dbb3fe5a9272a3125f3cffaefcb69250ad9e",
+      "bytes": 622272,
+      "url": "https://cbseacademic.nic.in/web_material/SQP/ClassXII_2025_26/History-SQP.pdf"
+    },
+    {
+      "path": "scratch\\openended-audit-20261029\\official\\cbse\\History-MS.pdf",
+      "sha256": "e75dcf3167b3826952ed494a0e6bd9194115beedf3dd42f132ad9d5881bd3cb6",
+      "bytes": 793135,
+      "url": "https://cbseacademic.nic.in/web_material/SQP/ClassXII_2025_26/History-MS.pdf"
+    },
+    {
+      "path": "scratch\\openended-audit-20261029\\official\\cbse\\Economics-SQP.pdf",
+      "sha256": "c7f92f63e17d1fcef8c3e6efb52e354d6576cb5d35e0c857d62c41a88fa68048",
+      "bytes": 496173,
+      "url": "https://cbseacademic.nic.in/web_material/SQP/ClassXII_2025_26/Economics-SQP.pdf"
+    },
+    {
+      "path": "scratch\\openended-audit-20261029\\official\\cbse\\Economics-MS.pdf",
+      "sha256": "7c9288af74f347cf23767cee0f0e46a2380a291258e0ed0cd2d73335e2cb4714",
+      "bytes": 207572,
+      "url": "https://cbseacademic.nic.in/web_material/SQP/ClassXII_2025_26/Economics-MS.pdf"
+    },
+    {
+      "path": "scratch\\openended-audit-20261029\\official\\cbse\\BusinessStudies-SQP.pdf",
+      "sha256": "02b3c47a92aca7d949308d2fc40f1158f1bf7c9e860ba342b971e072508f9e36",
+      "bytes": 212831,
+      "url": "https://cbseacademic.nic.in/web_material/SQP/ClassXII_2025_26/BusinessStudies-SQP.pdf"
+    },
+    {
+      "path": "scratch\\openended-audit-20261029\\official\\cbse\\BusinessStudies-MS.pdf",
+      "sha256": "2e7e184395c5560c6da61cf4d2bc142c56493d267ebc2e484db13247354c2e31",
+      "bytes": 215040,
+      "url": "https://cbseacademic.nic.in/web_material/SQP/ClassXII_2025_26/BusinessStudies-MS.pdf"
+    },
+    {
+      "url": "https://cbseacademic.nic.in/web_material/SQP/ClassXII_2025_26/PoliticalScience-SQP.pdf",
+      "error": "404 Client Error: Not Found for url: https://cbseacademic.nic.in/web_material/SQP/ClassXII_2025_26/PoliticalScience-SQP.pdf"
+    },
+    {
+      "url": "https://cbseacademic.nic.in/web_material/SQP/ClassXII_2025_26/PoliticalScience-MS.pdf",
+      "error": "404 Client Error: Not Found for url: https://cbseacademic.nic.in/web_material/SQP/ClassXII_2025_26/PoliticalScience-MS.pdf"
+    },
+    {
+      "path": "scratch\\openended-audit-20261029\\official\\cbse\\EnglishCore-SQP.pdf",
+      "sha256": "5073910a394c2d54d04a5dc61d6f07e927d4f13f8e8cea1e19528d1c5f7c10eb",
+      "bytes": 407976,
+      "url": "https://cbseacademic.nic.in/web_material/SQP/ClassXII_2025_26/EnglishCore-SQP.pdf"
+    },
+    {
+      "path": "scratch\\openended-audit-20261029\\official\\cbse\\EnglishCore-MS.pdf",
+      "sha256": "436f67450804ef96339e2c6d2346914b9f361a309e8d2e9485eb975ef9e52158",
+      "bytes": 513930,
+      "url": "https://cbseacademic.nic.in/web_material/SQP/ClassXII_2025_26/EnglishCore-MS.pdf"
+    },
+    {
+      "url": "https://cbseacademic.nic.in/web_material/SQP/ClassXII_2025_26/PolSci-SQP.pdf",
+      "path": "scratch\\openended-audit-20261029\\official\\cbse\\PolSci-SQP.pdf",
+      "sha256": "dbe5aa7344afaf9c4552afcbc5733fde568f713a04273cbb31dc9730eeea6b8b",
+      "bytes": 387681,
+      "note": "Corrected URL resolved from official subject index after the guessed PoliticalScience filename returned 404."
+    },
+    {
+      "url": "https://cbseacademic.nic.in/web_material/SQP/ClassXII_2025_26/PolSci-MS.pdf",
+      "path": "scratch\\openended-audit-20261029\\official\\cbse\\PolSci-MS.pdf",
+      "sha256": "32d892534cda1636ac6adb178386cc01f1d4428cce54da5ded2ea1c636209d4d",
+      "bytes": 467566,
+      "note": "Corrected URL resolved from official subject index after the guessed PoliticalScience filename returned 404."
+    }
+  ],
+  "ap": [
+    {
+      "path": "scratch\\openended-audit-20261029\\official\\biology\\ap25-frq-biology.pdf",
+      "sha256": "3519da02fa11c2ea9d2b414024a60f883e06f697ed14ac9353391159affa160d",
+      "bytes": 513452,
+      "url": "https://apcentral.collegeboard.org/media/pdf/ap25-frq-biology.pdf"
+    },
+    {
+      "path": "scratch\\openended-audit-20261029\\official\\biology\\ap25-sg-biology.pdf",
+      "sha256": "f4b7a6bfcd587b5509e0619f6f988b2120c53bd1467f566bdd22425da2c9a335",
+      "bytes": 895334,
+      "url": "https://apcentral.collegeboard.org/media/pdf/ap25-sg-biology.pdf"
+    },
+    {
+      "path": "scratch\\openended-audit-20261029\\official\\psychology\\ap25-frq-psychology-set-1.pdf",
+      "sha256": "0f9e6e51b141e7d07522e3fd653c55b1bd4052067456b018ac840a9c8259d133",
+      "bytes": 289168,
+      "url": "https://apcentral.collegeboard.org/media/pdf/ap25-frq-psychology-set-1.pdf"
+    },
+    {
+      "path": "scratch\\openended-audit-20261029\\official\\psychology\\ap25-frq-psychology-set-2.pdf",
+      "sha256": "3adda3941b596662c1da9049f1cd00451c167569c5da7005b603a96de13f9128",
+      "bytes": 273827,
+      "url": "https://apcentral.collegeboard.org/media/pdf/ap25-frq-psychology-set-2.pdf"
+    },
+    {
+      "path": "scratch\\openended-audit-20261029\\official\\psychology\\ap25-sg-psychology-set-1.pdf",
+      "sha256": "abd0c17c486334fb89ba441420b912b3bc10f306af752eb1da47437d7b5d1098",
+      "bytes": 349190,
+      "url": "https://apcentral.collegeboard.org/media/pdf/ap25-sg-psychology-set-1.pdf"
+    },
+    {
+      "path": "scratch\\openended-audit-20261029\\official\\psychology\\ap25-sg-psychology-set-2.pdf",
+      "sha256": "9e1470328f2995485b5c8a601ffcdd43498406499c4f6913c7cf77b2af46ff74",
+      "bytes": 334382,
+      "url": "https://apcentral.collegeboard.org/media/pdf/ap25-sg-psychology-set-2.pdf"
+    },
+    {
+      "path": "scratch\\openended-audit-20261029\\official\\macroeconomics\\ap25-frq-macroeconomics-set-1.pdf",
+      "sha256": "5e8d7f9d93931126461ad6c2906d1556697d8be729eb7599df9c8892dc8276ac",
+      "bytes": 208909,
+      "url": "https://apcentral.collegeboard.org/media/pdf/ap25-frq-macroeconomics-set-1.pdf"
+    },
+    {
+      "path": "scratch\\openended-audit-20261029\\official\\macroeconomics\\ap25-frq-macroeconomics-set-2.pdf",
+      "sha256": "c44ca37a3f4a50181ed56642006b42f3b5177f1978fecc7459422ebf7ec97c59",
+      "bytes": 209041,
+      "url": "https://apcentral.collegeboard.org/media/pdf/ap25-frq-macroeconomics-set-2.pdf"
+    },
+    {
+      "path": "scratch\\openended-audit-20261029\\official\\macroeconomics\\ap25-sg-macroeconomics-set-1.pdf",
+      "sha256": "0dc9bf45e128f050fa8011bdde5e196d9deb56cfb430a5fa6e4115cc39fd3255",
+      "bytes": 379010,
+      "url": "https://apcentral.collegeboard.org/media/pdf/ap25-sg-macroeconomics-set-1.pdf"
+    },
+    {
+      "path": "scratch\\openended-audit-20261029\\official\\macroeconomics\\ap25-sg-macroeconomics-set-2.pdf",
+      "sha256": "77a6f2d694165f58f63edbf23a045db97efa9cd49fe29451fb29a6960fc88b2f",
+      "bytes": 391328,
+      "url": "https://apcentral.collegeboard.org/media/pdf/ap25-sg-macroeconomics-set-2.pdf"
+    },
+    {
+      "path": "scratch\\openended-audit-20261029\\official\\united-states-history\\ap25-frq-us-history-set-1.pdf",
+      "sha256": "2164e1c7f1866d6f099373feb5e9e8cd10325ce1e224a3309583b34cbf99db40",
+      "bytes": 1971618,
+      "url": "https://apcentral.collegeboard.org/media/pdf/ap25-frq-us-history-set-1.pdf"
+    },
+    {
+      "path": "scratch\\openended-audit-20261029\\official\\united-states-history\\ap25-frq-us-history-set-2.pdf",
+      "sha256": "cfff708d7629a527423c31da293441163811ee156e5765d67871c203a5110beb",
+      "bytes": 1478178,
+      "url": "https://apcentral.collegeboard.org/media/pdf/ap25-frq-us-history-set-2.pdf"
+    },
+    {
+      "path": "scratch\\openended-audit-20261029\\official\\united-states-history\\ap25-sg-us-history-set-1.pdf",
+      "sha256": "24af03a9e5f4103cb0ca6222f5344e737516563285931b9a66d8445baf5512ea",
+      "bytes": 1087483,
+      "url": "https://apcentral.collegeboard.org/media/pdf/ap25-sg-us-history-set-1.pdf"
+    },
+    {
+      "path": "scratch\\openended-audit-20261029\\official\\united-states-history\\ap25-sg-us-history-set-2.pdf",
+      "sha256": "a12512971fce2ab08092f3dce640708a16ef9a5544be611e610e8ff08953a221",
+      "bytes": 495335,
+      "url": "https://apcentral.collegeboard.org/media/pdf/ap25-sg-us-history-set-2.pdf"
+    }
+  ]
+}

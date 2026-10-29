@@ -1,0 +1,5 @@
+model,split,questions,rewrite_pairs,original_accuracy_pct,rewrite_accuracy_pct,lexical_accuracy_pct,syntactic_accuracy_pct,flip_count,flip_denominator,answers_changed,provenance
+llama,test,1000,2000,75.3,75.45,75.7,75.2,17,1506,48,owner_supplied_lab_summary_not_recomputed
+llama,validation,1002,2004,77.24550898203593,77.24550898203593,77.14570858283433,77.34530938123753,13,1548,33,owner_supplied_lab_summary_not_recomputed
+qwen,test,1000,2000,87.1,86.85,87.2,86.5,12,1742,20,owner_supplied_lab_summary_not_recomputed
+qwen,validation,1002,2004,90.8183632734531,90.46906187624751,90.61876247504989,90.31936127744511,14,1820,22,owner_supplied_lab_summary_not_recomputed

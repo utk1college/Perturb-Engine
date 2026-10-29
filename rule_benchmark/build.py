@@ -1,6 +1,7 @@
 """Split before rewriting; export all attempts, provenance and review records."""
 import argparse
 import csv
+from concurrent.futures import ProcessPoolExecutor
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -8,6 +9,21 @@ from .common import code_hash, digest, file_hash, normalized, read_json, read_ro
 from .engine import Engine, RULES
 from .prepare import selected
 from .sources import source_issue
+
+_worker_engine = None
+
+
+def _init_worker(factory):
+    global _worker_engine
+    _worker_engine = factory()
+
+
+def _generate_worker(row):
+    try:
+        variants, rejected = _worker_engine.generate(row["question"], row["choices"])
+        return variants, rejected, None
+    except (ValueError, IndexError, StopIteration) as error:
+        return [], [{"rule": "all", "reason": "generation_error_requires_resolution"}], repr(error)
 
 
 def history_questions(paths):
@@ -99,7 +115,7 @@ def possible_duplicate_clusters(rows):
     return [{"left": a, "right": b, "status": "needs_review"} for a, b in sorted(pairs)]
 
 
-def build(source, output, history, limit=None, development_only=False, per_source_budget=None):
+def build(source, output, history, limit=None, development_only=False, per_source_budget=None, engine_factory=Engine, workers=1):
     source, output = Path(source), Path(output)
     if output.exists():
         raise FileExistsError("Builds are immutable; choose a new output directory")
@@ -130,14 +146,19 @@ def build(source, output, history, limit=None, development_only=False, per_sourc
                 counts[key] += 1
         retained = sample
     output.mkdir(parents=True)
-    engine, groups, attempts, errors = Engine(), [], [], []
+    engine, groups, attempts, errors = engine_factory(), [], [], []
+    print(f"Generating {len(retained)} questions with {workers} workers", flush=True)
+    executor = ProcessPoolExecutor(max_workers=workers, initializer=_init_worker, initargs=(engine_factory,)) if workers > 1 else None
+    if executor:
+        generated = executor.map(_generate_worker, retained, chunksize=32)
+    else:
+        global _worker_engine
+        _worker_engine = engine
+        generated = map(_generate_worker, retained)
     counts, rules, reasons = Counter(), Counter(), Counter()
-    for i, row in enumerate(retained, 1):
-        try:
-            variants, rejected = engine.generate(row["question"], row["choices"])
-        except (ValueError, IndexError, StopIteration) as error:
-            errors.append({"id": row["id"], "question": row["question"], "error": repr(error)})
-            variants, rejected = [], [{"rule": "all", "reason": "generation_error_requires_resolution"}]
+    for i, (row, (variants, rejected, error)) in enumerate(zip(retained, generated), 1):
+        if error:
+            errors.append({"id": row["id"], "question": row["question"], "error": error})
         groups.append({**row, "variants": variants})
         families = {v["family"] for v in variants if v["collection"] == "primary_candidate"}
         counts[(row["source"]["repo"], row["source"]["config"], row["role"], "attempted")] += 1
@@ -149,8 +170,10 @@ def build(source, output, history, limit=None, development_only=False, per_sourc
         if not variants:
             reasons["no_applicable_accepted_rule"] += 1
         attempts.append({"id": row["id"], "candidate_count": len(variants), "rejected": rejected})
-        if i % 5000 == 0:
+        if i % 1000 == 0:
             print(f"Built {i}/{len(retained)}", flush=True)
+    if executor:
+        executor.shutdown()
     generated_index = defaultdict(list)
     for row in groups:
         for text in [row["question"]] + [v["text"] for v in row["variants"]]:
@@ -191,7 +214,7 @@ def build(source, output, history, limit=None, development_only=False, per_sourc
     write_rows(output / "shallow_control.jsonl", (r for r in shallow if r["variants"]))
     write_rows(output / "groups.jsonl", groups)
     for role in ("train", "validation", "test"):
-        write_rows(output / f"{role}.jsonl", (r for r in groups if r["role"] == role))
+        write_rows(output / f"{role}.jsonl", (r for r in groups if r["role"] == role and r["variants"]))
     write_rows(output / "attempts.jsonl", attempts)
     write_rows(output / "generation_errors.jsonl", errors)
     write_rows(output / "excluded.jsonl", excluded)
@@ -231,6 +254,10 @@ def build(source, output, history, limit=None, development_only=False, per_sourc
                "historical_files": hashes, "historical_question_count": len(historical),
                "raw_questions": len(originals), "excluded": len(excluded), "attempted": len(retained),
                "retained_after_variant_collision_check": len(groups), "variant_collision_exclusions": len(collisions),
+               "candidate_split_policy": "Only groups with at least one automatically accepted rewrite; complete primary pairs remain in primary_candidates.jsonl",
+               "candidate_split_counts": {role: sum(r["role"] == role and bool(r["variants"]) for r in groups)
+                                          for role in ("train", "validation", "test")},
+               "no_accepted_rewrite_groups": sum(not r["variants"] for r in groups),
                "coverage": coverage, "rules": dict(rules), "rejection_reasons": dict(reasons),
                "possible_duplicate_pairs_to_review": len(suspects), "environment": engine.environment,
                "lexical_rule_definitions": RULES,

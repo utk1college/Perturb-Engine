@@ -1,0 +1,52 @@
+{
+  "status": "passed",
+  "split_originals": {
+    "train": 2096,
+    "validation": 1002,
+    "test": 1000
+  },
+  "originals": 4098,
+  "rewrites": 8196,
+  "total_views": 12294,
+  "distinct_documents": 1233,
+  "source_records_verified": 4098,
+  "split_hashes": {
+    "train.jsonl": "b79e327cfafe17fa412c9a1314a64a6cdbeb1d5de2834bb8baf701c68f94f339",
+    "validation.jsonl": "33c6e1965dfc07f1be316fe99fb499d99800a71eac373734373df8bfec3c258c",
+    "test.jsonl": "2ecadcaea5ab16f3273e5bb6af791a999e75347653e81c64a6a6e464e5172961"
+  },
+  "audit_code_hash": "fa023e440fe341d43bf855d396fc43069343e9be0d59530f0fb80292340a586d",
+  "edit_counts": {
+    "lexical": {
+      "minimum": 3,
+      "median": 4.0,
+      "mean": 4.607369448511469,
+      "maximum": 18
+    },
+    "syntactic": {
+      "minimum": 2,
+      "median": 2.0,
+      "mean": 2.4797462176671545,
+      "maximum": 10
+    }
+  },
+  "input_scope": {
+    "passage": 4052,
+    "question": 46
+  },
+  "tokenizer_check": {
+    "tokenizer": "scratch/lab-tokenizer-check/models--Qwen--Qwen2.5-7B-Instruct/snapshots/a09a35458c702b33eeacc393d103063234e8bc28",
+    "prompts": 12294,
+    "maximum_with_answer_reserve": 1329,
+    "cap": 4096
+  },
+  "checks": [
+    "exactly three experimental splits",
+    "both distinct rewrites for every question",
+    "unique IDs and no cross-split full-text or passage overlap",
+    "edit replay and numeric/quoted-text preservation",
+    "original source choices and labels unchanged"
+  ],
+  "independent_semantic_review": false,
+  "model_evaluation_performed": false
+}

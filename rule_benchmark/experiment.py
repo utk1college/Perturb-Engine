@@ -26,7 +26,14 @@ def prompt(row, question):
 
 
 def encode(tokenizer, row, question):
-    return tokenizer.apply_chat_template(prompt(row, question), tokenize=True, add_generation_prompt=True)
+    from collections.abc import Mapping
+    result=tokenizer.apply_chat_template(prompt(row, question), tokenize=True, add_generation_prompt=True)
+    # Tokenizer versions differ in their default list versus BatchEncoding
+    # return. Count and score actual tokens, never dictionary keys.
+    if isinstance(result,Mapping):result=result['input_ids']
+    if not isinstance(result,list) or not result or any(not isinstance(t,int) for t in result):
+        raise ValueError('Expected a flat, nonempty token ID list')
+    return result
 
 
 def label_ids(tokenizer, count=5):

@@ -98,3 +98,20 @@ Thumbs.db
 /data/educational-expanded/validation.jsonl
 /data/educational-expanded/test.jsonl
 /data/educational-expanded/manifest.json
+/lab-results-strong-*/
+/data/strong-*/train.jsonl
+/data/strong-*/validation.jsonl
+/data/strong-*/test.jsonl
+/data/strong-*/manifest.json
+/data/educational-document-*/train.jsonl
+/data/educational-document-*/validation.jsonl
+/data/educational-document-*/test.jsonl
+/data/educational-document-*/sample_questions.jsonl
+
+# Local document inference output and collection downloads
+/lab-results-document-*/
+/data/open-ended*/raw/
+/data/open-ended*/train.jsonl
+/data/open-ended*/validation.jsonl
+/data/open-ended*/test.jsonl
+/data/educational-document-*/provenance/source_cards/

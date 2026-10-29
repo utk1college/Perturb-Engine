@@ -1,5 +1,13 @@
 # Project handover — current rules-based educational experiment
 
+**Current delivered dataset (29 October 2026):** `data/educational-document-20261029/` contains **2,096 train / 1,002 validation / 1,000 test** originals, each with exactly one lexical and one syntactic rewrite. See its README and audit.json. Private lab ZIP: `scratch/educational-document-20261029-lab.zip`; code transfer ZIP: `scratch/educational-document-20261029-code.zip`.
+
+**Later lab execution (owner-supplied summary):** baseline runs completed for Llama and Qwen with zero tokenizer exclusions. On test, original/mean-rewrite accuracy was 75.30%/75.45% for Llama and 87.10%/86.85% for Qwen. Raw predictions remain on the separate lab system; these figures were not independently recomputed here. Fine-tuning remains paused. The owner is now selecting open-response educational sources; see `reports/open_ended_selection_20261029/AUDIT.md` and the single-person `DATASET_COLLECTION_TASK.md`. No new question dataset or training run was created by that audit.
+
+Generation and integrity auditing completed locally. Engineering-only full-input perturbations require at least three lexical edits and two sentence structural edits. The collection is predominantly RACE reading comprehension, with small MMLU, MedMCQA, AQuA and AGIEval cohorts. Passage rewriting is a changed protocol. Independent item review remains incomplete; the later model evaluation is summarized above. No fine-tuning ran. Failed strong-dataset attempts and intermediate datasets created in this chat were removed after verification. The pre-existing combined baseline and frozen science experiment are preserved.
+
+**Everything below describes the previous baseline and its lab results. Its 4,700/1,000/1,754 counts are historical, not the new dataset.**
+
 Updated **29 October 2026, Asia/Calcutta**. Read this file first when continuing
 this project. It supersedes older handovers for the current rules-based work;
 it does not supersede the frozen results of the earlier science experiment.

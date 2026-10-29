@@ -1,0 +1,23 @@
+{
+  "removed": [
+    "E:\\Projects\\Major_Project\\scratch\\strong-20261029-v1-sources",
+    "E:\\Projects\\Major_Project\\scratch\\strong-20261029-v2-sources",
+    "E:\\Projects\\Major_Project\\scratch\\strong-20261029-v2-audit",
+    "E:\\Projects\\Major_Project\\scratch\\strong-20261029-v2-code",
+    "E:\\Projects\\Major_Project\\scratch\\strong-20261029-v2-development",
+    "E:\\Projects\\Major_Project\\scratch\\strong-20261029-v2-full",
+    "E:\\Projects\\Major_Project\\scratch\\strong-20261029-v2-sample10",
+    "E:\\Projects\\Major_Project\\scratch\\strong-20261029-v2-with-rewrites",
+    "E:\\Projects\\Major_Project\\scratch\\educational-document-20261029-v1",
+    "E:\\Projects\\Major_Project\\scratch\\educational-document-20261029-v2",
+    "E:\\Projects\\Major_Project\\scratch\\document-pilot",
+    "E:\\Projects\\Major_Project\\scratch\\long-question-feasibility-20261029",
+    "E:\\Projects\\Major_Project\\scratch\\strong-20261029-v2-selected-review.csv"
+  ],
+  "reason": "Superseded dataset attempts from this chat removed after replacement and ZIP verification",
+  "preserved": [
+    "scratch/educational-combined-final-20261029",
+    "scratch/rules-v2-sources-20261028",
+    "phase2_v3"
+  ]
+}
