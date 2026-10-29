@@ -21,6 +21,8 @@ Current state:
 - Latest counts: **4,700 training, 1,000 validation, 1,754 test originals**.
 - Every original has one lexical and one syntactic rewrite.
 - **No fine-tuning has run for this current rules-based experiment.**
+- **Fine-tuning is paused at the owner's request** pending the Phase 1
+  comparison and stronger perturbation design described in section 14.
 - Independent item-by-item equivalence/grammar review is not complete. The
   collection is automatically screened candidate material, not an expert-verified seal.
 - The lab results below were supplied by the owner in this chat. Raw prediction
@@ -500,10 +502,149 @@ Next agent should:
 1. Read this handover and inspect current Git status/HEAD without changing the lab.
 2. Obtain/back up raw expanded baseline predictions, protocol and summaries.
 3. Preserve the exact dataset and matching code/environment before new changes.
-4. Resolve/report review limitations and implement the compatible training path.
-5. Run a small GPU train/save/reload/evaluate check before full fine-tuning.
-6. Run matched original-only and augmented arms, validation-based choices and
+4. Address the engine-strength concern and Phase 1 audit in section 14 before
+   resuming fine-tuning; preserve the existing dataset and baseline.
+5. Once ready, resolve/report review limitations, implement the compatible
+   training path and run a small GPU train/save/reload/evaluate check.
+6. Then run matched original-only and augmented arms, validation-based choices and
    paired final comparison; report uncertainty and source/rule composition.
 
-Do not rerun the already completed baseline without a concrete reason, start a
-new dataset merely to make accuracy fall, or present a planned training run as done.
+## 14. Phase 1 comparison and dataset-strength concern — 29 October 2026
+
+### Latest direction and status
+
+The owner questioned whether the current dataset is too weak, pointed to
+`E:\Projects\Major_Project\notebooks`, and said not to proceed to fine-tuning
+without observing a drop. **Fine-tuning remains paused.** The comparison below
+was investigated; proposed improvements are not implemented or validated.
+
+The current collection is too mild to establish a broad linguistic stress test.
+Expansion mainly increased coverage of simple transformations, not substantive
+linguistic difficulty. This is a limitation of the current engineering choices.
+
+### What was inspected
+
+- `notebooks/Input_Perturbation.ipynb`, `Syntactic_Perturbation.ipynb` and
+  `Pragmatic_Perturbation.ipynb`.
+- The three corresponding `src/*_perturbation.py` engines.
+- `benchmark/build_benchmark_dataset.py`, `build_benchmark_dataset_v2.py`,
+  `run_inference.py`, `config.py` and `data/test_suite_v2.json`.
+- The saved metrics and detailed predictions identified below.
+
+The notebooks contain generation demonstrations and small MMLU integrations.
+Accuracy figures below come from saved benchmark outputs, not a newly executed
+notebook evaluation. Extracted notebook code is locally available in
+`scratch/phase1-notebooks-audit.txt`.
+
+### Main implementation differences
+
+| Aspect | Phase 1 | Current rules-based experiment |
+|---|---|---|
+| Lexical | WordNet substitution of 1–3 content words | Restricted phrase replacements; most additions only change an answer-list reference |
+| Syntactic | Voice conversion, sentence splitting and clause reordering | Narrower transformations; expansion dominated by choice-phrase fronting |
+| Other changes | Typos and instruction framing/distraction | Excluded from the current two-family collection |
+| Acceptance | SBERT threshold and NLI entailment predictions | Explicit grammar/literal/option checks, without SBERT/NLI acceptance cutoffs |
+| Evaluation | Generated answers with letter extraction and some model-specific decoding | Available-letter next-token scoring for both models |
+| Coverage | Earlier MMLU samples; some runs have missing perturbation families | Common complete groups across both models; broader educational source mix |
+
+Of the **2,315 additions**, **2,269** use `lexical.following` and **2,267** use
+`syntactic.choice_fronting`. These are legitimate but usually mild changes.
+The counts are in `rule_benchmark/artifacts/combined-20261029/dataset_audit.json`.
+
+The older WordNet code samples candidates across senses, comparing them to the
+first source synset rather than establishing contextual sense. Reconstruction
+can also lose inflection. Larger changes can therefore introduce meaning or
+grammar errors, which must not be mistaken for valid robustness challenges.
+
+### Finding 1: an archived large drop compares different subsets
+
+`v1_archive/LLAMA3_8B_EVALUATION_CONCLUSION.md` compares **296/500 = 59.20%**
+original accuracy with **75/144 = 52.08%** syntactic accuracy. The apparent
+7.12-percentage-point difference uses different question sets.
+
+Recalculated from
+`v1_archive/benchmark/results/metrics_detailed_llama3-8b.csv`, on the **same 144
+questions** that actually have syntactic rewrites:
+
+- Original: **78/144 = 54.17%**.
+- Syntactic: **75/144 = 52.08%**.
+- Matched drop: **2.08 percentage points**.
+- Harmful flips: **10/78** originally correct cases; 7 recoveries offset the loss.
+
+There is also a model-identity discrepancy: the conclusion title says Llama 3.1,
+but metadata in
+`v1_archive/benchmark/results/inference_results_llama3-8b.json` identifies
+**`meta-llama/Meta-Llama-3-8B-Instruct`**. That archived run is not verified as the
+current pinned Llama 3.1 model. The archived files were inspected, not rewritten.
+
+### Finding 2: Phase 1 did not always show a large net accuracy drop
+
+The later complete-coverage Llama 3.1 run contains 500 questions in every family:
+
+| Family | Original correct / 500 | Rewrite correct / 500 | Matched drop, percentage points | Harmful flips |
+|---|---:|---:|---:|---:|
+| Lexical | 289 | 287 | 0.40 | 18 |
+| Syntactic | 289 | 289 | **0.00** | 30 |
+| Pragmatic | 289 | 285 | 0.80 | 16 |
+
+Sources: `benchmark/results/metrics_detailed_v2_llama3.1-8b.csv` and
+`benchmark/results/metrics_summary_v2_llama3.1-8b.csv`.
+
+The saved Qwen Phase 1 output shows larger numerical lexical/syntactic drops:
+
+| Family | Original correct / 500 | Rewrite correct / 500 | Matched drop, percentage points | Harmful flips |
+|---|---:|---:|---:|---:|
+| Lexical | 331 | 318 | 2.60 | 32 |
+| Syntactic | 331 | 316 | 3.00 | 44 |
+| Pragmatic | 331 | 332 | −0.20 (gain) | 15 |
+
+Sources: `benchmark/results/metrics_detailed_qwen2.5-7b.csv` and
+`benchmark/results/metrics_summary_qwen2.5-7b.csv`.
+
+Statistical significance was not established by this inspection. Model versions,
+source samples, prompts, scoring and loading settings differ; these results do
+not isolate the causal effect of changing the engine. The archived Llama run and
+later complete-coverage Llama run are different records.
+
+### Finding 3: old acceptance gates let invalid rewrites through
+
+Actual examples in `benchmark/data/test_suite_v2.json`, marked validated with
+SBERT/NLI acceptance, include:
+
+- Mathematical **“abelian group” → “abelian grouping”**.
+- **“Statement 1” → “Command 1”**.
+- **“A multiplicative identity is had Statement 1 | Every field is also a ring
+  Statement 2 | by every ring.”**
+- **“A homomorphism of G is existed there …”**.
+
+These examples demonstrate that old acceptance gates did not guarantee correct
+grammar or domain-specific meaning. They do not prove every old rewrite was bad
+or quantify how much of its drop came from invalid text. That requires reviewing
+the actual prediction-changing pairs.
+
+### Proposed engineering response — not yet implemented
+
+1. **Keep existing simple rules as reference cases.** Report rule-level results
+   within the same train/validation/test structure, rather than letting simple
+   cases obscure substantive transformations in a pooled average.
+2. **Strengthen lexical changes:** context-specific phrase mappings and
+   sense-constrained synonyms, with inflection preserved and technical terms,
+   quantities, entities, negation and logical operators protected. Avoid
+   unrestricted WordNet sampling and unverified similarity thresholds.
+3. **Strengthen syntax:** broader active/passive transformations, movement of
+   conditional/temporal clauses, and splitting/joining explicitly independent
+   clauses. Preserve participants, scope, conditions and references; skip
+   unsupported constructions.
+4. **Audit matched examples before accepting each transformation family:**
+   grammar, requested information, meaning and answer preservation. Similarity,
+   NLI scores or a measured accuracy drop alone do not certify validity.
+5. **Develop using training questions, then freeze rules** and evaluate untouched
+   questions with the current scorer and matched denominators. Existing inspected
+   test results remain exploratory history. No extra experimental split is needed.
+6. **Report effects by transformation and source**, including harmful flips,
+   recoveries and paired uncertainty, accounting for shared originals/passages.
+
+No LLM generator or judge is proposed. New engine/dataset work requires a new
+recorded release and compatible results directory; the current evaluated release
+and its baseline must remain intact. A stronger valid engine may expose larger
+drops, but the size or direction of the effect is not established in advance.
