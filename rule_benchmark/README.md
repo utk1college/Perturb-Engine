@@ -2,6 +2,9 @@
 
 **Evaluating and Improving the Reliability of Large Language Models Under Input Perturbation.**
 
+**Start with the [current project handover](../PROJECT_HANDOFF.md)** for completed
+lab results, exact active folders, protected historical work and training gaps.
+
 For the current combined release and exact lab commands, follow the
 [expanded release guide](../data/educational-expanded/README.md).
 The [Llama/Qwen lab guide](LAB_GUIDE.md) documents the scorer and environment.
