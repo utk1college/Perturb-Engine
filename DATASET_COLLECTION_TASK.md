@@ -1,3 +1,5 @@
+> Historical collection brief. The owner subsequently approved ExamBench and requested no pilot stage. Use [PROJECT_FULL_CONTEXT.md](PROJECT_FULL_CONTEXT.md) and [NEW_TEAMMATE_START.md](NEW_TEAMMATE_START.md) for the active assignment.
+
 # Dataset collection task
 
 This task is for one person. Collect and combine original educational questions with written answers and marking guidance. Read this document on its own; no ZIP or separate instructions are needed.

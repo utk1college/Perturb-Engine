@@ -1,11 +1,10 @@
 # Educational perturbation experiments
 
-The next task is to collect educational questions with written answers and
-marking schemes. One person will do the collection. Use the self-contained
-[dataset collection task](../DATASET_COLLECTION_TASK.md). The
-[source audit](../reports/open_ended_selection_20261029/AUDIT.md) explains the
-source choices and restrictions. No written-answer dataset or validated grader
-has been built yet. Fine-tuning is paused.
+Current task: implement the final written-answer experiment using the supplied
+ExamBench collection. Read [the full context](../PROJECT_FULL_CONTEXT.md) and
+[the teammate handoff](../NEW_TEAMMATE_START.md). The owner approved this direction;
+the earlier CBSE collection assignment and pilot requirement are superseded.
+Written-answer training, response generation and grading remain to be implemented.
 
 ## Completed MCQ baseline
 

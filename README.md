@@ -10,12 +10,14 @@ Current work is on `codex/rule-based-benchmark`. The latest MCQ experiment
 showed little overall accuracy change under the implemented rewrites. Its code,
 release metadata and reported lab results are retained for comparison.
 
-The next experiment will collect educational questions with written answers and
-marking schemes. Start with [the single-person collection task](DATASET_COLLECTION_TASK.md).
-The [source audit](reports/open_ended_selection_20261029/AUDIT.md) records the source checks;
-the [benchmark guide](rule_benchmark/README.md) explains the completed MCQ work.
-Collection and grader development are pending; no written-answer dataset or
-fine-tuning result is claimed. Earlier experiments below remain historical.
+The current written-answer experiment will use the 10,000-record ExamBench
+collection supplied by a teammate. The owner approved proceeding despite its
+synthetic origin and requested a final experiment without a separate pilot.
+Read [PROJECT_FULL_CONTEXT.md](PROJECT_FULL_CONTEXT.md), then
+[NEW_TEAMMATE_START.md](NEW_TEAMMATE_START.md) for the current task and dataset
+transfer instructions. The earlier CBSE collection brief and its pilot requirement
+are superseded for this direction. The written-answer scorer, final splits and
+training runs are still pending.
 
 [Results on main](#mmlu-fine-tuning-results) · [Science-question experiment](#science-question-experiment) · [Run locally](#run-locally) · [Limitations](#limitations)
 

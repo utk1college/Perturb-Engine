@@ -115,3 +115,7 @@ Thumbs.db
 /data/open-ended*/validation.jsonl
 /data/open-ended*/test.jsonl
 /data/educational-document-*/provenance/source_cards/
+
+# Supplied question/answer text is transferred separately to collaborators.
+/teammates_work/*.jsonl
+/teammates_work/*.csv

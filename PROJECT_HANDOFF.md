@@ -1,3 +1,5 @@
+> Current direction, 9 November 2026: start with [PROJECT_FULL_CONTEXT.md](PROJECT_FULL_CONTEXT.md) and [NEW_TEAMMATE_START.md](NEW_TEAMMATE_START.md). The owner approved the supplied ExamBench collection and a final written-answer experiment without pilots. The MCQ history below is preserved; it is not the active dataset-collection assignment.
+
 # Project handover — current rules-based educational experiment
 
 **Current delivered dataset (29 October 2026):** `data/educational-document-20261029/` contains **2,096 train / 1,002 validation / 1,000 test** originals, each with exactly one lexical and one syntactic rewrite. See its README and audit.json. Private lab ZIP: `scratch/educational-document-20261029-lab.zip`; code transfer ZIP: `scratch/educational-document-20261029-code.zip`.
