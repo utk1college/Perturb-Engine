@@ -119,3 +119,9 @@ Thumbs.db
 # Supplied question/answer text is transferred separately to collaborators.
 /teammates_work/*.jsonl
 /teammates_work/*.csv
+
+# human exam collection data
+data/human_exam_raw/
+data/human_exam/
+data/human_exam_final/
+data/perturb_v3/

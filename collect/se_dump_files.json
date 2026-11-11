@@ -1,0 +1,296 @@
+[
+{
+"name": "physics.stackexchange.com.7z",
+"size": "729272818",
+"md5": "1702af6446186443ff5a54ce692f0c18",
+"sha1": "19c3391409973a0818b0817719f163f918473e56",
+"mtime": "1712441968"
+},
+{
+"name": "chemistry.stackexchange.com.7z",
+"size": "126167549",
+"md5": "7867484067bc7fccb595f1be36cb8e4d",
+"sha1": "4a92641bf3543aad3233b9f8affb351802a097db",
+"mtime": "1712446051"
+},
+{
+"name": "biology.stackexchange.com.7z",
+"size": "82571431",
+"md5": "7de546b188985c71cd80fe8ba8564542",
+"sha1": "dfa04aed8232e1d1d5542195a1ea679302f82058",
+"mtime": "1712445411"
+},
+{
+"name": "history.stackexchange.com.7z",
+"size": "93459545",
+"md5": "7c3593e8ffbb3214445e3232b1f54528",
+"sha1": "2ed9d93ae25401e2df3d8fb62463ae0830a3a681",
+"mtime": "1712446009"
+},
+{
+"name": "economics.stackexchange.com.7z",
+"size": "43732829",
+"md5": "6d64f7e0ced2bd6e24080ff54e153635",
+"sha1": "a5655e9e825a55ad719c428a7bd2585b7319c0ec",
+"mtime": "1712442331"
+},
+{
+"name": "philosophy.stackexchange.com.7z",
+"size": "127411126",
+"md5": "38c5174f14ae57eac4a444f5dfbcd4ef",
+"sha1": "65f6257c687c28e2492078005bcdf446447dfc0a",
+"mtime": "1712445174"
+},
+{
+"name": "linguistics.stackexchange.com.7z",
+"size": "40912941",
+"md5": "e6896302e8febb71f0f6e7ecfa5909fb",
+"sha1": "74652f65b599405448c974de93f2a6e8e7a2fbce",
+"mtime": "1712447466"
+},
+{
+"name": "earthscience.stackexchange.com.7z",
+"size": "22753550",
+"md5": "7f468d7545b535ef95d60436bc9b0a43",
+"sha1": "262e78e9c89256eb16d97d9cf0e61e8a772c9613",
+"mtime": "1712441846"
+},
+{
+"name": "astronomy.stackexchange.com.7z",
+"size": "51377534",
+"md5": "8521dbec92a160f038e9c6a2db0281d3",
+"sha1": "b24d272b48675d16d88f175f643568777bb59a76",
+"mtime": "1712440476"
+},
+{
+"name": "politics.stackexchange.com.7z",
+"size": "114772878",
+"md5": "8aef721f983603866b8024888b5bc3c1",
+"sha1": "b5127ad30ba1a00790dc01eade93c6ab99903cdc",
+"mtime": "1712445281"
+},
+{
+"name": "law.stackexchange.com.7z",
+"size": "103470504",
+"md5": "e2b276e10261499242f902dad8fcc740",
+"sha1": "85e7e30eb8062113077a9c9ac92b32ede3d50a96",
+"mtime": "1712442634"
+},
+{
+"name": "cs.stackexchange.com.7z",
+"size": "130990559",
+"md5": "f7cb3c523ae1a4ed1c341faeb2e6d3c9",
+"sha1": "49532884a22f81512d929e04962722e298d0b0e2",
+"mtime": "1712441362"
+},
+{
+"name": "cstheory.stackexchange.com.7z",
+"size": "44836938",
+"md5": "32c527f5917f30c14c2ccbbcc61d15b6",
+"sha1": "86412f5706531a8b07477b95e73b6fa785d3f22c",
+"mtime": "1712446933"
+},
+{
+"name": "softwareengineering.stackexchange.com.7z",
+"size": "363040159",
+"md5": "1a41de0635cb1d6bfceb7536f0f97f00",
+"sha1": "164eb3ffadd794221f7be21c3b20759538be56af",
+"mtime": "1712443332"
+},
+{
+"name": "math.stackexchange.com.7z",
+"size": "3629699855",
+"md5": "fe8e2fcdeb19c6b58840da0c781e4115",
+"sha1": "6e40030ea91a180fbadb1cf1edfea075994ab1ce",
+"mtime": "1712456289"
+},
+{
+"name": "matheducators.stackexchange.com.7z",
+"size": "26139844",
+"md5": "20849dbcc19c352bd80bff7dcad47452",
+"sha1": "e8caf57e4778af786dbbdf3ac338fa1902ecf7d5",
+"mtime": "1712441565"
+},
+{
+"name": "cogsci.stackexchange.com.7z",
+"size": "28031349",
+"md5": "b17783c135a30199f84e20436dd44ab9",
+"sha1": "d79859f52091d2635b32daacd53c42f9ff6e4c0b",
+"mtime": "1712447487"
+},
+{
+"name": "hsm.stackexchange.com.7z",
+"size": "18128861",
+"md5": "647dd769a1ebcc5eb3d6d0d30a17b850",
+"sha1": "7cfbbd9bc17b125cfb20aa8e089ca7491257f1e2",
+"mtime": "1712441304"
+},
+{
+"name": "stats.stackexchange.com.7z",
+"size": "596572001",
+"md5": "e26deb6c79dedb7b62e866e396b9ab02",
+"sha1": "fcb12269faac89a79b7979262b9ff5da98378148",
+"mtime": "1712447332"
+},
+{
+"name": "datascience.stackexchange.com.7z",
+"size": "89531447",
+"md5": "e9362d731c9180ea384236dabbe0b939",
+"sha1": "b1f088cd1cb31568c35bf63ef0a67b361fe4d5aa",
+"mtime": "1712472459"
+},
+{
+"name": "ai.stackexchange.com.7z",
+"size": "37062342",
+"md5": "2fb5e5b6321826f4d61dc45b6d931608",
+"sha1": "2cae1919a212491f95721d319883b76d7bbc864e",
+"mtime": "1712443941"
+},
+{
+"name": "crypto.stackexchange.com.7z",
+"size": "104069150",
+"md5": "cfcff5f42412030411fbf65715575424",
+"sha1": "69a935374a5fb174b7c9e8e4f1136e7ec49e08f0",
+"mtime": "1712446323"
+},
+{
+"name": "scicomp.stackexchange.com.7z",
+"size": "37462189",
+"md5": "f763d9bccf18dfa13f392630e8b5334f",
+"sha1": "bb4932ada9eedf3a9e1fb7dd94a6e6c73aa029de",
+"mtime": "1712447276"
+},
+{
+"name": "quantumcomputing.stackexchange.com.7z",
+"size": "30143745",
+"md5": "f7565b69877316c69368022471d30390",
+"sha1": "f4b8f3c343a8b57de40aeba2e3a3d1bb35476feb",
+"mtime": "1712443865"
+},
+{
+"name": "computergraphics.stackexchange.com.7z",
+"size": "12573559",
+"md5": "7753acc67d9f4d80b37346caa4cfe71b",
+"sha1": "601801ecb6729fbf84c5782938aa6115865c96ae",
+"mtime": "1712441296"
+},
+{
+"name": "networkengineering.stackexchange.com.7z",
+"size": "49696339",
+"md5": "27d3c3575c606943682ea001dbd17c1b",
+"sha1": "ab20beef46a4f778a2ef4a96d6eb5fbfa0ad2b4e",
+"mtime": "1712442769"
+},
+{
+"name": "security.stackexchange.com.7z",
+"size": "260037012",
+"md5": "cc6de9272d9a9edcecdbbfd4f85a8b9e",
+"sha1": "1f1ec62c54e478061be2a35b55c7be4f397e4f75",
+"mtime": "1712442778"
+},
+{
+"name": "cseducators.stackexchange.com.7z",
+"size": "10667427",
+"md5": "613c878494f8267ec682624741e54b27",
+"sha1": "889e470d4118bcbb1498e5159af0fc1ee183ce45",
+"mtime": "1712441171"
+},
+{
+"name": "electronics.stackexchange.com.7z",
+"size": "637518528",
+"md5": "900a3785dd85303ffa224fae28b03489",
+"sha1": "e04f8e8725207785759aa5b72cd9bba9a9b6d0d5",
+"mtime": "1712441704"
+},
+{
+"name": "engineering.stackexchange.com.7z",
+"size": "43495387",
+"md5": "20c021162f50d8a855bd72bcaacb1323",
+"sha1": "e7f7751acdc313f8f36896c0ac7a4deb95a9fbc5",
+"mtime": "1712466299"
+},
+{
+"name": "robotics.stackexchange.com.7z",
+"size": "97682297",
+"md5": "66c740f80ad985b78c41f4dfc2fee646",
+"sha1": "8b6cc39dc3eeabbb04c0d02536b6ffc9b95c4bfc",
+"mtime": "1712441270"
+},
+{
+"name": "materials.stackexchange.com.7z",
+"size": "12399128",
+"md5": "b94591d545ecf85fe68a6cf1bf12a9ec",
+"sha1": "65629ad0cd8d852960f78e4b4d610b023a52fc1f",
+"mtime": "1712465392"
+},
+{
+"name": "dsp.stackexchange.com.7z",
+"size": "85806642",
+"md5": "78cba0a7f66a211b0876cae740bc7762",
+"sha1": "13d8238a72b69a6f0c095d20d0a246351143e276",
+"mtime": "1712445918"
+},
+{
+"name": "health.stackexchange.com.7z",
+"size": "22447982",
+"md5": "c3c4126f92ac6b9990c844da969651f1",
+"sha1": "c8ddc7fb5481df3aa35d9ca95d1ff1baf407e060",
+"mtime": "1712441992"
+},
+{
+"name": "bioinformatics.stackexchange.com.7z",
+"size": "17525174",
+"md5": "650e83678af482ffcbaab670fb296a16",
+"sha1": "f7551414ccc9c7b8fd67c9f95f7dd14e37ff68c7",
+"mtime": "1712441421"
+},
+{
+"name": "space.stackexchange.com.7z",
+"size": "79762283",
+"md5": "4f8192ed1120bf4b607b0de431a6beb7",
+"sha1": "00a37d4359d1bf4ed8d1d883f6ee2ae449433eaa",
+"mtime": "1712446621"
+},
+{
+"name": "aviation.stackexchange.com.7z",
+"size": "106672744",
+"md5": "655080ea04950df9c1faf847018e8b13",
+"sha1": "940bc2a544964a54a395fd9a8b607bf153e4550b",
+"mtime": "1712445575"
+},
+{
+"name": "quant.stackexchange.com.7z",
+"size": "55473504",
+"md5": "bc8343e7a3113b13045baf022f824898",
+"sha1": "a241602b2f1fc5aabe5f1ff4b32b3694128aa30c",
+"mtime": "1712447018"
+},
+{
+"name": "or.stackexchange.com.7z",
+"size": "12765266",
+"md5": "243fc955ae7c31248a15c6b56b7aa0db",
+"sha1": "9dcc18cb61cb8b04b0cc00a18abee8c1379ef156",
+"mtime": "1712441052"
+},
+{
+"name": "skeptics.stackexchange.com.7z",
+"size": "76079966",
+"md5": "e483bdd938149db46b70431ee98b5df6",
+"sha1": "ccabc2c3d9eaabd1ffff6071ad8ff42460051c6c",
+"mtime": "1712446141"
+},
+{
+"name": "sustainability.stackexchange.com.7z",
+"size": "9906380",
+"md5": "41056cdd0979ebb0868b466270f55e3c",
+"sha1": "9f39934d41d0c6d08c096512d41f146770adce21",
+"mtime": "1712448834"
+},
+{
+"name": "mathoverflow.net.7z",
+"size": "510436127",
+"md5": "01ae82cb94d3ab41466629b5eb3f3d78",
+"sha1": "ff443752dabe0b64c7b3091c1f9b68a45ed595ab",
+"mtime": "1712442552"
+}
+]
