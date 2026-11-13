@@ -1,0 +1,11 @@
+# Long-answer evaluation (generation + Prometheus-2 judging). Python 3.11, NVIDIA GPU (24 GB).
+# Install torch first from the CUDA index matching your GPU, e.g.:
+#   pip install torch==2.8.0 --index-url https://download.pytorch.org/whl/cu128
+transformers==4.57.1
+tokenizers==0.22.1
+accelerate==1.10.1
+huggingface-hub==0.36.2
+safetensors==0.6.2
+numpy==2.2.6
+sentencepiece
+peft==0.17.1          # only to evaluate fine-tuned adapters
