@@ -1,5 +1,0 @@
-model,axis,accuracy,flip_rate,prediction_change_rate,churn_rate,stability_score,error_recovery_rate,pairwise_ls,pairwise_lp,pairwise_sp,cross_perturbation_consensus,consistency_rate,absolute_decay,relative_decay,mean_sbert_similarity,pcs_low_acc,pcs_med_acc,pcs_high_acc
-Qwen2.5-7B-Instruct + Syntactic QLoRA,original,0.698,—,—,—,—,—,—,—,—,—,—,—,—,—,—,—,—
-Qwen2.5-7B-Instruct + Syntactic QLoRA,lexical,0.688,0.063,0.088,0.6136,0.912,0.1126,0.842,0.904,0.84,0.8,0.912,0.01,0.0143,0.9426,0.6752,0.7639,
-Qwen2.5-7B-Instruct + Syntactic QLoRA,syntactic,0.686,0.0888,0.148,0.6622,0.852,0.1656,—,—,—,—,0.852,0.012,0.0172,0.9819,0.6868,0.6812,
-Qwen2.5-7B-Instruct + Syntactic QLoRA,pragmatic,0.688,0.0315,0.05,0.76,0.95,0.0397,—,—,—,—,0.95,0.01,0.0143,0.9437,0.6842,0.76,

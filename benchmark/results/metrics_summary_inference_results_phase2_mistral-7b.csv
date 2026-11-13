@@ -1,5 +1,0 @@
-model,axis,accuracy,flip_rate,prediction_change_rate,churn_rate,robustness_index,stability_score,error_recovery_rate,pairwise_ls,pairwise_lp,pairwise_sp,cross_perturbation_consensus,consistency_rate,absolute_decay,relative_decay,mean_sbert_similarity,std_sbert_similarity,pcs_low_acc,pcs_med_acc,pcs_high_acc
-Mistral-7B Instruct v0.3,original,0.52,—,—,—,—,—,—,—,—,—,—,—,—,—,—,—,—,—,—
-Mistral-7B Instruct v0.3,lexical,0.512,0.0808,0.126,0.7302,0.7533,0.874,0.0708,0.782,0.86,0.808,0.738,0.874,0.008,0.0154,0.9426,0.0435,0.507,0.5417,
-Mistral-7B Instruct v0.3,syntactic,0.506,0.1308,0.222,0.7568,0.6873,0.778,0.1125,—,—,—,—,0.778,0.014,0.0269,0.9819,0.0165,0.5151,0.4493,
-Mistral-7B Instruct v0.3,pragmatic,0.534,0.0385,0.092,0.6304,0.7833,0.908,0.0708,—,—,—,—,0.908,-0.014,-0.0269,0.9437,0.0524,0.5221,0.76,

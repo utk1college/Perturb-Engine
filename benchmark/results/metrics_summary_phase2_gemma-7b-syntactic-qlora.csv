@@ -1,5 +1,0 @@
-model,axis,accuracy,flip_rate,prediction_change_rate,churn_rate,robustness_index,stability_score,error_recovery_rate,pairwise_ls,pairwise_lp,pairwise_sp,cross_perturbation_consensus,consistency_rate,absolute_decay,relative_decay,mean_sbert_similarity,pcs_low_acc,pcs_med_acc,pcs_high_acc
-Google Gemma-7B-It + Syntactic QLoRA,original,0.512,—,—,—,—,—,—,—,—,—,—,—,—,—,—,—,—,—
-Google Gemma-7B-It + Syntactic QLoRA,lexical,0.484,0.1289,0.136,0.7206,0.7373,0.864,0.0779,0.78,0.854,0.784,0.716,0.864,0.028,0.0547,0.9426,0.4953,0.4167,
-Google Gemma-7B-It + Syntactic QLoRA,syntactic,0.496,0.1523,0.202,0.6931,0.6973,0.798,0.127,—,—,—,—,0.798,0.016,0.0313,0.9819,0.4988,0.4783,
-Google Gemma-7B-It + Syntactic QLoRA,pragmatic,0.5,0.0859,0.102,0.6863,0.7653,0.898,0.0656,—,—,—,—,0.898,0.012,0.0234,0.9437,0.4926,0.64,

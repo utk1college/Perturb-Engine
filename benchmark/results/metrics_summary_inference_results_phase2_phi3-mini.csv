@@ -1,5 +1,0 @@
-model,axis,accuracy,flip_rate,prediction_change_rate,churn_rate,robustness_index,stability_score,error_recovery_rate,pairwise_ls,pairwise_lp,pairwise_sp,cross_perturbation_consensus,consistency_rate,absolute_decay,relative_decay,mean_sbert_similarity,std_sbert_similarity,pcs_low_acc,pcs_med_acc,pcs_high_acc
-Microsoft Phi-3 Mini (3.8B) Instruct,original,0.622,—,—,—,—,—,—,—,—,—,—,—,—,—,—,—,—,—,—
-Microsoft Phi-3 Mini (3.8B) Instruct,lexical,0.61,0.074,0.118,0.7119,0.7913,0.882,0.0899,0.812,0.872,0.848,0.778,0.882,0.012,0.0193,0.9426,0.0435,0.5958,0.6944,
-Microsoft Phi-3 Mini (3.8B) Instruct,syntactic,0.598,0.0932,0.134,0.7463,0.7767,0.866,0.0899,—,—,—,—,0.866,0.024,0.0386,0.9819,0.0165,0.5916,0.6377,
-Microsoft Phi-3 Mini (3.8B) Instruct,pragmatic,0.608,0.0514,0.074,0.7568,0.82,0.926,0.0476,—,—,—,—,0.926,0.014,0.0225,0.9437,0.0524,0.6063,0.64,

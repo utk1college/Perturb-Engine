@@ -1,5 +1,0 @@
-model,axis,accuracy,flip_rate,prediction_change_rate,churn_rate,stability_score,error_recovery_rate,pairwise_ls,pairwise_lp,pairwise_sp,cross_perturbation_consensus,consistency_rate,absolute_decay,relative_decay,mean_sbert_similarity,pcs_low_acc,pcs_med_acc,pcs_high_acc
-NVIDIA Nemotron 3.5 Lightning 30B-A3B,original,0.0,—,—,—,—,—,—,—,—,—,—,—,—,—,—,—,—
-NVIDIA Nemotron 3.5 Lightning 30B-A3B,lexical,0.0,0.0,0.0,0.0,1.0,0.0,0.0,1.0,0.0,0.0,1.0,0.0,0.0,0.9739,0.0,,
-NVIDIA Nemotron 3.5 Lightning 30B-A3B,syntactic,0.0,0.0,1.0,1.0,0.0,0.0,—,—,—,—,0.0,0.0,0.0,0.9507,0.0,,
-NVIDIA Nemotron 3.5 Lightning 30B-A3B,pragmatic,0.0,0.0,0.0,0.0,1.0,0.0,—,—,—,—,1.0,0.0,0.0,0.99,0.0,,

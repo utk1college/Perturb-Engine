@@ -1,5 +1,0 @@
-model,axis,accuracy,flip_rate,prediction_change_rate,churn_rate,robustness_index,stability_score,error_recovery_rate,pairwise_ls,pairwise_lp,pairwise_sp,cross_perturbation_consensus,consistency_rate,absolute_decay,relative_decay,mean_sbert_similarity,std_sbert_similarity,pcs_low_acc,pcs_med_acc,pcs_high_acc
-Microsoft Phi-3 Mini + Syntactic QLoRA,original,0.622,—,—,—,—,—,—,—,—,—,—,—,—,—,—,—,—,—,—
-Microsoft Phi-3 Mini + Syntactic QLoRA,lexical,0.596,0.1061,0.14,0.7143,0.772,0.86,0.1058,0.768,0.836,0.796,0.71,0.86,0.026,0.0418,0.9426,0.0435,0.5911,0.625,
-Microsoft Phi-3 Mini + Syntactic QLoRA,syntactic,0.574,0.1415,0.19,0.7895,0.7313,0.81,0.1058,—,—,—,—,0.81,0.048,0.0772,0.9819,0.0165,0.5684,0.6087,
-Microsoft Phi-3 Mini + Syntactic QLoRA,pragmatic,0.604,0.0643,0.092,0.7609,0.8067,0.908,0.0582,—,—,—,—,0.908,0.018,0.0289,0.9437,0.0524,0.6042,0.6,

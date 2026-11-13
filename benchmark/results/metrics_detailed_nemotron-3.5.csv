@@ -1,2 +1,0 @@
-question_id,subject,ground_truth,original_answer,original_correct,lexical_answer,lexical_correct,lexical_pcs,lexical_sbert,syntactic_answer,syntactic_correct,syntactic_pcs,syntactic_sbert,pragmatic_answer,pragmatic_correct,pragmatic_pcs,pragmatic_sbert,any_flip
-0,abstract_algebra,B,A,False,A,False,0.1543,0.9739,C,False,0.2648,0.9507,A,False,0.206,0.99,False
