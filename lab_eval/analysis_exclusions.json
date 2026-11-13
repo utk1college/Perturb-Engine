@@ -1,0 +1,29 @@
+{
+ "decided": "2026-11-11, before any test result was seen",
+ "reason": "engine article bug: \"typical\"->\"usual\" after \"a\" became \"an usual\" (grammar slip that could inflate the lexical drop)",
+ "rule": "exclude these jobs from all paired analyses",
+ "job_ids": [
+  "se_space_36450|lexical",
+  "lexam_6696e977-fbee-4cb2-9beb-5c8038dfcc83|lexical",
+  "lexam_89e7a29c-da05-4e55-b1c3-132b6025582c|lexical",
+  "se_chemistry_24528|lexical",
+  "se_crypto_1970|lexical",
+  "se_earthscience_606|lexical",
+  "se_electronics_275000|lexical",
+  "se_electronics_494762|lexical",
+  "se_electronics_76406|lexical",
+  "se_history_21443|lexical",
+  "se_mathoverflow_57520|lexical",
+  "se_mathoverflow_6250|lexical",
+  "se_physics_62974|lexical",
+  "se_physics_796417|lexical",
+  "se_physics_94416|lexical",
+  "se_quant_714|lexical",
+  "se_security_179446|lexical",
+  "se_security_185455|lexical",
+  "se_softwareengineering_162073|lexical",
+  "se_softwareengineering_198783|lexical",
+  "se_softwareengineering_331653|lexical",
+  "se_sustainability_117|lexical"
+ ]
+}

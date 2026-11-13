@@ -1,0 +1,10 @@
+# Same stack the engine uses (perturb_v3). The web server is Python's standard library: no Flask needed.
+torch>=2.2
+transformers>=4.44
+sentence-transformers>=3.0
+spacy>=3.8,<3.9
+lemminflect>=0.2.3
+sentencepiece
+protobuf
+# spaCy model (pinned in perturb_v3/config.json):
+# en_core_web_lg @ https://github.com/explosion/spacy-models/releases/download/en_core_web_lg-3.8.0/en_core_web_lg-3.8.0-py3-none-any.whl

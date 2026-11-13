@@ -1,0 +1,19 @@
+{
+  "version": "ft-v1",
+  "models": {
+    "qwen":  {"repo": "Qwen/Qwen2.5-7B-Instruct",        "revision": "a09a35458c702b33eeacc393d103063234e8bc28"},
+    "llama": {"repo": "meta-llama/Llama-3.1-8B-Instruct", "revision": "0e9e39f249a16976918f6564b8830bc894c89659"}
+  },
+  "train": {
+    "method": "QLoRA (4-bit NF4 base, double quant, bf16 compute), LoRA on all linear projections; same settings as the earlier project phases (r16, alpha32, dropout 0.05)",
+    "quantization": "nf4",
+    "lora_r": 16, "lora_alpha": 32, "lora_dropout": 0.05,
+    "target_modules": ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"],
+    "lr": 0.0002, "scheduler": "cosine", "warmup_ratio": 0.03,
+    "micro_batch": 4, "grad_accum": 4, "epochs": 1,
+    "max_len": 1536,
+    "n_evals": 4,
+    "seeds": [42]
+  },
+  "fairness": "train_B.jsonl and train_C.jsonl have exactly the same number of examples (B repeats the originals), so both arms run the same number of optimizer steps with identical hyperparameters; checkpoint selection uses the same validation files for both arms."
+}

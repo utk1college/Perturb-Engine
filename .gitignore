@@ -125,3 +125,26 @@ data/human_exam_raw/
 data/human_exam/
 data/human_exam_final/
 data/perturb_v3/
+
+# fine-tuning training data (never commit dataset text)
+data/train_v1/
+
+# local-only material (dataset text, lab bundles, reviews, presentation drafts)
+*.zip
+tmp/
+review_work/
+qualification_*/
+phase2_work/
+phase2_artifacts/
+phase2_v3/
+main_recovery_audit/
+poster/
+reports/phase2_college_report*/
+REPORT_CONTEXT.md
+docs/PRESENTATION_*.md
+docs/RESULTS_FOR_PRESENTATION.md
+collect/cbse_*.py
+lab_eval/data/
+lab_eval/results/
+lab_eval/control/
+demo_ui/__pycache__/

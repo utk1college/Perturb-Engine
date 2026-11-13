@@ -1,0 +1,50 @@
+{
+  "version": "eval-v1",
+  "gen_models": {
+    "qwen":  {"repo": "Qwen/Qwen2.5-7B-Instruct",        "revision": "a09a35458c702b33eeacc393d103063234e8bc28", "token_budget": 48000},
+    "llama": {"repo": "meta-llama/Llama-3.1-8B-Instruct", "revision": "0e9e39f249a16976918f6564b8830bc894c89659", "token_budget": 32000}
+  },
+  "judge_model": {"repo": "prometheus-eval/prometheus-7b-v2.0", "revision": "66ffb1fc20beebfb60a3964a957d9011723116c5", "token_budget": 32000},
+
+  "generation": {
+    "system_prompt": "You are a knowledgeable tutor. Answer the question accurately and completely. Write a clear, self-contained answer in plain prose of at most about 250 words.",
+    "max_new_tokens": 400,
+    "decoding": "greedy (do_sample=False, repetition_penalty=1.0)"
+  },
+
+  "judge": {
+    "system_prompt": "You are a fair judge assistant tasked with providing clear, objective feedback based on specific criteria, ensuring each assessment reflects the absolute standards set for performance.",
+    "prompt_source": "prometheus-eval ABSOLUTE_PROMPT + SCORE_RUBRIC_TEMPLATE (official library), Mistral chat template from the model's tokenizer",
+    "max_new_tokens": 320,
+    "max_reference_words": 450,
+    "always_show_original_question": true,
+    "rubric": {
+      "criteria": "Does the response answer the question correctly and completely, in agreement with the reference answer? Judge the accuracy of the facts and reasoning and the coverage of the reference answer's main points. The response may be worded differently from the reference; do not reward length or style.",
+      "score1": "The response is incorrect, irrelevant, or contradicts the reference answer on the main point.",
+      "score2": "The response addresses the question but contains major errors or misses most of the reference answer's main points.",
+      "score3": "The response is partly correct: it covers some of the main points but has notable gaps or a significant error.",
+      "score4": "The response is correct and covers most of the main points, with only minor omissions or imprecision.",
+      "score5": "The response is correct, complete and consistent with the reference answer on all main points."
+    }
+  },
+
+  "stages": {
+    "S0": "smoke: 8 dev items, every condition",
+    "S1": "pilot: 150 dev items (stratified by track), every condition, plus judge sanity probes",
+    "S2": "rest of dev (766 items), every condition",
+    "S3": "test core: all test exam + reference items and 70 Stack Exchange items per subject group, every condition incl. null control",
+    "S4": "rest of test: original + rewrites (no null control)"
+  },
+  "judge_requires_frozen": ["S3", "S4"],
+
+  "gates": {
+    "gen_empty_max": 0.02,
+    "gen_truncated_max": 0.15,
+    "gen_template_leak_max": 0.01,
+    "gen_repetition_max": 0.05,
+    "judge_parse_fail_max": 0.03,
+    "judge_digit_mass_min": 0.90,
+    "probe_reference_min": 4.0,
+    "probe_wrong_max": 2.0
+  }
+}
