@@ -1,0 +1,239 @@
+{
+  "status": "automatically screened; independent review pending",
+  "counts": {
+    "train": 4700,
+    "validation": 1000,
+    "test": 1754
+  },
+  "files_sha256": {
+    "train.jsonl": "8acfb98cc0e83b9c162ae0c34295ef643e4897a9df2837d4dfda22055ca79a21",
+    "validation.jsonl": "484196f6b429d1ddf0a5b9fd5645491f936c758958366eeecb95a0064d42f7cd",
+    "test.jsonl": "f44917a22d9e8a2bebeb84c75322fde8dee3562f1359a24d80e1ca3412a6e552"
+  },
+  "source_dataset": {
+    "dir": "scratch/educational-combined-final-20261029",
+    "manifest_files": {
+      "train.jsonl": "18536f09a0aa6693caf05b10fe570214af23e3d93caa991b374a9fb9d4fb6a1e",
+      "validation.jsonl": "ee4d4c832827387859c37b590f805462319b39dcae0671cc022bf4288b4490c4",
+      "test.jsonl": "c7e3315d468f26782be079dde8d31a50225d382eaf1aa5f1cda98e91a0dda820"
+    }
+  },
+  "priority_md_sha256": "e8c8affceb03f4b1f9c9b36dc6ae7d6b078a67f586827e8dc4a2b184aece6ed0",
+  "coverage_by_split_axis": {
+    "train": {
+      "lexical": {
+        "missing": 2578,
+        "strong": 2122
+      },
+      "syntactic": {
+        "strong": 3542,
+        "missing": 1158
+      },
+      "discourse": {
+        "fallback": 4699,
+        "missing": 1
+      }
+    },
+    "validation": {
+      "lexical": {
+        "strong": 153,
+        "missing": 617,
+        "fallback": 230
+      },
+      "syntactic": {
+        "strong": 224,
+        "missing": 65,
+        "fallback": 711
+      },
+      "discourse": {
+        "fallback": 1000
+      }
+    },
+    "test": {
+      "lexical": {
+        "strong": 312,
+        "missing": 1109,
+        "fallback": 333
+      },
+      "syntactic": {
+        "strong": 457,
+        "missing": 106,
+        "fallback": 1191
+      },
+      "discourse": {
+        "fallback": 1754
+      }
+    }
+  },
+  "rule_distribution": {
+    "train": {
+      "lexical": {
+        "lex.word": 858,
+        "lexical.amount_initial": 318,
+        "lexical.type": 310,
+        "lexical.percent": 228,
+        "lex.phrase": 125,
+        "lexical.necessity": 101,
+        "lexical.necessity_present": 42,
+        "lexical.approximately": 31,
+        "lex.contraction+word": 17,
+        "lexical.composition": 15,
+        "lexical.amount": 15,
+        "lexical.necessity_base": 14,
+        "lexical.occurrence": 13,
+        "lexical.cause_phrase": 12,
+        "lex.contraction": 9,
+        "lex.phrase+word": 5,
+        "lexical.increase_noun": 3,
+        "lexical.main_relation": 3,
+        "lexical.called": 3
+      },
+      "syntactic": {
+        "syntactic.embedded_subject": 2186,
+        "syntactic.embedded_object": 566,
+        "syntactic.embedded_existential": 251,
+        "syntactic.embedded_copular": 248,
+        "syn.move_clause": 194,
+        "syntactic.function_question": 68,
+        "syntactic.condition_last": 15,
+        "syn.wh_to_imperative": 14
+      },
+      "discourse": {
+        "dis.frame": 4699
+      }
+    },
+    "validation": {
+      "lexical": {
+        "lexical.following": 230,
+        "lex.word": 103,
+        "lexical.type": 24,
+        "lex.contraction": 6,
+        "lexical.necessity_present": 5,
+        "lex.phrase": 4,
+        "lexical.cause_phrase": 2,
+        "lexical.necessity": 2,
+        "lexical.amount_initial": 2,
+        "lexical.approximately": 1,
+        "lexical.author_aim": 1,
+        "lexical.percent": 1,
+        "lex.phrase+word": 1,
+        "lexical.before": 1
+      },
+      "syntactic": {
+        "syntactic.choice_fronting": 711,
+        "syn.wh_to_imperative": 141,
+        "syntactic.embedded_subject": 40,
+        "syntactic.embedded_copular": 14,
+        "syntactic.condition_last": 10,
+        "syn.move_clause": 7,
+        "syntactic.embedded_object": 6,
+        "syntactic.function_question": 3,
+        "syntactic.embedded_existential": 3
+      },
+      "discourse": {
+        "dis.frame": 1000
+      }
+    },
+    "test": {
+      "lexical": {
+        "lexical.following": 333,
+        "lex.word": 153,
+        "lexical.type": 57,
+        "lexical.necessity": 16,
+        "lex.phrase": 13,
+        "lexical.necessity_present": 12,
+        "lexical.amount_initial": 9,
+        "lexical.occurrence": 8,
+        "lexical.cause_phrase": 6,
+        "lexical.necessity_base": 5,
+        "lex.phrase+word": 5,
+        "lexical.main_relation": 4,
+        "lexical.called": 4,
+        "lexical.increase_noun": 4,
+        "lexical.amount": 3,
+        "lexical.composition": 3,
+        "lexical.percent": 3,
+        "lexical.before": 3,
+        "lex.contraction": 2,
+        "lexical.approximately": 2
+      },
+      "syntactic": {
+        "syntactic.choice_fronting": 1191,
+        "syn.wh_to_imperative": 186,
+        "syntactic.embedded_subject": 153,
+        "syntactic.condition_last": 40,
+        "syntactic.embedded_object": 28,
+        "syntactic.embedded_copular": 21,
+        "syn.move_clause": 16,
+        "syntactic.embedded_existential": 8,
+        "syntactic.function_question": 5
+      },
+      "discourse": {
+        "dis.frame": 1754
+      }
+    }
+  },
+  "thresholds": {
+    "lexical": {
+      "sbert_global_min": 0.9,
+      "sbert_local_min": 0.85,
+      "entail_min": 0.8,
+      "contra_max": 0.1
+    },
+    "syntactic": {
+      "sbert_global_min": 0.9,
+      "sbert_local_min": 0.85,
+      "entail_min": 0.8,
+      "contra_max": 0.1
+    },
+    "dis.frame": {
+      "sbert_global_min": 0.7,
+      "sbert_local_min": 0.0,
+      "entail_min": 0.0,
+      "contra_max": 1.0
+    },
+    "dis.reorder": {
+      "sbert_global_min": 0.9,
+      "sbert_local_min": 0.0,
+      "entail_min": 0.0,
+      "contra_max": 1.0
+    }
+  },
+  "max_candidates_scored_per_item_axis": 6,
+  "engines": {
+    "perturb_v3": "v3.0",
+    "spacy_v3": "en_core_web_lg-3.8.0",
+    "old_engine": "rule_benchmark/engine.py (spacy en_core_web_sm)",
+    "build_code_sha": "3ef1a2e9fa11118b",
+    "builder": "rule_benchmark/build_mcq_final.py"
+  },
+  "model_revisions": {
+    "sbert": {
+      "name": "sentence-transformers/all-mpnet-base-v2",
+      "revision": "e8c3b32edf5434bc2275fc9bab85f82640a19130"
+    },
+    "nli": {
+      "name": "MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli",
+      "revision": "b3546ea6b0346eb6f8d5d68b13c7dc6d0376b3d7",
+      "wrapper": "Someone asks the following question: {text}"
+    }
+  },
+  "tier_definition": {
+    "strong": "any rule except the fallback rules",
+    "fallback": {
+      "lexical": [
+        "lexical.following"
+      ],
+      "syntactic": [
+        "syntactic.choice_fronting"
+      ],
+      "discourse": [
+        "dis.frame"
+      ]
+    },
+    "missing": "no candidate passed hard + meaning checks",
+    "control": "null.double_space"
+  },
+  "training_note": "discourse versions are built for all splits but are intended for evaluation only; exclude variants.discourse from training to test generalisation to unseen rewording.",
+  "integrity": "verified: see build log; ids/splits/choices/answer/context identical to source"
+}

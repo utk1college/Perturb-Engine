@@ -8,14 +8,14 @@
 
   "generation": {
     "system_prompt": "You are a knowledgeable tutor. Answer the question accurately and completely. Write a clear, self-contained answer in plain prose of at most about 250 words.",
-    "max_new_tokens": 400,
+    "max_new_tokens": 768,
     "decoding": "greedy (do_sample=False, repetition_penalty=1.0)"
   },
 
   "judge": {
     "system_prompt": "You are a fair judge assistant tasked with providing clear, objective feedback based on specific criteria, ensuring each assessment reflects the absolute standards set for performance.",
     "prompt_source": "prometheus-eval ABSOLUTE_PROMPT + SCORE_RUBRIC_TEMPLATE (official library), Mistral chat template from the model's tokenizer",
-    "max_new_tokens": 320,
+    "max_new_tokens": 512,
     "max_reference_words": 450,
     "always_show_original_question": true,
     "rubric": {

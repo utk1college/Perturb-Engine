@@ -2,7 +2,7 @@
 usage: python -I train_data/engine_driver.py --out data/train_v1/engine_pilot [--sample 300] [--splits train]
 """
 import sys, json, random, argparse, time, collections
-sys.path.insert(0, r"E:\Projects\Major_Project")
+sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parents[1]))
 from pathlib import Path
 from perturb_v3 import checks as C, run as R
 

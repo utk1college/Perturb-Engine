@@ -1,6 +1,6 @@
 """Step 1: candidate pool selection + leakage removal. Reads human_exam_final read-only."""
 import sys, json, random, collections, os
-sys.path.insert(0, r"E:\Projects\Major_Project")
+sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parents[1]))
 import numpy as np
 D = "data/human_exam_final/"; OUT = "data/train_v1/"
 SEED = 20261111

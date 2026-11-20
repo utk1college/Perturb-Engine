@@ -12,7 +12,7 @@ from common import norm
 ROOT = Path(__file__).resolve().parent.parent
 IN = ROOT / "data" / "human_exam"; OUT = ROOT / "data" / "human_exam_final"; OUT.mkdir(parents=True, exist_ok=True)
 CACHE2 = ROOT / "data" / "human_exam_raw" / "finalize_cache.npz"
-EXB = Path(r"C:\Users\utkum\AppData\Local\Temp\claude\06d0a52389a559a7\af1cbcde-058b-4420-b22f-2bb620848f36\scratchpad\handoff_x\data\exambench-written-v2\items.jsonl")
+EXB = Path(__import__("os").environ.get("EXAMBENCH_ITEMS", "data/exambench/items.jsonl"))  # ExamBench items file (read only), used only to decontaminate
 MINQ_A = 5
 BUILD_DATE = "2026-11-10"; SEED = 42
 def sha(p): return hashlib.sha256(Path(p).read_bytes()).hexdigest()

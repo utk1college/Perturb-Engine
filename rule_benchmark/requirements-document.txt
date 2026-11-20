@@ -1,7 +1,0 @@
-# Build/audit environment, separate from the pinned GPU lab environment.
-spacy==3.8.14
-lemminflect==0.2.3
-requests==2.33.1
-pyarrow==24.0.0
-# Install the matching parser with: python -m spacy download en_core_web_sm
-# The released build used en_core_web_sm 3.8.0 (recorded in environment.json).

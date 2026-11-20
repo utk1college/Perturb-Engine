@@ -1,0 +1,12 @@
+{
+ "stage": "S3",
+ "n_requested": 1500,
+ "n": 1499,
+ "pool": 2679,
+ "seed": 20261114,
+ "stratified_by": [
+  "track",
+  "source"
+ ],
+ "sha256": "80906dd64801c2b56164e8806400e33b9abd161cb9d59ba97f2db5e5b51642ca"
+}

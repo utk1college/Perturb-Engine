@@ -148,3 +148,9 @@ lab_eval/data/
 lab_eval/results/
 lab_eval/control/
 demo_ui/__pycache__/
+
+# run outputs of the journal experiments (adapters, self-distilled data, MCQ work folders)
+lab_ft/adapters*/
+lab_ft/data_sd/
+/work/
+mcq_lab/work/

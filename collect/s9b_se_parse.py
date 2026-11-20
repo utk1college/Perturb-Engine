@@ -11,7 +11,7 @@ from multiprocessing import Pool
 sys.path.insert(0, str(Path(__file__).parent))
 from common import *
 D = RAW / "se_dump"; PARSED = RAW / "se_dump_parsed"; PARSED.mkdir(parents=True, exist_ok=True)
-SZ = r"C:\Program Files\7-Zip\7z.exe"
+SZ = __import__("os").environ.get("SEVEN_ZIP", r"C:\Program Files\7-Zip\7z.exe")  # 7-Zip executable; override with SEVEN_ZIP
 DUMP = "archive.org stackexchange 2024-03-31"
 SITES = {  # site key -> (subject, subject_area)
  "physics": ("Physics", "science"), "chemistry": ("Chemistry", "science"), "biology": ("Biology", "science"), "history": ("History", "humanities"),

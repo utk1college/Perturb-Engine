@@ -11,7 +11,7 @@
   - `null`: the first space of the question is doubled. The wording is unchanged but the tokens change.
 
   `null` is the **noise floor**. Under greedy decoding, any input change can change the answer, so a rewording effect only counts if it is larger than the effect of `null`.
-- **Prompt.** One fixed system prompt (`config.json → generation.system_prompt`), each model's native chat template, and the question text as the only user content. Greedy decoding, max 400 new tokens.
+- **Prompt.** One fixed system prompt (`config.json → generation.system_prompt`), each model's native chat template, and the question text as the only user content. Greedy decoding, max 768 new tokens. (The limit was 400 in the first draft; the S0 smoke test truncated 43% of Qwen answers, so it was raised to 768, and the judge limit from 320 to 512, before any real run.)
 - **Judge.** Prometheus-2 7B (`prometheus-eval/prometheus-7b-v2.0@66ffb1fc`), Apache-2.0, from the Mistral family, so it is neither model's family. It uses its official absolute-grading prompt with a 1–5 rubric (`config.json → judge.rubric`).
   - The judge sees the **original** question, the human reference answer (first 450 words) and the response. It is never told the model or the condition.
   - The score is the probability-weighted mean of the digits 1–5 at the score position, a continuous value from 1.0 to 5.0. The written digit is also stored.

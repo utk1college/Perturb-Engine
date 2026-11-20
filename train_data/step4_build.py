@@ -1,6 +1,6 @@
 """Step 4: build train_B / train_C / val files + MANIFEST + CP4.md. Pure copy of text; no model writes anything."""
 import sys, json, random, hashlib, collections
-sys.path.insert(0, r"E:\Projects\Major_Project")
+sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parents[1]))
 import numpy as np
 from train_data.engine_driver import HOLDOUT, L, D, T
 

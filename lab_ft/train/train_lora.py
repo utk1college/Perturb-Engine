@@ -76,12 +76,16 @@ def main():
     ap.add_argument("--arm", required=True, choices=["B", "C"])
     ap.add_argument("--seed", type=int, default=CFG["train"]["seeds"][0])
     ap.add_argument("--limit", type=int, default=0, help="testing only: use the first N examples")
+    ap.add_argument("--epochs", type=int, default=0, help="dev-selection variant only (default: config value); B and C "
+                    "of a model must always use the same value")
     a = ap.parse_args()
     from peft import LoraConfig, get_peft_model, prepare_model_for_kbit_training
     from transformers import (AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig, Trainer, TrainerCallback,
                               TrainingArguments, set_seed)
-    T, mc = CFG["train"], CFG["models"][a.model]
-    run = f"{a.model}_{a.arm}_s{a.seed}"
+    T, mc = dict(CFG["train"]), CFG["models"][a.model]
+    if a.epochs:
+        T["epochs"] = a.epochs
+    run = f"{a.model}_{a.arm}_s{a.seed}" + (f"_e{a.epochs}" if a.epochs and a.epochs != CFG["train"]["epochs"] else "")
     out = OUT / run
     out.mkdir(parents=True, exist_ok=True)
     lp = out / "train.log"

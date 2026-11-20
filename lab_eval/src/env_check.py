@@ -34,7 +34,7 @@ except ImportError:
     say(False, "numpy missing")
 from huggingface_hub import snapshot_download
 for name, mc in list(CFG["gen_models"].items()) + [("judge", CFG["judge_model"])]:
-    hint = "RUNBOOK step 3" if name == "judge" else "expected in E:\\hf-cache from the earlier runs; check HF_HOME"
+    hint = "download it once with internet access, then check HF_HOME"
     try:
         from pathlib import Path
         p = Path(snapshot_download(mc["repo"], revision=mc["revision"], local_files_only=True))

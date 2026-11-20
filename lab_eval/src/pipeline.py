@@ -15,6 +15,7 @@ _sys.path.insert(0, str(_pl.Path(__file__).resolve().parent))  # works with pyth
 import argparse
 import sys
 import time
+from pathlib import Path
 
 from analysis import write_audit, write_report
 from common import CFG, CTRL, RES, frozen, log, progress, read_jsonl, stop_requested
@@ -78,7 +79,12 @@ def main():
     ap.add_argument("--report-only", action="store_true")
     ap.add_argument("--models", default=None, help="comma list of gen_models keys (default: base models only)")
     ap.add_argument("--exclude-conditions", default="", help="e.g. null: skip these conditions (fine-tuned arms)")
+    ap.add_argument("--items-file", default=None, help="only these item ids (one per line), e.g. the fine-tuning eval subset")
     a = ap.parse_args()
+    if a.items_file:
+        import os
+        os.environ["LAB_EVAL_ITEMS"] = str(Path(a.items_file).resolve())
+        log(f"item subset: {a.items_file}")
     if a.exclude_conditions:
         import os
         os.environ["LAB_EVAL_EXCLUDE_CONDITIONS"] = a.exclude_conditions

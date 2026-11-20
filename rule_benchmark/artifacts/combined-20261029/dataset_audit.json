@@ -1,0 +1,65 @@
+{
+  "status": "automatically screened candidates; independent review pending",
+  "split_originals": {
+    "train": 4700,
+    "validation": 1000,
+    "test": 1754
+  },
+  "files": {
+    "train.jsonl": "18536f09a0aa6693caf05b10fe570214af23e3d93caa991b374a9fb9d4fb6a1e",
+    "validation.jsonl": "ee4d4c832827387859c37b590f805462319b39dcae0671cc022bf4288b4490c4",
+    "test.jsonl": "c7e3315d468f26782be079dde8d31a50225d382eaf1aa5f1cda98e91a0dda820"
+  },
+  "base_manifest_sha256": "a2ced84d6bbfa130d63f5fc21c492487ea52d8fdb3f463dc1c9afec21fd660a3",
+  "bank_groups_sha256": "5f90bedad4e27207a7f7eadcb82524559b1eedf561c3b1cf8ae5dfbee03fd230",
+  "training_unchanged": true,
+  "previous_evaluation_records_preserved": true,
+  "validation_allocation": {
+    "minimum_originals": 1000,
+    "new_test_questions_assigned_to_validation": 615,
+    "method": "fixed hash order; entire passages together; existing evaluation assignments preserved"
+  },
+  "selection": "all complete held-out groups; primary rules preferred; simple existing rules allowed; no prediction-based selection",
+  "duplicate_checks": "normalized originals, all versions, shared passages across splits, exact token multisets",
+  "limitations": "No complete semantic deduplication or independent rewrite-equivalence review. Expanded test is exploratory after earlier test inspection.",
+  "added": {
+    "test": 1441,
+    "validation": 874
+  },
+  "excluded": {
+    "missing_family": 27566,
+    "duplicate_or_split_overlap": 455,
+    "choice_fronting_grammar_rejected": 16
+  },
+  "simple_rules_in_additions": {
+    "lexical.following": 2269,
+    "syntactic.choice_fronting": 2267
+  },
+  "sources_by_split": {
+    "train": {
+      "allenai/ai2_arc": 57,
+      "allenai/openbookqa": 27,
+      "allenai/sciq": 415,
+      "ehovy/race": 1343,
+      "google-deepmind/AQuA": 2858
+    },
+    "validation": {
+      "allenai/ai2_arc": 67,
+      "allenai/openbookqa": 2,
+      "allenai/sciq": 26,
+      "ehovy/race": 387,
+      "google-deepmind/AQuA": 17,
+      "cais/mmlu": 365,
+      "ruixiangcui/AGIEval": 136
+    },
+    "test": {
+      "allenai/ai2_arc": 172,
+      "allenai/openbookqa": 5,
+      "allenai/sciq": 18,
+      "ehovy/race": 254,
+      "google-deepmind/AQuA": 21,
+      "cais/mmlu": 895,
+      "ruixiangcui/AGIEval": 389
+    }
+  }
+}

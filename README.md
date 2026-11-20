@@ -1,98 +1,67 @@
 # Perturb-Engine
 
-**Do language models answer worse when a question is reworded, and can fine-tuning fix it?**
+Code, protocols and results for two studies on how open large language models (LLMs) respond when an education
+question is reworded without changing its meaning.
 
-A student can ask the same question in many ways. Perturb-Engine rewrites education questions without changing
-their meaning, then measures whether open language models give worse or less consistent answers to the rewritten
-versions, and whether QLoRA fine-tuning on rewordings makes them more stable.
-
-Models: **Qwen2.5-7B-Instruct** and **Llama-3.1-8B-Instruct** (earlier phases also Gemma-7B, Mistral-7B and Phi-3-mini).
-
----
-
-## How it works
-
-```
-question ──► rule-based rewording engine ──► meaning checks ──► model answers ──► judge scores ──► paired statistics
-              lexical / syntactic /           hard checks,        original +        1–5 against      same question,
-              discourse rules                 SBERT, 2-way NLI    each rewrite      the reference    original vs rewrite
-```
-
-| Axis | What changes | Example |
+| Study | What it covers | Where |
 |---|---|---|
-| **Lexical** | a word or phrase swapped for an exact synonym | *How do enzymes **affect**…* → *How do enzymes **influence**…* |
-| **Syntactic** | the sentence is restructured, same content | *Can a doctor treat a patient… **if it is an emergency**?* → ***If it is an emergency**, can a doctor treat…?* |
-| **Discourse** | framing or order of the whole text, content untouched | title moved after the body, pleasantries removed, a neutral opener added |
+| **Journal paper** (2026, in preparation) | Rule-based Perturb-Engine v3, a null-controlled evaluation protocol, 2,679 long-answer questions scored by an LLM judge, 1,754 multiple-choice questions, and matched fine-tuning experiments (standard, PPCL and a null-calibrated consistency loss) on Llama-3.1-8B-Instruct and Qwen2.5-7B-Instruct | everything except `benchmark/`, `src/` and `docs/phase1/` |
+| **HITA 2026 conference paper**: *Perturb-Engine: A Semantically Validated Framework for Evaluating the Robustness of Large Language Models Under Input Perturbations* | Lexical, syntactic and pragmatic rewrites of 500 MMLU questions, four open models, flip-based robustness metrics and McNemar tests | `src/`, `benchmark/`, `docs/phase1/` |
 
-No language model writes the rewrites. Every rewrite must pass hard checks (numbers, negations, protected spans
-unchanged), sentence-embedding similarity (SBERT) and **two-way** natural-language inference (DeBERTa-v3-large)
-before it is used.
+## Main results of the journal study
 
-## Current study: long-answer robustness
+Rewording is measured **beyond each model's own noise**: every question is also asked with one doubled space, a change
+with no meaning, and that "null" change is subtracted.
 
-| | |
+- **Average answer quality barely changes** under rewording. Individual answers move more under syntactic and discourse
+  rewrites than under the null change, about twice as much for Llama as for Qwen, in both question formats.
+- **Multiple choice:** a discourse rewrite (a neutral opening line) changes 9.9 percentage points more of Llama's answers
+  than the null version does; for Qwen the excess is 2.0 points.
+- **Standard QLoRA fine-tuning** raises Llama's MCQ accuracy from 56.7% to 72.3% and cuts the discourse excess from 9.9
+  to 2.0 points, on a rewrite type never seen in training. PPCL and our null-calibrated loss add no further gain.
+
+Full tables: [`docs/RESULTS.md`](docs/RESULTS.md).
+
+## Repository map
+
+| Folder | Purpose |
 |---|---|
-| Questions | 9,234 human-written long-answer questions with human reference answers (Stack Exchange, MedQuAD, LEXam, TutorEval, SciEx) |
-| Conditions | original, lexical, syntactic, discourse and a **null control** (identical text, one doubled space) that measures pure noise |
-| Generation | greedy decoding, fixed system prompt, pinned model revisions |
-| Scoring | Prometheus-2 7B, reference-based 1–5 rubric, blind to model and condition; validated with sanity probes and a blind Claude Sonnet cross-check |
-| Analysis | paired per question, bootstrap confidence intervals, sign-flip tests, pre-registered exclusions and secondary metrics |
+| [`perturb_v3/`](perturb_v3/README.md) | Perturb-Engine v3: rule-based lexical, syntactic and discourse rewrites with hard checks and two-way NLI meaning checks |
+| [`collect/`](collect/README.md) | Builds the long-answer dataset (Stack Exchange dump, MedQuAD, LEXam, TutorEval, SciEx); pinned splits and audits |
+| [`train_data/`](train_data/README.md) | Builds the long-answer fine-tuning data (arms B and C) with leakage checks against the evaluation set |
+| [`lab_eval/`](lab_eval/README.md) | Long-answer evaluation: generation, Prometheus-2 judging, gates, analysis, fine-tuned model comparison |
+| [`lab_ft/`](lab_ft/README.md) | QLoRA fine-tuning for long answers, including the self-distillation data builder |
+| [`rule_benchmark/`](rule_benchmark/README.md) | MCQ rule engine and dataset builders, including the final MCQ rewrite build (`build_mcq_final.py`) |
+| [`mcq_lab/`](mcq_lab/README.md) | MCQ experiment: base evaluation, training arms (standard, PPCL, null-calibrated), comparison |
+| [`results/`](results) | Generated result tables (long-answer flip rate, fine-tuning comparison, MCQ comparison) |
+| [`docs/`](docs) | Dataset datasheet ([`DATASET_EDA.md`](docs/DATASET_EDA.md)), results summary, conference-paper metric notes |
+| [`src/`](src), [`benchmark/`](benchmark/README.md) | HITA 2026 conference paper: Phase 1 perturbation engines and the 500-question MMLU benchmark |
+| [`data/educational-expanded/`](data/educational-expanded/README.md) | Question identifiers and hashes of the MCQ question set (no question text) |
 
-**Findings so far (development split, 924 questions):**
+## Data policy
 
-- **Average quality does not drop.** Every mean change (rewrite − original) is within ±1% and every 95% CI includes zero.
-- **Individual answers are not stable.** Rewording moves Llama's per-question scores clearly more than the null control
-  (syntactic +0.13, discourse +0.14 on a 1–5 scale, CIs above zero); Qwen only for discourse (+0.05).
-- The main test split (2,679 questions) is being scored; fine-tuning (originals-only vs originals + rewordings, equal
-  training steps, leakage-checked data) follows.
+Question and answer text is **not** stored in this repository. Several sources (TutorEval, SciEx, Stack Exchange)
+have licence terms that restrict redistribution or require attribution and share-alike. The repository contains item
+identifiers, source links, pinned split files, hashes, and the scripts that rebuild every dataset from the original
+sources. The one exception is the conference benchmark (`benchmark/data/test_suite_v2.json`), which is built from MMLU
+(MIT licence). No LLM wrote or edited any question, answer or rewrite in any dataset.
 
-## Earlier phases (multiple-choice)
+## Setup
 
-| Phase | Setup | Outcome |
-|---|---|---|
-| Phase 1 | 500 MMLU questions, five models, lexical / syntactic / pragmatic rewrites | small matched drops (0–3 points); answers flip in both directions |
-| Phase 2 | QLoRA on syntactic rewrites, five models | mostly small observed gains (single runs) |
-| Science experiment | ARC, OpenBookQA, SciQ; three training seeds; paired bootstrap | Llama's joint accuracy across all versions improved **+5.2 points** (CI +2.5 to +7.9); Qwen inconclusive |
-| Rule-based MCQ baseline | 1,754 test questions, rule-only rewrites | accuracy essentially unchanged; 2–5% of answers flip |
+See [`SETUP.md`](SETUP.md). In short: Python 3.12 for the rewriting engine (CPU is enough), and Python 3.11 with a
+24 GB NVIDIA GPU for evaluation and fine-tuning.
 
-These results motivated the move to long written answers, where quality can change without a single option flipping.
+## Citation
 
-## Repository layout
+If you use this code, please cite the conference paper:
 
-| Path | Contents |
-|---|---|
-| [`perturb_v3/`](perturb_v3/) | the rule-based rewording engine and its acceptance checks |
-| [`collect/`](collect/) | dataset collection and licence-checked source pipelines |
-| [`lab_eval/`](lab_eval/) | evaluation pipeline: generation, judging, audit gates, paired statistics |
-| [`lab_ft/`](lab_ft/) · [`train_data/`](train_data/) | QLoRA fine-tuning and leakage-checked training-data construction |
-| [`demo_ui/`](demo_ui/) | offline web demo of the rewording engine |
-| [`benchmark/`](benchmark/) · [`src/`](src/) | Phase 1–2 MCQ benchmark: perturbation modules, inference, metrics, per-model QLoRA scripts |
-| [`phase2/`](phase2/) · [`phase2_v3/`](phase2_v3/) | science-question fine-tuning experiment (three seeds, paired bootstrap) |
-| [`rule_benchmark/`](rule_benchmark/) | rule-based MCQ benchmark and lab inference |
-| [`docs/`](docs/) | [dataset EDA](docs/DATASET_EDA.md) and Phase 1 metric notes |
-
-This branch holds **source code only**. Dataset text, model weights and experiment outputs are kept out:
-several sources forbid redistribution, and outputs are regenerated by the pipelines.
-
-## Try the rewording engine
-
-Full setup steps: [SETUP.md](SETUP.md).
-
-```bash
-python -m venv .venv311 && .venv311\Scripts\pip install -r demo_ui\requirements.txt
-.venv311\Scripts\python demo_ui\app.py        # then open http://127.0.0.1:8765
+```
+Tejeshwar B M, Umang U, Shaurya S, Saahya K S, Ahad A, Sooda K. Perturb-Engine: A Semantically Validated Framework
+for Evaluating the Robustness of Large Language Models Under Input Perturbations. In: Proceedings of the 3rd
+International Conference on Hybrid Intelligence: Theories and Applications (HITA 2026). Springer; 2026 (to appear).
 ```
 
-See [`demo_ui/README.md`](demo_ui/README.md) for the one-time model download. Everything runs locally on CPU.
+Department of Computer Science and Engineering, B.M.S. College of Engineering, Bengaluru, India.
 
-## Branches
-
-`feature/final-source` (this branch) is the complete source-code release: MCQ, long-answer, fine-tuning and demo code
-in one place. `main` and the `feature/*` branches keep the full development history and committed results.
-
-## Limitations
-
-- The judge is a 7B open model with moderate agreement with a frontier model; comparisons are paired, so measured
-  drops are conservative lower bounds.
-- Rule-based rewrites are deliberately conservative; short questions often admit only a discourse rewrite.
-- Effects concern stability per question, not an average accuracy collapse.
+An interactive demo of the rewriting engine is in a separate repository:
+[utk1college/Perturb-Engine-Demo](https://github.com/utk1college/Perturb-Engine-Demo).

@@ -1,0 +1,27 @@
+{
+ "_comment": "Add these entries to gen_models in config.json to evaluate the self-distilled adapters trained by lab_ft (paths are relative to lab_eval/). Run them with: python lab_eval/src/pipeline.py --stages S3 --models llama_Csd --items-file lab_eval/subsets/S3_ft1500.txt",
+ "llama_Bsd": {
+  "repo": "meta-llama/Llama-3.1-8B-Instruct",
+  "revision": "0e9e39f249a16976918f6564b8830bc894c89659",
+  "token_budget": 24000,
+  "adapter": "../lab_ft/adapters_sd/llama_B_s42/best"
+ },
+ "llama_Csd": {
+  "repo": "meta-llama/Llama-3.1-8B-Instruct",
+  "revision": "0e9e39f249a16976918f6564b8830bc894c89659",
+  "token_budget": 24000,
+  "adapter": "../lab_ft/adapters_sd/llama_C_s42/best"
+ },
+ "qwen_Bsd": {
+  "repo": "Qwen/Qwen2.5-7B-Instruct",
+  "revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+  "token_budget": 40000,
+  "adapter": "../lab_ft/adapters_sd/qwen_B_s42/best"
+ },
+ "qwen_Csd": {
+  "repo": "Qwen/Qwen2.5-7B-Instruct",
+  "revision": "a09a35458c702b33eeacc393d103063234e8bc28",
+  "token_budget": 40000,
+  "adapter": "../lab_ft/adapters_sd/qwen_C_s42/best"
+ }
+}

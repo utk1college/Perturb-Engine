@@ -1,46 +1,33 @@
-# Educational perturbation experiments
+# rule_benchmark: MCQ rewrite engine and dataset builders
 
-Current task: implement the final written-answer experiment using the supplied
-ExamBench collection. Read [the full context](../PROJECT_FULL_CONTEXT.md) and
-[the teammate handoff](../NEW_TEAMMATE_START.md). The owner approved this direction;
-the earlier CBSE collection assignment and pilot requirement are superseded.
-Written-answer training, response generation and grading remain to be implemented.
+Rule-based rewrites for multiple-choice questions. Only the question stem changes; options, answer key and passage are
+never touched. No LLM writes or edits any text.
 
-## Completed MCQ baseline
+| File | What |
+|---|---|
+| `engine.py` | MCQ rewrite rules (lexical and syntactic families), with spaCy `en_core_web_sm` |
+| `sources.py`, `extended_sources.py` | Pin and normalise the source datasets (ARC, OpenBookQA, SciQ, RACE, AQuA, MMLU, AGIEval) |
+| `build.py`, `filter_candidate_splits.py`, `expand_evaluation.py`, `consolidate.py`, `prepare.py`, `lab_dataset.py` | Split before rewriting, export rewrite attempts with provenance, assemble the 4,700 / 1,000 / 1,754 question set, and package text privately with public ids and hashes |
+| `build_mcq_final.py` | **Final rewrites used in the journal study.** Pools the rules of this engine and `perturb_v3`, tries them in a fixed priority (`artifacts/mcq-final-20261119/PRIORITY.md`), keeps the first candidate that passes the `perturb_v3` hard checks and two-way NLI checks, and adds a null version (one doubled space, position chosen by a hash of the id) |
+| `lab_inference.py`, `experiment.py`, `metrics.py`, `run_lab.ps1`, `setup_lab.ps1` | Earlier letter-scoring baseline pipeline (the journal experiments use `mcq_lab/`) |
+| `artifacts/` | Build manifests, audits and verification records (no question text) |
+| `tests/` | Unit tests |
 
-The latest [document dataset](../data/educational-document-20261029/README.md)
-has 2,096 train, 1,002 validation and 1,000 test originals. Every original has
-one lexical and one syntactic rewrite. Generation uses authored rules, spaCy
-and lemminflect. Passage-based items rewrite the passage; these are not all
-question-only perturbations. Automatic integrity checks do not certify meaning
-preservation for every item.
+## Final MCQ rewrites
 
-The owner completed Llama and Qwen validation/test inference on the lab system.
-On the 1,000-question test, Llama scored 75.30% on originals and 75.45% across
-rewrites; Qwen scored 87.10% and 86.85%. These results show little overall change
-for this dataset. They do not establish robustness to all paraphrases or support
-a claim that fine-tuning improved robustness. Detailed owner-supplied figures
-are in [reported_lab_results.csv](../data/educational-document-20261029/reported_lab_results.csv).
-Raw predictions remain on the lab system; the figures were not recomputed here.
+Needs the engine environment from `SETUP.md` (both spaCy models and the two meaning-check models). The input question
+set (`scratch/educational-combined-final-20261029/`) is rebuilt locally from the sources; it is not in the repository.
 
-## Code and reproduction
+```powershell
+python -I rule_benchmark/build_mcq_final.py explore-train --n 600   # rule frequencies on training questions only
+python -I rule_benchmark/build_mcq_final.py pilot --n 200            # first 200 validation questions, writes PILOT.md
+python -I rule_benchmark/build_mcq_final.py build                    # all splits, then integrity checks and manifest
+```
 
-- `document_engine.py`, `document_dataset.py` and `document_audit.py`: document
-  rewrite generation, three-split assembly and integrity checks.
-- `experiment.py`, `run_lab.ps1` and [LAB_GUIDE.md](LAB_GUIDE.md): MCQ inference
-  and metrics. This scorer chooses answer letters; paragraph answers need a new scorer.
-- `strong_*.py`, `run_strong.ps1` and [STRONG_EXECUTION.md](STRONG_EXECUTION.md):
-  superseded question-only attempt, retained to explain its outcome.
-- [Document dataset guide](../data/educational-document-20261029/README.md):
-  source locks, build commands, private bundle installation and audit limits.
-- [Project handover](../PROJECT_HANDOFF.md): earlier experiment history.
-  Its older 4,700/1,000/1,754 counts describe the previous collection.
+The build is resumable and deterministic; `artifacts/mcq-final-20261119/manifest.json` records the coverage per split
+and axis, the rule distribution, thresholds, model revisions and file hashes of the build used in the paper.
 
-Full question text, source downloads, model weights and local lab outputs stay
-outside Git. Public release metadata and source audit records remain versioned.
-Use the private lab bundle to reproduce the completed baseline.
-
-Run the implementation checks from the repository root:
+## Tests
 
 ```powershell
 python -m unittest discover -s rule_benchmark/tests -t . -v

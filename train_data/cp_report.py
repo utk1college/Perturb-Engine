@@ -1,6 +1,6 @@
 """CP2/CP3 report from engine output. usage: cp_report.py <engine_dir> <CPn.md> [n_samples] [--top8]"""
 import sys, json, re, random, collections, difflib
-sys.path.insert(0, r"E:\Projects\Major_Project")
+sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parents[1]))
 import numpy as np
 from perturb_v3.qa import BAD
 from train_data.engine_driver import HOLDOUT, L, D, T

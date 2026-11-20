@@ -75,9 +75,30 @@ def digit_ids(tok):
     return styles
 
 
-def score_from(tok, ids, logits_steps, b, styles):
-    """Find the score digit after [RESULT]; return (written digit, expected score, digit prob mass, method)."""
+class DigitCapture:
+    """Logits processor that only observes: at every generation step it keeps the log-probabilities (over the full
+    vocabulary, same as log_softmax of the raw logits) of the digit tokens '1'-'5' in every tokenizer style, and
+    returns the scores unchanged. Replaces output_logits=True, which kept full-vocabulary logits for every step and
+    capped the judge's batch size by memory. Greedy decoding has no other processors, so the numbers are identical."""
+
+    def __init__(self, styles):
+        self.cols = {pre: list(range(k * 5, k * 5 + 5)) for k, pre in enumerate(styles)}
+        self.ids = [i for pre in styles for i in styles[pre]]
+        self.steps = []
+
+    def __call__(self, input_ids, scores):
+        import torch
+        lp = torch.log_softmax(scores.float(), -1)[:, self.ids]
+        self.steps.append(lp)
+        return scores
+
+
+def score_from(tok, ids, logits_steps, b, styles, cap=None):
+    """Find the score digit after [RESULT]; return (written digit, expected score, digit prob mass, method).
+    logits_steps: per-step full logits (old path) or None when `cap` (a DigitCapture) holds the digit log-probs."""
     import torch
+    if cap is not None:
+        logits_steps = cap.steps
     if not ids:
         return None, None, None, "fail"
     text = tok.decode(ids, skip_special_tokens=True)
@@ -97,8 +118,12 @@ def score_from(tok, ids, logits_steps, b, styles):
         core = tk.replace("▁", "").strip()
         if core in {"1", "2", "3", "4", "5"}:
             pre = "▁" if tk.startswith("▁") and "▁" in styles else ""
-            cand = styles.get(pre) or next(iter(styles.values()))
-            lp = torch.log_softmax(logits_steps[jj][b].float(), -1)[cand]
+            if cap is not None:
+                key = pre if pre in cap.cols else next(iter(cap.cols))
+                lp = logits_steps[jj][b][cap.cols[key]].float()
+            else:
+                cand = styles.get(pre) or next(iter(styles.values()))
+                lp = torch.log_softmax(logits_steps[jj][b].float(), -1)[cand]
             p = lp.exp()
             mass = float(p.sum())
             p = p / p.sum()
@@ -134,7 +159,9 @@ def judge_stage(stages, gen_models, with_probes=False):
     t0, n_done = time.time(), 0
 
     def run(b):
-        return run_generate(model, tok, [texts[i] for i in b], max_new, want_logits=True)
+        cap = DigitCapture(styles)
+        new, _ = run_generate(model, tok, [texts[i] for i in b], max_new, logits_processor=[cap])
+        return new, cap
 
     for b, (new, logits) in adaptive(run, list(token_batches(work, lens, max_new, budget[0])), budget):
         out = {}
@@ -143,7 +170,7 @@ def judge_stage(stages, gen_models, with_probes=False):
             ids = new[k].tolist()
             eos = tok.eos_token_id
             ids = ids[:ids.index(eos)] if eos in ids else ids
-            written, exp, mass, method = score_from(tok, ids, logits, k, styles)
+            written, exp, mass, method = score_from(tok, ids, None, k, styles, cap=logits)
             row = {"job_id": r["job_id"], "item_id": r["item_id"], "stage": r["stage"], "condition": r["condition"],
                    "model": mk, "judge_revision": jc["revision"], "score_written": written,
                    "score": exp if exp is not None else (float(written) if written else None), "digit_mass": mass,

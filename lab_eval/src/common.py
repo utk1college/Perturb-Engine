@@ -49,7 +49,11 @@ def items():
 def jobs(stage=None):
     js = read_jsonl(DATA / "jobs.jsonl")
     skip = {c for c in os.environ.get("LAB_EVAL_EXCLUDE_CONDITIONS", "").split(",") if c}
-    return [j for j in js if (stage is None or j["stage"] in stage) and j["condition"] not in skip]
+    keep = None
+    if os.environ.get("LAB_EVAL_ITEMS"):   # optional fixed item subset (one item id per line), e.g. for fine-tuned arms
+        keep = {l.strip() for l in Path(os.environ["LAB_EVAL_ITEMS"]).read_text(encoding="utf-8").splitlines() if l.strip()}
+    return [j for j in js if (stage is None or j["stage"] in stage) and j["condition"] not in skip
+            and (keep is None or j["item_id"] in keep)]
 
 
 def log(msg):
@@ -131,14 +135,18 @@ def token_batches(rows, lengths, max_new, budget):
         yield batch
 
 
-def run_generate(model, tok, texts, max_new, want_logits=False):
-    """Greedy generation for a batch of already-templated prompt strings."""
+def run_generate(model, tok, texts, max_new, want_logits=False, logits_processor=None):
+    """Greedy generation for a batch of already-templated prompt strings.
+    logits_processor: optional processors that only observe the logits (used by the judge to keep the digit
+    probabilities of every step without storing full-vocabulary logits); greedy output is unchanged."""
     import torch
+    from transformers import LogitsProcessorList
     enc = tok(texts, return_tensors="pt", padding=True, add_special_tokens=False).to(model.device)
     with torch.inference_mode():
         out = model.generate(**enc, max_new_tokens=max_new, do_sample=False, temperature=None, top_p=None, top_k=None,
                              repetition_penalty=1.0, pad_token_id=tok.pad_token_id, return_dict_in_generate=True,
-                             output_logits=want_logits)
+                             output_logits=want_logits,
+                             logits_processor=LogitsProcessorList(logits_processor) if logits_processor else None)
     new = out.sequences[:, enc["input_ids"].shape[1]:]
     return new, (out.logits if want_logits else None)
 
@@ -156,6 +164,7 @@ def adaptive(fn, idx_batches, budget_holder):
             if len(b) == 1:
                 raise
             budget_holder[0] = max(2000, budget_holder[0] // 2)
-            log(f"  CUDA OOM on batch of {len(b)}: splitting; token budget now {budget_holder[0]}")
-            h = len(b) // 2
-            queue = [b[:h], b[h:]] + queue
+            log(f"  CUDA OOM on batch of {len(b)}: splitting it and every queued batch; token budget now {budget_holder[0]}")
+            # the queued batches were sized for the old budget: halve them too, so each one does not OOM once first
+            halves = lambda x: [x] if len(x) == 1 else [x[:len(x) // 2], x[len(x) // 2:]]
+            queue = [p for x in [b] + queue for p in halves(x)]
