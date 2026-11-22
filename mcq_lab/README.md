@@ -1,6 +1,6 @@
 # mcq_lab: multiple-choice experiment
 
-Base evaluation, three training arms and the comparison for Llama-3.1-8B-Instruct and Qwen2.5-7B-Instruct on the MCQ set
+Base evaluation, three training arms (standard, NCCL, and PPCL as a published reference) and the comparison for Llama-3.1-8B-Instruct and Qwen2.5-7B-Instruct on the MCQ set
 (4,700 train, 1,000 validation, 1,754 test questions). Every question has up to five versions: `original`, `lexical`,
 `syntactic`, `discourse` (a neutral opener) and `null` (one doubled space). Answers are read from the answer-letter logits
 at the first answer position, so nothing is parsed from free text.
@@ -9,7 +9,7 @@ at the first answer position, so nothing is parsed from free text.
 |---|---|
 | `standard` | cross-entropy on the original and on one rewrite |
 | `ppcl` | standard + Jensen-Shannon divergence between the two (Qiang et al., 2024) |
-| `ours` | standard + max(0, KL(anchor on original, rewrite) - kappa * KL(anchor on original, null)); the original is a stop-gradient anchor and the null divergence is measured with the current model |
+| `ours` (NCCL) | standard + max(0, KL(anchor on original, rewrite) - kappa * KL(anchor on original, null)); the original is a stop-gradient anchor and the null divergence is measured with the current model |
 
 All arms share the same 5,664 training units (a question plus one of its lexical or syntactic rewrites), LoRA r 16 /
 alpha 32 / dropout 0 on a 4-bit NF4 base with bfloat16 compute, lr 1e-4, 2 epochs, effective batch 16, seed 42,

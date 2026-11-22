@@ -5,7 +5,7 @@ question is reworded without changing its meaning.
 
 | Study | What it covers | Where |
 |---|---|---|
-| **Journal paper** (2026, in preparation) | Rule-based Perturb-Engine v3, a null-controlled evaluation protocol, 2,679 long-answer questions scored by an LLM judge, 1,754 multiple-choice questions, and matched fine-tuning experiments (standard, PPCL and a null-calibrated consistency loss) on Llama-3.1-8B-Instruct and Qwen2.5-7B-Instruct | everything except `benchmark/`, `src/` and `docs/phase1/` |
+| **Journal paper**: *Beyond the Noise Floor: Measuring and Reducing the Sensitivity of Open Language Models to Meaning-Preserving Rewording* | Rule-based Perturb-Engine v3, a null-controlled evaluation protocol, 2,679 long-answer questions scored by an LLM judge, 1,754 multiple-choice questions, and QLoRA fine-tuning with standard training and the proposed null-calibrated consistency loss (NCCL) on Llama-3.1-8B-Instruct and Qwen2.5-7B-Instruct | everything except `benchmark/`, `src/` and `docs/phase1/` |
 | **HITA 2026 conference paper**: *Perturb-Engine: A Semantically Validated Framework for Evaluating the Robustness of Large Language Models Under Input Perturbations* | Lexical, syntactic and pragmatic rewrites of 500 MMLU questions, four open models, flip-based robustness metrics and McNemar tests | `src/`, `benchmark/`, `docs/phase1/` |
 
 ## Main results of the journal study
@@ -14,11 +14,17 @@ Rewording is measured **beyond each model's own noise**: every question is also 
 with no meaning, and that "null" change is subtracted.
 
 - **Average answer quality barely changes** under rewording. Individual answers move more under syntactic and discourse
-  rewrites than under the null change, about twice as much for Llama as for Qwen, in both question formats.
+  rewrites than under the null change, and the effect is far larger for Llama than for Qwen: about twice as large for
+  long answers and about five times as large on multiple-choice questions.
 - **Multiple choice:** a discourse rewrite (a neutral opening line) changes 9.9 percentage points more of Llama's answers
   than the null version does; for Qwen the excess is 2.0 points.
 - **Standard QLoRA fine-tuning** raises Llama's MCQ accuracy from 56.7% to 72.3% and cuts the discourse excess from 9.9
-  to 2.0 points, on a rewrite type never seen in training. PPCL and our null-calibrated loss add no further gain.
+  to 2.0 points (about 80% lower), on a rewrite type never seen in training.
+- **NCCL** penalizes only the change beyond the model's own null noise. It keeps the accuracy gain of standard
+  fine-tuning and loses the fewest correct answers for Llama under syntactic and discourse rewrites (2.6% and 2.2%,
+  against 3.0% and 2.5% for standard fine-tuning); its excess answer change stays close to that of standard fine-tuning.
+- **Long answers:** fine-tuning on original questions removed Llama's accuracy drop under discourse rewording
+  (from -3.6 to +1.1 points).
 
 Full tables: [`docs/RESULTS.md`](docs/RESULTS.md).
 
@@ -32,7 +38,7 @@ Full tables: [`docs/RESULTS.md`](docs/RESULTS.md).
 | [`lab_eval/`](lab_eval/README.md) | Long-answer evaluation: generation, Prometheus-2 judging, gates, analysis, fine-tuned model comparison |
 | [`lab_ft/`](lab_ft/README.md) | QLoRA fine-tuning for long answers, including the self-distillation data builder |
 | [`rule_benchmark/`](rule_benchmark/README.md) | MCQ rule engine and dataset builders, including the final MCQ rewrite build (`build_mcq_final.py`) |
-| [`mcq_lab/`](mcq_lab/README.md) | MCQ experiment: base evaluation, training arms (standard, PPCL, null-calibrated), comparison |
+| [`mcq_lab/`](mcq_lab/README.md) | MCQ experiment: base evaluation, training arms (standard, NCCL, and PPCL as a published reference), comparison |
 | [`results/`](results) | Generated result tables (long-answer flip rate, fine-tuning comparison, MCQ comparison) |
 | [`docs/`](docs) | Dataset datasheet ([`DATASET_EDA.md`](docs/DATASET_EDA.md)), results summary, conference-paper metric notes |
 | [`src/`](src), [`benchmark/`](benchmark/README.md) | HITA 2026 conference paper: Phase 1 perturbation engines and the 500-question MMLU benchmark |

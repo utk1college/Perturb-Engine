@@ -1,4 +1,4 @@
-"""Frontier cross-check of the open judge: the operator agent (Claude Sonnet) scores a blind sample by hand.
+"""Frontier cross-check of the open judge: Claude Sonnet scores a blind sample with the same rubric.
 
   python src/sonnet_check.py prepare --n 120        -> results/sonnet/batch_01.md ... (20 answers each) + blank score files
   (the agent reads one batch file at a time and fills results/sonnet/batch_XX_scores.json: {"K001": 4, ...})

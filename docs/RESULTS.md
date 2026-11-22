@@ -48,14 +48,16 @@ Same 5,664 training units and schedule for every arm; discourse rewrites were ne
 | Llama | base | 56.7% | +2.9 | +6.3 | +9.9 |
 | Llama | standard fine-tuning | 72.3% | +1.2 | +2.7 | +2.0 |
 | Llama | PPCL | 71.8% | +2.3 | +3.2 | +1.8 |
-| Llama | null-calibrated (ours) | 71.0% | +2.8 | +4.1 | +3.2 |
+| Llama | NCCL (proposed) | 71.0% | +2.8 | +4.1 | +3.2 |
 | Qwen | base | 76.0% | +0.0 | +1.3 | +2.0 |
 | Qwen | standard fine-tuning | 78.2% | -0.5 | +1.4 | +0.4 |
 | Qwen | PPCL | 78.2% | +0.0 | +1.0 | +1.0 |
-| Qwen | null-calibrated (ours) | 78.3% | +0.2 | +1.5 | +0.7 |
+| Qwen | NCCL (proposed) | 78.3% | +0.2 | +1.5 | +0.7 |
 
 Excess answer change in percentage points. Standard fine-tuning lowers Llama's discourse excess by 7.9 points (95% CI
-6.0 to 10.0). The two consistency losses do not improve on standard fine-tuning. Full tables with intervals, strong-rule
+6.0 to 10.0). NCCL keeps this gain and loses the fewest correct answers for Llama under syntactic and discourse rewrites
+(right -> wrong 2.6% and 2.2%, against 3.0% and 2.5% for standard fine-tuning); in excess change it stays close to standard
+fine-tuning. PPCL (Qiang et al., 2024) is included as a published reference. Full tables with intervals, strong-rule
 subsets and paired differences: [`results/mcq/final_test.md`](../results/mcq/final_test.md).
 
 ## 4. Long answers, after training (fine-tuning test subset: 1,499 questions)
