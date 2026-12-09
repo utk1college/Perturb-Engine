@@ -5,7 +5,7 @@ question is reworded without changing its meaning.
 
 | Study | What it covers | Where |
 |---|---|---|
-| **Journal paper**: *Beyond the Noise Floor: Measuring and Reducing the Sensitivity of Open Language Models to Meaning-Preserving Rewording* | Rule-based Perturb-Engine v3, a null-controlled evaluation protocol, 2,679 long-answer questions scored by an LLM judge, 1,754 multiple-choice questions, and QLoRA fine-tuning with standard training and the proposed null-calibrated consistency loss (NCCL) on Llama-3.1-8B-Instruct and Qwen2.5-7B-Instruct | everything except `benchmark/`, `src/` and `docs/phase1/` |
+| **Journal paper**: *Beyond the Noise Floor: Measuring and Reducing the Sensitivity of Open Language Models to Meaning-Preserving Rewording* | Rule-based Perturb-Engine v3, a null-controlled evaluation protocol, 2,679 long-answer questions compared by answer-embedding drift, 1,754 multiple-choice questions (also on Qwen2.5-32B-Instruct), and QLoRA fine-tuning with plain and standard training and the proposed null-calibrated consistency loss (NCCL) on Llama-3.1-8B-Instruct and Qwen2.5-7B-Instruct, three seeds. Revision code and results: `revision/` | everything except `benchmark/`, `src/` and `docs/phase1/` |
 | **HITA 2026 conference paper**: *Perturb-Engine: A Semantically Validated Framework for Evaluating the Robustness of Large Language Models Under Input Perturbations* | Lexical, syntactic and pragmatic rewrites of 500 MMLU questions, four open models, flip-based robustness metrics and McNemar tests | `src/`, `benchmark/`, `docs/phase1/` |
 
 ## Main results of the journal study
