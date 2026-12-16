@@ -5,28 +5,27 @@ question is reworded without changing its meaning.
 
 | Study | What it covers | Where |
 |---|---|---|
-| **Journal paper**: *Beyond the Noise Floor: Measuring and Reducing the Sensitivity of Open Language Models to Meaning-Preserving Rewording* | Rule-based Perturb-Engine v3, a null-controlled evaluation protocol, 2,679 long-answer questions compared by answer-embedding drift, 1,754 multiple-choice questions (also on Qwen2.5-32B-Instruct), and QLoRA fine-tuning with plain and standard training and the proposed null-calibrated consistency loss (NCCL) on Llama-3.1-8B-Instruct and Qwen2.5-7B-Instruct, three seeds. Revision code and results: `revision/` | everything except `benchmark/`, `src/` and `docs/phase1/` |
+| **Main study**: *Beyond the Noise Floor: Measuring and Reducing the Sensitivity of Open Language Models to Meaning-Preserving Rewording* | Rule-based Perturb-Engine v3, a null-controlled evaluation protocol, 2,679 long-answer questions compared by answer-embedding drift, 1,754 multiple-choice questions (also on Qwen2.5-32B-Instruct), and QLoRA fine-tuning with plain and standard training and the proposed null-calibrated consistency loss (NCCL) on Llama-3.1-8B-Instruct and Qwen2.5-7B-Instruct, two to three seeds. Training code, seed runs and final tables: `revision/` | everything except `benchmark/`, `src/` and `docs/phase1/` |
 | **HITA 2026 conference paper**: *Perturb-Engine: A Semantically Validated Framework for Evaluating the Robustness of Large Language Models Under Input Perturbations* | Lexical, syntactic and pragmatic rewrites of 500 MMLU questions, four open models, flip-based robustness metrics and McNemar tests | `src/`, `benchmark/`, `docs/phase1/` |
 
-## Main results of the journal study
+## Main results
 
-Rewording is measured **beyond each model's own noise**: every question is also asked with one doubled space, a change
-with no meaning, and that "null" change is subtracted.
+We measure rewording **beyond each model's own noise**. Every question is also asked with one doubled space, which changes
+nothing in meaning. Whatever that "null" version changes is subtracted.
 
-- **Average answer quality barely changes** under rewording. Individual answers move more under syntactic and discourse
-  rewrites than under the null change, and the effect is far larger for Llama than for Qwen: about twice as large for
-  long answers and about five times as large on multiple-choice questions.
-- **Multiple choice:** a discourse rewrite (a neutral opening line) changes 9.9 percentage points more of Llama's answers
-  than the null version does; for Qwen the excess is 2.0 points.
-- **Standard QLoRA fine-tuning** raises Llama's MCQ accuracy from 56.7% to 72.3% and cuts the discourse excess from 9.9
-  to 2.0 points (about 80% lower), on a rewrite type never seen in training.
-- **NCCL** penalizes only the change beyond the model's own null noise. It keeps the accuracy gain of standard
-  fine-tuning and loses the fewest correct answers for Llama under syntactic and discourse rewrites (2.6% and 2.2%,
-  against 3.0% and 2.5% for standard fine-tuning); its excess answer change stays close to that of standard fine-tuning.
-- **Long answers:** fine-tuning on original questions removed Llama's accuracy drop under discourse rewording
-  (from -3.6 to +1.1 points).
+- **Multiple choice, base models.** One neutral opening line changes 9.9 percentage points more of Llama's answers than the
+  null does. For Qwen2.5-7B it is 2.0 points, and Qwen2.5-32B shows no significant effect.
+- **Long answers, base models.** Syntactic and discourse rewrites move the answers of both smaller models further than the
+  null does. Llama moves about 1.5 times as far as Qwen.
+- **Fine-tuning.** Standard QLoRA training takes Llama from 56.7% to 71.8% accuracy and cuts the discourse excess from 9.9 to
+  1.7 points (mean of three seeds), although discourse rewrites were never used in training. Plain training on the original
+  questions already gives about 90% of that gain.
+- **NCCL**, our null-calibrated consistency loss, does about as well as plain fine-tuning.
+- **Long answers after training.** An earlier trial with an automatic judge showed no extra stability from training on
+  rewrites.
 
-Full tables: [`docs/RESULTS.md`](docs/RESULTS.md).
+Full tables: [`revision/results/revision_tables.md`](revision/results/revision_tables.md) (all seeds) and
+[`docs/RESULTS.md`](docs/RESULTS.md) (first run, seed 42).
 
 ## Repository map
 

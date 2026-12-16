@@ -1,4 +1,7 @@
-# Results (journal study)
+# Results (first run, seed 42)
+
+The final numbers, averaged over seeds, are in
+[`revision/results/revision_tables.md`](../revision/results/revision_tables.md).
 
 Models: Llama-3.1-8B-Instruct and Qwen2.5-7B-Instruct at pinned revisions. All comparisons are paired by question;
 intervals are 95% bootstrap intervals over questions (2,000 resamples, fixed seed). "Null" is the same question with one

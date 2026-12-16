@@ -283,7 +283,7 @@ class PragmaticPerturbationEngine:
         return results
 
     def perturb_to_json(self, sentence: str, n: int = 5, **kwargs) -> Dict:
-        """Structured output for the journal evaluation."""
+        """Structured output for the evaluation."""
         results = self.perturb(sentence, n=n, **kwargs)
         return {
             "original": sentence,

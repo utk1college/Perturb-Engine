@@ -419,7 +419,7 @@ dropc = Counter(d["reason"] for d in dropped)
 extra = (OUT / "NOTES_manual.md").read_text(encoding="utf-8") if (OUT / "NOTES_manual.md").exists() else ""
 datasheet = f"""# DATASHEET: human-written long-answer evaluation set v3 (build {BUILD_DATE})
 ## Motivation
-Evaluate answer-quality judges on human-written long answers with human-written keys, across many subjects. Built for the ExamBench journal study; kept separate from ExamBench training data (decontaminated, see below).
+Evaluate answer-quality judges on human-written long answers with human-written keys, across many subjects. Built for the ExamBench study; kept separate from ExamBench training data (decontaminated, see below).
 ## Composition
 Three tracks. **Exam (primary)**: LEXam (law exam questions with reference answers), TutorEval (closed-book questions with key points), SciEx (university CS exam questions with gold solutions).
 **Conversational (secondary)**: Stack Exchange questions (title plus body) with the accepted answer (score >= 2), 42 sites from the official 2024-03-31 dump. **Reference**: MedQuAD (NIH/CDC consumer-health questions with institutional answers).

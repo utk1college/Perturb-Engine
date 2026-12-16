@@ -1,7 +1,7 @@
 """Builds results/revision_tables.md from every finished evaluation. CPU only, a few seconds; safe to run any time.
 
 Sources per model (llama, qwen):
-  seed 42 : seed42_archive/<model>/eval/<arm>_test.jsonl   (the run reported in the submitted paper)
+  seed 42 : seed42_archive/<model>/eval/<arm>_test.jsonl   (the first run)
             work/<model>/eval/<arm>_s42_test.jsonl         (new seed-42 runs: plain, and reruns if any; these win)
   seeds 43, 44 : work/<model>/eval/<arm>_s<seed>_test.jsonl
   base    : work/<model>/eval/base_test.jsonl if it exists, else the archived one

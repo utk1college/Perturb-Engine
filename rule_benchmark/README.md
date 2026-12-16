@@ -8,8 +8,8 @@ never touched. No LLM writes or edits any text.
 | `engine.py` | MCQ rewrite rules (lexical and syntactic families), with spaCy `en_core_web_sm` |
 | `sources.py`, `extended_sources.py` | Pin and normalise the source datasets (ARC, OpenBookQA, SciQ, RACE, AQuA, MMLU, AGIEval) |
 | `build.py`, `filter_candidate_splits.py`, `expand_evaluation.py`, `consolidate.py`, `prepare.py`, `lab_dataset.py` | Split before rewriting, export rewrite attempts with provenance, assemble the 4,700 / 1,000 / 1,754 question set, and package text privately with public ids and hashes |
-| `build_mcq_final.py` | **Final rewrites used in the journal study.** Pools the rules of this engine and `perturb_v3`, tries them in a fixed priority (`artifacts/mcq-final-20261119/PRIORITY.md`), keeps the first candidate that passes the `perturb_v3` hard checks and two-way NLI checks, and adds a null version (one doubled space, position chosen by a hash of the id) |
-| `lab_inference.py`, `experiment.py`, `metrics.py`, `run_lab.ps1`, `setup_lab.ps1` | Earlier letter-scoring baseline pipeline (the journal experiments use `mcq_lab/`) |
+| `build_mcq_final.py` | **Final rewrites used in the main study.** Pools the rules of this engine and `perturb_v3`, tries them in a fixed priority (`artifacts/mcq-final-20261119/PRIORITY.md`), keeps the first candidate that passes the `perturb_v3` hard checks and two-way NLI checks, and adds a null version (one doubled space, position chosen by a hash of the id) |
+| `lab_inference.py`, `experiment.py`, `metrics.py`, `run_lab.ps1`, `setup_lab.ps1` | Earlier letter-scoring baseline pipeline (the main experiments use `mcq_lab/`) |
 | `artifacts/` | Build manifests, audits and verification records (no question text) |
 | `tests/` | Unit tests |
 
