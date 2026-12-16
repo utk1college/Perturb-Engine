@@ -20,6 +20,8 @@ Gemma has two runs: the original run (`inference_results_v2_gemma-7b.json`) and 
 
 Metric definitions and analysis notes: [`../docs/phase1/`](../docs/phase1).
 
+MMLU is used under the MIT licence; its notice is in [`data/LICENSE-MMLU.txt`](data/LICENSE-MMLU.txt).
+
 ## Run
 
 Python 3.11 with `benchmark/requirements.txt` (see `SETUP.md`), from the repository root, for example:
