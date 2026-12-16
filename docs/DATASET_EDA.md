@@ -54,7 +54,7 @@ ExamBench (AI-generated) is used for training only. This evaluation set is **100
    - Ranking: answer score, then answer length closest to 200 words.
    - Split: 90% test, 10% dev, stratified by track and subject, and grouped so that near-duplicates never cross splits.
    - Splits from earlier builds are frozen.
-6. **Check early, then at the end.** At each checkpoint: answer pairing, a read-through of random triples, question-to-answer similarity (median 0.71), and the 40 lowest pairs read by hand. 1 real mismatch was found, in MedQuAD's own source, and dropped.
+6. **Check early, then at the end.** At each checkpoint: answer pairing, a read-through of random triples, question-to-answer similarity (median 0.71), and a check of the 40 lowest pairs. 1 real mismatch was found, in MedQuAD's own source, and dropped.
 
 ### 2.3 What the filters removed (all stages)
 
@@ -279,7 +279,7 @@ Rewrites of Stack Exchange text are shared under the same CC BY-SA licence as th
 
 ### 5.4 Quality control of the perturbations
 
-- **Staged checks while building:** 60-item pilots, then the full dev split, then the first test batches. Hundreds of rewrites were read by hand at each stage. About 40 error patterns were found and blocked with targeted rules, for example:
+- **Staged checks while building:** 60-item pilots, then the full dev split, then the first test batches. About 40 error patterns were found and blocked with targeted rules, for example:
   - "Why don't they…" → "Why do not they…";
   - "in particular" → "in specific";
   - "allow for" → "permit for";

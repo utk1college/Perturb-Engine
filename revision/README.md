@@ -21,16 +21,6 @@ The multiple-choice data are built with `rule_benchmark/build_mcq_final.py` (see
 
 `text_instability_semantic.md/.json` are the results reported in the paper.
 
-## `human_check/`
-
-- `build_sheets.py` rebuilds the annotation sheets (seed 20261208).
-- `analyze_human.py` scores them.
-- `human_check_results_graders1-2.md` gives the results from two annotators:
-  - All 250 sampled rewrites were judged to keep the meaning of the question.
-  - The automatic judge agreed only weakly with human grades of long answers (Spearman 0.27), which is why the paper does not use judge scores.
-
-The filled sheets are not published because they contain the annotators' work and names.
-
 ## `results/revision_tables.md`
 
 These are the tables produced by `analyze.py` from these runs. They cover:
