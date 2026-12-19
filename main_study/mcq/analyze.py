@@ -1,4 +1,4 @@
-"""Builds results/revision_tables.md from every finished evaluation. CPU only, a few seconds; safe to run any time.
+"""Builds results/final_tables.md from every finished evaluation. CPU only, a few seconds; safe to run any time.
 
 Sources per model (llama, qwen):
   seed 42 : seed42_archive/<model>/eval/<arm>_test.jsonl   (the first run)
@@ -222,7 +222,7 @@ def main():
                     "Identical base predictions vs the archived seed-42 run: "
                     + ", ".join(f"{k} {v}%" for k, v in s["repro"].items() if v is not None), ""]
     (ROOT / "results").mkdir(exist_ok=True)
-    (ROOT / "results" / "revision_tables.md").write_text("\n".join(out) + "\n", encoding="utf-8")
+    (ROOT / "results" / "final_tables.md").write_text("\n".join(out) + "\n", encoding="utf-8")
     print("\n".join(out))
 
 
